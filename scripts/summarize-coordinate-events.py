@@ -26,6 +26,7 @@ def main() -> int:
             duration = (timestamp(end) - timestamp(start)).total_seconds() if start and end else None
             actions.append({
                 "type": action["type"],
+                "label": action.get("label"),
                 "success": action.get("success") is True,
                 "duration_seconds": duration,
             })
