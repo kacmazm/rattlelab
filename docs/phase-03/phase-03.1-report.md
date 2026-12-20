@@ -2,7 +2,7 @@
 
 ## Status
 
-The local crate, coordinate code, tests, AnTT specifications/proof attempt, evidence validator and manual workflow draft are prepared. **No RattleLab source has been compiled or mechanically verified yet.** The pinned Linux compiler was not run on macOS, and no GitHub Actions workflow was triggered.
+The local crate, coordinate code, tests, AnTT specifications/proof attempt, evidence validator and manual workflow are prepared. **No RattleLab source has been compiled or mechanically verified yet.** The pinned Linux compiler was not run on macOS, and no GitHub Actions workflow was triggered because the cross-repository artifact credential is not configured.
 
 ## Source decisions
 
@@ -21,11 +21,13 @@ No compiler diagnostic exists yet because the compiler can only be executed on t
 
 ## Prepared workflow and execution gate
 
-The manual workflow draft is [rattlelab-coordinate-validation.yml](../../.github/workflows/rattlelab-coordinate-validation.yml). It is `workflow_dispatch` only, pinned to Ubuntu 24.04, has a 30-minute timeout, verifies AVX2, artifact/compiler hashes and upstream commit, checks Bazel 9.3.1, stages the crate into a fresh runner checkout, runs the test target with structured BEP output, and uploads logs on failure or success. It does not call `bootstrap.sh` or build the compiler.
+The manual workflow is [rattlelab-coordinate-validation.yml](../../.github/workflows/rattlelab-coordinate-validation.yml). It is `workflow_dispatch` only, pinned to Ubuntu 24.04, has a 30-minute timeout, verifies AVX2, artifact/compiler hashes and upstream commit, checks Bazel 9.3.1, stages the crate into a fresh runner checkout, runs the test target with structured BEP output, and uploads logs on failure or success. It does not call `bootstrap.sh` or build the compiler. Artifact retrieval requires the `RATTLE_BOOTSTRAP_ARTIFACT_TOKEN` Actions secret; the workflow exits before download if the secret is missing.
 
 The local evidence validator checks Bazel command completion, target and test outcomes, successful theorem and verdict actions, and unchanged compiler hash. Its synthetic success/failure regression scenarios passed. YAML parsing and all extracted Bash run blocks passed syntax checks.
 
-The RattleLab root was initialized as a local Git repository on `main`; only the intended project files were staged. The active GitHub account is `kacmazm`; `kacmazm/rattle-bootstrap` is public and the account has admin/push access. The preserved artifact metadata and digest are still valid. A no-auth ZIP download returned HTTP 401, so the workflow now requires a repository secret named `RATTLE_BOOTSTRAP_ARTIFACT_TOKEN` with Actions:read access limited to `kacmazm/rattle-bootstrap`; the `rattlelab` workflow's own `GITHUB_TOKEN` cannot be assumed to read artifacts from another repository. The secret must not be logged or committed. See [GitHub's artifact API](https://docs.github.com/en/rest/actions/artifacts) for the download endpoint's permissions. The exact cross-repository download with a fine-grained token has not yet been validated from a runner. No workflow was triggered.
+The private GitHub repository [kacmazm/rattlelab](https://github.com/kacmazm/rattlelab) was created and the reviewed source was pushed to `main` at commit `d7573d8`. Actions are enabled. The active account is `kacmazm`; `kacmazm/rattle-bootstrap` is public and the account has admin/push access. Artifact metadata is valid and reports the expected digest and expiration. An unauthenticated artifact ZIP request returned HTTP 401, so a narrow fine-grained credential is required: create a token for resource owner `kacmazm`, grant only `Actions: read` on `rattle-bootstrap`, and save it in the private RattleLab repository as secret `RATTLE_BOOTSTRAP_ARTIFACT_TOKEN`. The workflow's own `GITHUB_TOKEN` is repository-scoped and is not used for this cross-repository artifact download. The credential must not be sent in chat, committed, or printed. See [GitHub's artifact API](https://docs.github.com/en/rest/actions/artifacts) for the download endpoint's permissions. The exact download using that fine-grained token has not yet been validated, so no workflow was dispatched.
+
+GitHub account settings showed the `GitHub Free` plan on December 20, 2026. Actions reported `$0` billable usage, `$0 / $12` included compute used, and `0 / 0.5 GB` Actions storage used; included limits reset in 12 days. One standard Ubuntu job capped at 30 minutes is within the currently displayed included usage. This is a point-in-time account reading, so check it again before later experiments. GitHub documents that private standard-runner usage consumes included compute, and only usage beyond the included allowance is billed ([billing documentation](https://docs.github.com/en/billing/concepts/product-billing/github-actions)).
 
 ## Compiler storage after expiration
 
@@ -37,6 +39,8 @@ GitHub artifact `17368101314` expires on **December 27, 2026 at 13:20:02 UTC**. 
 - `bash -n scripts/validate-coordinate-evidence.sh scripts/test-coordinate-evidence.sh`: passed.
 - Ruby YAML parse of `.github/workflows/rattlelab-coordinate-validation.yml`: passed.
 - Extracted each workflow `run` block and ran `bash -n`: passed.
-- `git diff --check` is not applicable at the project root because this workspace is not a Git repository.
+- `git diff --cached --check`: passed before commit.
+- Staged-file review: 124 intended files; secret and personal-path pattern scan clean; no nested repositories, large binaries, compiler archives, build output or excluded research trees staged.
+- `research/upstream` remained clean, and the historical bootstrap workflow copy remained byte-identical to the copy in `bootstrap-repo`.
 
-No Rattle build, proof check, engine test, Rust change or frontend redesign was performed. The coordinate source and proof await review and an approved remote workflow execution.
+No Rattle build, proof check, engine test, Rust change or frontend redesign was performed. The coordinate source and proof await configuration of the narrowly scoped artifact-read secret. Once it is set, the already-approved single workflow run can proceed and must not be automatically retried.
