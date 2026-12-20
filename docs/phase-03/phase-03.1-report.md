@@ -2,7 +2,7 @@
 
 ## Status
 
-The local crate, coordinate code, tests, AnTT specifications/proof attempt, evidence validator and manual workflow are prepared. **No RattleLab source has been compiled or mechanically verified yet.** The pinned Linux compiler was not run on macOS, and no GitHub Actions workflow was triggered because the cross-repository artifact credential is not configured.
+The local crate, coordinate code, tests, AnTT specifications/proof attempt and manual workflow are prepared. The first remote compilation attempt completed; it **did not produce a buildable crate, accepted proof, or executed runtime tests**. Rattle's theorem checker ran against the pinned compiler and rejected the current proof file. See the exact run evidence below.
 
 ## Source decisions
 
@@ -21,13 +21,24 @@ No compiler diagnostic exists yet because the compiler can only be executed on t
 
 ## Prepared workflow and execution gate
 
-The manual workflow is [rattlelab-coordinate-validation.yml](../../.github/workflows/rattlelab-coordinate-validation.yml). It is `workflow_dispatch` only, pinned to Ubuntu 24.04, has a 30-minute timeout, verifies AVX2, artifact/compiler hashes and upstream commit, checks Bazel 9.3.1, stages the crate into a fresh runner checkout, runs the test target with structured BEP output, and uploads logs on failure or success. It does not call `bootstrap.sh` or build the compiler. Artifact retrieval requires the `RATTLE_ARTIFACT_TOKEN` Actions secret; the workflow exits before download if the secret is missing.
+The manual workflow is [rattlelab-coordinate-validation.yml](../../.github/workflows/rattlelab-coordinate-validation.yml). It is `workflow_dispatch` only, pinned to Ubuntu 24.04, has a 30-minute timeout, verifies AVX2, artifact/compiler hashes and upstream commit, checks Bazel 9.3.1, stages the crate into a fresh runner checkout, runs the test target with structured BEP output, and uploads logs on failure or success. It does not call `bootstrap.sh` or build the compiler. Artifact retrieval requires the `RATTLE_ARTIFACT_TOKEN` Actions secret; it is scoped to the artifact download step. The GitHub job token is scoped to preflight only so it is excluded from Bazel's event environment.
 
 The local evidence validator checks Bazel command completion, target and test outcomes, successful theorem and verdict actions, and unchanged compiler hash. Its synthetic success/failure regression scenarios passed. YAML parsing and all extracted Bash run blocks passed syntax checks.
 
-The private GitHub repository [kacmazm/rattlelab](https://github.com/kacmazm/rattlelab) was created and the reviewed source was pushed to `main` at commit `d7573d8`. Actions are enabled. The active account is `kacmazm`; `kacmazm/rattle-bootstrap` is public and the account has admin/push access. Artifact metadata is valid and reports the expected digest and expiration. An unauthenticated artifact ZIP request returned HTTP 401, so a narrow fine-grained credential is required: create a token for resource owner `kacmazm`, grant only `Actions: read` on `rattle-bootstrap`, and save it in the private RattleLab repository as secret `RATTLE_ARTIFACT_TOKEN`. The workflow's own `GITHUB_TOKEN` is repository-scoped and is not used for this cross-repository artifact download. The credential must not be sent in chat, committed, or printed. See [GitHub's artifact API](https://docs.github.com/en/rest/actions/artifacts) for the download endpoint's permissions. The exact download using that fine-grained token has not yet been validated, so no workflow was dispatched.
+The private GitHub repository [kacmazm/rattlelab](https://github.com/kacmazm/rattlelab) is on `main`; the reviewed initial source commit was `d7573d8`, followed by workflow/report updates. The active account was verified as `kacmazm`; the bootstrap repo is public, Actions are enabled, and the expected compiler artifact was not expired at execution time. The cross-repository artifact download succeeded using the configured `RATTLE_ARTIFACT_TOKEN` secret and both archive/compiler hashes matched. The token value was not read or written by the local workflow commands.
 
 GitHub account settings showed the `GitHub Free` plan on December 20, 2026. Actions reported `$0` billable usage, `$0 / $12` included compute used, and `0 / 0.5 GB` Actions storage used; included limits reset in 12 days. One standard Ubuntu job capped at 30 minutes is within the currently displayed included usage. This is a point-in-time account reading, so check it again before later experiments. GitHub documents that private standard-runner usage consumes included compute, and only usage beyond the included allowance is billed ([billing documentation](https://docs.github.com/en/billing/concepts/product-billing/github-actions)).
+
+## First remote validation attempt
+
+- Workflow: [run 50643666162](https://github.com/kacmazm/rattlelab/actions/runs/50643666162), event `workflow_dispatch`, source commit `64951752cf2ab4d86c7f39aa8174a55cf7ebf0f8`.
+- Overall result: **failure** after 24m31s. The job timeout was 30 minutes; the test/proof step used 1,434.0 seconds. Diagnostic artifact `rattlelab-coordinate-50643666162` was uploaded and downloaded locally under the ignored `research/artifacts/coordinate-validation-50643666162/` directory.
+- Preflight passed on Ubuntu 24.04.5 x86-64, AMD EPYC 9V74, 2 vCPU, AVX2. RAM was 8,317,911,040 bytes; available RAM was 7,453,110,272 bytes at start and 6,865,412,096 at the end. Existing swap was 3 GiB; 345,899,008 bytes were used at the end. Available disk on the runner temp filesystem fell from 13,081,104,384 bytes to 2,332,540,928 bytes (97% used at the end).
+- Artifact ZIP SHA-256 matched `40da9c548be6b7dec888875ae3464b4a00590616942bba2642551685bffb39cc`. Compiler size was 111,869,920 bytes; SHA-256 was `f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0` both before and after Bazel. No compiler rebuild occurred. Upstream commit matched `3237c1496bb7566637d2bacf51c67d8c984d4e56`; Bazel was `9.3.1`.
+- **Crate build:** failed at Rattle theorem generation/checking for `//tests/rattlelab/coordinate:coordinate_test`. Bazel executed 66 actions, including 20 `RattleTheorem` actions; the Rattle theorem action returned exit code 1 and Bazel reported `FAILED TO BUILD`.
+- **Proof:** not accepted. Diagnostics report three `𝓁` level parameters already in scope in `proofs/Lib.antt` (lines 9, 12 and 15), followed by unresolved obligations for `Coordinate::is_in_bounds`, `GridDimensions::is_valid`, and `flat_index`. The flat-index obligations include its `None` branch, range proof for the `u16`→`u32` casts, `u32` multiplication/addition overflow bounds, and the desired index-below-cell-count postcondition. These are actual checker diagnostics; no axiom or proof bypass was added.
+- **Runtime tests:** not executed. Bazel reported `Executed 0 out of 1 test: 1 fails to build`; there is no runtime pass/fail evidence for the coordinate cases.
+- **Credential handling:** the first workflow placed the ephemeral job `GH_TOKEN` at job scope. Bazel's BEP event file consequently recorded that GitHub-issued token in `--client_env`; the repository PAT secret was step-scoped and was not passed to Bazel. GitHub revokes the job token when the run ends. The artifact is private and retained locally for diagnosis. The workflow is now corrected so `GH_TOKEN` exists only in the preflight step and cannot enter Bazel's environment. The local diagnostic artifact has restrictive file permissions. A request to delete the remote copy is pending; no further workflow was run.
 
 ## Compiler storage after expiration
 
@@ -39,8 +50,8 @@ GitHub artifact `17368101314` expires on **December 27, 2026 at 13:20:02 UTC**. 
 - `bash -n scripts/validate-coordinate-evidence.sh scripts/test-coordinate-evidence.sh`: passed.
 - Ruby YAML parse of `.github/workflows/rattlelab-coordinate-validation.yml`: passed.
 - Extracted each workflow `run` block and ran `bash -n`: passed.
-- `git diff --cached --check`: passed before commit.
+- `git diff --cached --check`: passed before commits.
 - Staged-file review: 124 intended files; secret and personal-path pattern scan clean; no nested repositories, large binaries, compiler archives, build output or excluded research trees staged.
 - `research/upstream` remained clean, and the historical bootstrap workflow copy remained byte-identical to the copy in `bootstrap-repo`.
 
-No Rattle build, proof check, engine test, Rust change or frontend redesign was performed. The coordinate source and proof await configuration of the narrowly scoped artifact-read secret. Once it is set, the already-approved single workflow run can proceed and must not be automatically retried.
+No second Rattle build was run. The current coordinate source and proof need review against the actual diagnostics before any further compilation. This Phase 03.1 report records the one approved attempt; do not automatically retry it.
