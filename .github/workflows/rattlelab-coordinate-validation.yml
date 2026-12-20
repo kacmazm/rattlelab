@@ -60,14 +60,14 @@ jobs:
       - name: Retrieve and verify preserved compiler artifact
         shell: bash
         env:
-          GH_TOKEN: ${{ secrets.RATTLE_BOOTSTRAP_ARTIFACT_TOKEN }}
+          GH_TOKEN: ${{ secrets.RATTLE_ARTIFACT_TOKEN }}
         run: |
           set -euo pipefail
           work="$RUNNER_TEMP/rattlelab-coordinate"
           out="$work/artifacts"
           archive="$work/original-artifact.zip"
           test -n "${GH_TOKEN:-}" || {
-            echo "Missing RATTLE_BOOTSTRAP_ARTIFACT_TOKEN secret (Actions:read on kacmazm/rattle-bootstrap required)." >&2
+            echo "Missing RATTLE_ARTIFACT_TOKEN secret (Actions:read on kacmazm/rattle-bootstrap required)." >&2
             exit 1
           }
           gh api \
