@@ -2,7 +2,7 @@
 set -euo pipefail
 
 if [[ $# -ne 5 ]]; then
-  echo "usage: $0 BEP_JSONL TARGET EXPECTED_SHA256 BEFORE_SHA256 AFTER_SHA256" >&2
+  echo "usage: $0 TEST_BEP_JSONL TARGET EXPECTED_SHA256 BEFORE_SHA256 AFTER_SHA256" >&2
   exit 64
 fi
 
@@ -32,11 +32,9 @@ jq -e -s --arg target "$target" '
     .id.testResult.label == $target and .testResult.status == "PASSED")
   and ([.[] | select(.action? != null and (.action.type // "" | startswith("Rattle")))
         | select(.action.success != true)] | length) == 0
-  and any(.[]; .action.type? == "RattleTheorem" and .action.success == true)
-  and any(.[]; .action.type? == "RattleVerdict" and .action.success == true)
 ' "$events" >/dev/null || {
-  echo "Bazel BEP lacks a successful command, target, test, theorem or verdict" >&2
+  echo "Bazel evidence lacks successful command, target, runtime test, or Rattle actions" >&2
   exit 1
 }
 
-echo "coordinate evidence validated: command, target, test, theorem, verdict and compiler integrity"
+echo "coordinate runtime evidence validated: command, target, test, Rattle action statuses, and compiler integrity"

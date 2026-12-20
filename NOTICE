@@ -1,0 +1,5 @@
+RattleLab is an independent project. Unless otherwise marked, the original source and documentation in this repository are licensed under the Apache License, Version 2.0; see LICENSE.
+
+This repository does not include Anthropic's Rattle compiler or the upstream Rattle source tree. CI may fetch the pinned upstream source temporarily for build-time validation. Rattle and AnTT are separate upstream projects; their ownership, license text, and notices remain with Anthropic PBC and the upstream repository. RattleLab does not claim ownership of them.
+
+Third-party dependency versions and their declared license expressions are listed in THIRD_PARTY_NOTICES.md. The inventory points to the upstream packages for their complete license text and any package-specific notices.

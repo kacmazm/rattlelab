@@ -1,0 +1,356 @@
+# Third-Party Notices
+
+RattleLab source and documentation are licensed under Apache License 2.0; see [`LICENSE`](LICENSE). This inventory records the dependency versions pinned by the current lockfiles. It is not legal advice.
+
+No third-party dependency source is vendored in this repository. Package names and versions below come from `apps/web/package-lock.json` and `engines/rust/Cargo.lock`. npm license expressions were read from the locked package metadata in the installed dependency tree or lockfile. Rust crate license expressions were read from crates.io metadata for the exact locked versions on 2026-12-20. Optional platform packages are included where they are present in the npm lockfile.
+
+## Upstream Rattle build dependency
+
+The GitHub Actions workflow fetches the Rattle/AnTT upstream repository at commit `3237c1496bb7566637d2bacf51c67d8c984d4e56` for a build-time validation. The upstream checkout, compiler binaries, and build artifacts are not included in this repository or redistributed by it. The upstream project identifies Anthropic PBC and is licensed under Apache-2.0; see the [upstream repository](https://github.com/anthropics/rattle), its `LICENSE`, and its `NOTICE` for the upstream attribution and third-party notices. RattleLab is independent and does not claim ownership of Rattle or AnTT.
+
+## npm dependency inventory
+
+- `@adobe/css-tools@4.5.0` — `MIT`
+- `@asamuzakjp/css-color@3.2.0` — `MIT`
+- `@babel/code-frame@7.29.20` — `MIT`
+- `@babel/compat-data@7.29.17` — `MIT`
+- `@babel/core@7.29.21` — `MIT`
+- `@babel/generator@7.29.21` — `MIT`
+- `@babel/helper-compilation-targets@7.29.17` — `MIT`
+- `@babel/helper-globals@7.29.17` — `MIT`
+- `@babel/helper-module-imports@7.29.17` — `MIT`
+- `@babel/helper-module-transforms@7.29.20` — `MIT`
+- `@babel/helper-string-parser@7.29.20` — `MIT`
+- `@babel/helper-validator-identifier@7.29.20` — `MIT`
+- `@babel/helper-validator-option@7.29.17` — `MIT`
+- `@babel/helpers@7.29.20` — `MIT`
+- `@babel/parser@7.29.21` — `MIT`
+- `@babel/runtime@7.29.20` — `MIT`
+- `@babel/template@7.29.17` — `MIT`
+- `@babel/traverse@7.29.20` — `MIT`
+- `@babel/types@7.29.20` — `MIT`
+- `@cacheable/memory@2.2.2` — `MIT`
+- `@cacheable/utils@2.5.2` — `MIT`
+- `@csstools/color-helpers@5.1.0` — `MIT-0`
+- `@csstools/css-calc@2.1.4` — `MIT`
+- `@csstools/css-color-parser@3.1.0` — `MIT`
+- `@csstools/css-parser-algorithms@3.0.5` — `MIT`
+- `@csstools/css-tokenizer@3.0.4` — `MIT`
+- `@emnapi/core@1.11.3` — `MIT`
+- `@emnapi/runtime@1.11.3` — `MIT`
+- `@emnapi/wasi-threads@1.2.3` — `MIT`
+- `@eslint-community/eslint-utils@4.10.1` — `MIT`
+- `@eslint-community/regexpp@4.12.4` — `MIT`
+- `@eslint/config-array@0.23.7` — `Apache-2.0`
+- `@eslint/config-helpers@0.7.0` — `Apache-2.0`
+- `@eslint/core@1.2.1` — `Apache-2.0`
+- `@eslint/js@10.0.1` — `MIT`
+- `@eslint/object-schema@3.0.5` — `Apache-2.0`
+- `@eslint/plugin-kit@0.7.3` — `Apache-2.0`
+- `@humanfs/core@0.19.2` — `Apache-2.0`
+- `@humanfs/node@0.16.8` — `Apache-2.0`
+- `@humanfs/types@0.15.0` — `Apache-2.0`
+- `@humanwhocodes/module-importer@1.0.1` — `Apache-2.0`
+- `@humanwhocodes/retry@0.4.3` — `Apache-2.0`
+- `@isaacs/nonrecursive-glob-match@1.1.9` — `BlueOak-1.0.0`
+- `@jridgewell/gen-mapping@0.3.13` — `MIT`
+- `@jridgewell/remapping@2.3.5` — `MIT`
+- `@jridgewell/resolve-uri@3.1.3` — `MIT`
+- `@jridgewell/sourcemap-codec@1.6.0` — `MIT`
+- `@jridgewell/trace-mapping@0.3.31` — `MIT`
+- `@keyv/bigmap@1.3.1` — `MIT`
+- `@keyv/serialize@1.1.1` — `MIT`
+- `@napi-rs/wasm-runtime@1.2.2` — `MIT`
+- `@oxc-project/types@0.163.0` — `MIT`
+- `@rolldown/binding-android-arm-eabi@1.5.1` — `MIT`
+- `@rolldown/binding-android-arm64@1.5.1` — `MIT`
+- `@rolldown/binding-darwin-arm64@1.5.1` — `MIT`
+- `@rolldown/binding-darwin-x64@1.5.1` — `MIT`
+- `@rolldown/binding-freebsd-x64@1.5.1` — `MIT`
+- `@rolldown/binding-linux-arm-gnueabihf@1.5.1` — `MIT`
+- `@rolldown/binding-linux-arm64-gnu@1.5.1` — `MIT`
+- `@rolldown/binding-linux-arm64-musl@1.5.1` — `MIT`
+- `@rolldown/binding-linux-ppc64-gnu@1.5.1` — `MIT`
+- `@rolldown/binding-linux-s390x-gnu@1.5.1` — `MIT`
+- `@rolldown/binding-linux-x64-gnu@1.5.1` — `MIT`
+- `@rolldown/binding-linux-x64-musl@1.5.1` — `MIT`
+- `@rolldown/binding-openharmony-arm64@1.5.1` — `MIT`
+- `@rolldown/binding-wasm32-wasi@1.5.1` — `MIT`
+- `@rolldown/binding-win32-arm64-msvc@1.5.1` — `MIT`
+- `@rolldown/binding-win32-x64-msvc@1.5.1` — `MIT`
+- `@rolldown/pluginutils@1.1.2` — `MIT`
+- `@tailwindcss/node@4.3.5` — `MIT`
+- `@tailwindcss/oxide@4.3.5` — `MIT`
+- `@tailwindcss/oxide-android-arm64@4.3.5` — `MIT`
+- `@tailwindcss/oxide-darwin-arm64@4.3.5` — `MIT`
+- `@tailwindcss/oxide-darwin-x64@4.3.5` — `MIT`
+- `@tailwindcss/oxide-freebsd-x64@4.3.5` — `MIT`
+- `@tailwindcss/oxide-linux-arm-gnueabihf@4.3.5` — `MIT`
+- `@tailwindcss/oxide-linux-arm64-gnu@4.3.5` — `MIT`
+- `@tailwindcss/oxide-linux-arm64-musl@4.3.5` — `MIT`
+- `@tailwindcss/oxide-linux-x64-gnu@4.3.5` — `MIT`
+- `@tailwindcss/oxide-linux-x64-musl@4.3.5` — `MIT`
+- `@tailwindcss/oxide-wasm32-wasi@4.3.5` — `MIT`
+- `@tailwindcss/oxide-win32-arm64-msvc@4.3.5` — `MIT`
+- `@tailwindcss/oxide-win32-x64-msvc@4.3.5` — `MIT`
+- `@tailwindcss/vite@4.3.5` — `MIT`
+- `@testing-library/dom@10.4.2` — `MIT`
+- `@testing-library/jest-dom@8.0.0` — `MIT`
+- `@testing-library/react@16.3.3` — `MIT`
+- `@testing-library/user-event@14.6.15` — `MIT`
+- `@tybys/wasm-util@0.10.3` — `MIT`
+- `@types/aria-query@5.0.4` — `MIT`
+- `@types/chai@5.2.3` — `MIT`
+- `@types/deep-eql@4.0.2` — `MIT`
+- `@types/estree@1.0.11` — `MIT`
+- `@types/json-schema@7.0.15` — `MIT`
+- `@types/node@26.6.12` — `MIT`
+- `@types/prismjs@1.26.6` — `MIT`
+- `@types/react@19.3.4` — `MIT`
+- `@types/react-dom@19.3.0` — `MIT`
+- `@typescript-eslint/eslint-plugin@8.76.0` — `MIT`
+- `@typescript-eslint/parser@8.76.0` — `MIT`
+- `@typescript-eslint/project-service@8.76.0` — `MIT`
+- `@typescript-eslint/scope-manager@8.76.0` — `MIT`
+- `@typescript-eslint/tsconfig-utils@8.76.0` — `MIT`
+- `@typescript-eslint/type-utils@8.76.0` — `MIT`
+- `@typescript-eslint/types@8.76.0` — `MIT`
+- `@typescript-eslint/typescript-estree@8.76.0` — `MIT`
+- `@typescript-eslint/utils@8.76.0` — `MIT`
+- `@typescript-eslint/visitor-keys@8.76.0` — `MIT`
+- `@vitejs/plugin-react@6.3.1` — `MIT`
+- `@vitest/mocker@5.1.2` — `MIT`
+- `@vitest/spy@5.1.2` — `MIT`
+- `acorn@8.19.2` — `MIT`
+- `acorn-jsx@5.3.2` — `MIT`
+- `agent-base@7.1.4` — `MIT`
+- `ajv@6.15.0` — `MIT`
+- `ansi-regex@5.0.1` — `MIT`
+- `ansi-styles@5.2.0` — `MIT`
+- `aria-query@5.3.0` — `Apache-2.0`
+- `assertion-error@2.0.1` — `MIT`
+- `balanced-match@4.0.4` — `MIT`
+- `baseline-browser-mapping@2.11.45` — `Apache-2.0`
+- `brace-expansion@5.1.6` — `MIT`
+- `browserslist@4.29.6` — `MIT`
+- `cacheable@2.6.0` — `MIT`
+- `caniuse-lite@1.0.30001835` — `CC-BY-4.0`
+- `chai@6.3.0` — `MIT`
+- `clsx@2.1.1` — `MIT`
+- `convert-source-map@2.0.0` — `MIT`
+- `cross-spawn@7.1.2` — `MIT`
+- `css.escape@1.5.1` — `MIT`
+- `cssstyle@4.6.0` — `MIT`
+- `csstype@3.2.4` — `MIT`
+- `data-urls@5.0.0` — `MIT`
+- `debug@4.4.3` — `MIT`
+- `decimal.js@10.6.0` — `MIT`
+- `deep-is@0.1.4` — `MIT`
+- `dequal@2.0.3` — `MIT`
+- `detect-libc@2.1.2` — `Apache-2.0`
+- `dom-accessibility-api@0.5.16` — `MIT`
+- `dom-accessibility-api@0.6.3` — `MIT`
+- `electron-to-chromium@1.5.513` — `ISC`
+- `enhanced-resolve@5.27.3` — `MIT`
+- `entities@6.0.1` — `BSD-2-Clause`
+- `es-module-lexer@2.3.2` — `MIT`
+- `escalade@3.2.0` — `MIT`
+- `escape-string-regexp@4.0.0` — `MIT`
+- `eslint@10.17.0` — `MIT`
+- `eslint-plugin-react-hooks@7.1.1` — `MIT`
+- `eslint-plugin-react-refresh@0.5.8` — `MIT`
+- `eslint-scope@9.1.3` — `BSD-2-Clause`
+- `eslint-visitor-keys@3.4.3` — `Apache-2.0`
+- `eslint-visitor-keys@5.0.1` — `Apache-2.0`
+- `espree@11.2.0` — `BSD-2-Clause`
+- `esquery@1.7.0` — `BSD-3-Clause`
+- `estraverse@5.3.0` — `BSD-2-Clause`
+- `estree-walker@3.0.3` — `MIT`
+- `esutils@2.0.3` — `BSD-2-Clause`
+- `expect-type@1.4.0` — `Apache-2.0`
+- `fast-deep-equal@3.1.3` — `MIT`
+- `fast-json-stable-stringify@2.1.0` — `MIT`
+- `fast-levenshtein@2.0.6` — `MIT`
+- `fdir@6.5.0` — `MIT`
+- `file-entry-cache@11.1.7` — `MIT`
+- `find-up@5.0.0` — `MIT`
+- `flat-cache@6.1.25` — `MIT`
+- `flatted@3.6.1` — `ISC`
+- `fsevents@2.3.3` — `MIT`
+- `gensync@1.0.0-beta.2` — `MIT`
+- `glob-parent@6.0.2` — `ISC`
+- `globals@17.15.0` — `MIT`
+- `graceful-fs@4.2.12` — `BlueOak-1.0.0`
+- `hashery@1.5.1` — `MIT`
+- `hashery@3.0.6` — `MIT`
+- `hermes-estree@0.25.1` — `MIT`
+- `hermes-parser@0.25.1` — `MIT`
+- `hookified@1.15.1` — `MIT`
+- `hookified@3.3.0` — `MIT`
+- `html-encoding-sniffer@4.0.0` — `MIT`
+- `http-proxy-agent@7.0.2` — `MIT`
+- `https-proxy-agent@7.0.6` — `MIT`
+- `iconv-lite@0.6.3` — `MIT`
+- `ignore@5.3.2` — `MIT`
+- `ignore@7.0.18` — `MIT`
+- `imurmurhash@0.1.4` — `MIT`
+- `indent-string@4.0.0` — `MIT`
+- `is-extglob@2.1.1` — `MIT`
+- `is-glob@4.0.3` — `MIT`
+- `is-potential-custom-element-name@1.0.1` — `MIT`
+- `isexe@2.0.0` — `ISC`
+- `jiti@2.7.0` — `MIT`
+- `js-tokens@4.0.0` — `MIT`
+- `jsdom@26.1.0` — `MIT`
+- `jsesc@3.1.0` — `MIT`
+- `json-schema-traverse@0.4.1` — `MIT`
+- `json-stable-stringify-without-jsonify@1.0.1` — `MIT`
+- `json5@2.2.3` — `MIT`
+- `keyv@5.6.0` — `MIT`
+- `levn@0.4.1` — `MIT`
+- `lightningcss@1.33.0` — `MPL-2.0`
+- `lightningcss-android-arm64@1.33.0` — `MPL-2.0`
+- `lightningcss-darwin-arm64@1.33.0` — `MPL-2.0`
+- `lightningcss-darwin-x64@1.33.0` — `MPL-2.0`
+- `lightningcss-freebsd-x64@1.33.0` — `MPL-2.0`
+- `lightningcss-linux-arm-gnueabihf@1.33.0` — `MPL-2.0`
+- `lightningcss-linux-arm64-gnu@1.33.0` — `MPL-2.0`
+- `lightningcss-linux-arm64-musl@1.33.0` — `MPL-2.0`
+- `lightningcss-linux-x64-gnu@1.33.0` — `MPL-2.0`
+- `lightningcss-linux-x64-musl@1.33.0` — `MPL-2.0`
+- `lightningcss-win32-arm64-msvc@1.33.0` — `MPL-2.0`
+- `lightningcss-win32-x64-msvc@1.33.0` — `MPL-2.0`
+- `locate-path@6.0.0` — `MIT`
+- `lru-cache@10.4.3` — `ISC`
+- `lru-cache@5.1.1` — `ISC`
+- `lucide-react@1.94.0` — `ISC`
+- `lz-string@1.5.0` — `MIT`
+- `magic-string@1.5.1` — `MIT`
+- `min-indent@1.0.1` — `MIT`
+- `minimatch@11.0.19` — `BlueOak-1.0.0`
+- `ms@2.1.3` — `MIT`
+- `nanoid@3.3.20` — `MIT`
+- `napi-windows-process-start-time@0.1.0` — `MIT`
+- `natural-compare@1.4.0` — `MIT`
+- `node-releases@2.0.70` — `MIT`
+- `nwsapi@2.2.28` — `MIT`
+- `obug@3.0.0` — `MIT`
+- `optionator@0.9.4` — `MIT`
+- `p-limit@3.1.0` — `MIT`
+- `p-locate@5.0.0` — `MIT`
+- `parse5@7.3.0` — `MIT`
+- `path-exists@4.0.0` — `MIT`
+- `path-key@3.1.1` — `MIT`
+- `picocolors@1.1.1` — `ISC`
+- `picomatch@4.0.7` — `MIT`
+- `postcss@8.5.35` — `MIT`
+- `prelude-ls@1.2.1` — `MIT`
+- `pretty-format@27.5.1` — `MIT`
+- `prism-react-renderer@2.4.1` — `MIT`
+- `punycode@2.3.1` — `MIT`
+- `qified@0.13.4` — `MIT`
+- `react@19.3.1` — `MIT`
+- `react-dom@19.3.1` — `MIT`
+- `react-is@17.0.2` — `MIT`
+- `redent@3.0.0` — `MIT`
+- `rolldown@1.5.1` — `MIT`
+- `rrweb-cssom@0.8.0` — `MIT`
+- `safer-buffer@2.1.2` — `MIT`
+- `saxes@6.0.0` — `ISC`
+- `scheduler@0.28.0` — `MIT`
+- `semver@6.3.2` — `ISC`
+- `semver@7.8.6` — `ISC`
+- `shebang-command@2.0.0` — `MIT`
+- `shebang-regex@3.0.0` — `MIT`
+- `source-map-js@1.3.0` — `BSD-3-Clause`
+- `std-env@4.3.0` — `MIT`
+- `strip-indent@3.0.0` — `MIT`
+- `symbol-tree@3.2.4` — `MIT`
+- `tailwindcss@4.3.5` — `MIT`
+- `tapable@2.3.6` — `MIT`
+- `tinybench@6.2.5` — `MIT`
+- `tinyexec@1.6.0` — `MIT`
+- `tinyglobby@0.2.17` — `MIT`
+- `tldts@6.1.86` — `MIT`
+- `tldts-core@6.1.86` — `MIT`
+- `tough-cookie@5.1.2` — `BSD-3-Clause`
+- `tr46@5.1.1` — `MIT`
+- `ts-api-utils@2.5.0` — `MIT`
+- `tslib@2.8.1` — `0BSD`
+- `type-check@0.4.0` — `MIT`
+- `typescript@5.9.3` — `Apache-2.0`
+- `typescript-eslint@8.76.0` — `MIT`
+- `undici-types@8.9.0` — `MIT`
+- `update-browserslist-db@1.4.0` — `MIT`
+- `uri-js@4.4.1` — `BSD-2-Clause`
+- `vite@8.4.4` — `MIT`
+- `vitest@5.1.2` — `MIT`
+- `w3c-xmlserializer@5.0.0` — `MIT`
+- `webidl-conversions@7.0.0` — `BSD-2-Clause`
+- `whatwg-encoding@3.1.1` — `MIT`
+- `whatwg-mimetype@4.0.0` — `MIT`
+- `whatwg-url@14.2.0` — `MIT`
+- `which@2.0.2` — `ISC`
+- `why-is-node-running@3.2.1` — `MIT`
+- `word-wrap@1.2.5` — `MIT`
+- `ws@8.23.4` — `MIT`
+- `xml-name-validator@5.0.0` — `Apache-2.0`
+- `xmlchars@2.2.0` — `MIT`
+- `yallist@3.1.1` — `ISC`
+- `yocto-queue@0.1.0` — `MIT`
+- `zod@4.6.7` — `MIT`
+- `zod-validation-error@4.0.2` — `MIT`
+
+The locked `caniuse-lite` package declares `CC-BY-4.0`; its upstream README says attribution may be given by mentioning `caniuse.com`. See the [upstream repository](https://github.com/browserslist/caniuse-lite) and its included license text. The `lightningcss` packages declare `MPL-2.0`. Their source remains dependency-managed and is not vendored here.
+
+## Rust dependency inventory
+
+- `autocfg@1.5.2` — `Apache-2.0 OR MIT`
+- `bit-set@0.8.0` — `Apache-2.0 OR MIT`
+- `bit-vec@0.8.0` — `Apache-2.0 OR MIT`
+- `bitflags@2.13.2` — `MIT OR Apache-2.0`
+- `cfg-if@1.0.5` — `MIT OR Apache-2.0`
+- `errno@0.3.15` — `MIT OR Apache-2.0`
+- `fastrand@2.5.0` — `Apache-2.0 OR MIT`
+- `fnv@1.0.7` — `Apache-2.0 / MIT`
+- `getrandom@0.3.4` — `MIT OR Apache-2.0`
+- `getrandom@0.4.4` — `MIT OR Apache-2.0`
+- `itoa@1.0.19` — `MIT OR Apache-2.0`
+- `libc@0.2.192` — `MIT OR Apache-2.0`
+- `linux-raw-sys@0.12.1` — `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT`
+- `memchr@2.8.4` — `Unlicense OR MIT`
+- `num-traits@0.2.19` — `MIT OR Apache-2.0`
+- `once_cell@1.21.4` — `MIT OR Apache-2.0`
+- `ppv-lite86@0.2.21` — `MIT OR Apache-2.0`
+- `proc-macro2@1.0.107` — `MIT OR Apache-2.0`
+- `proptest@1.11.0` — `MIT OR Apache-2.0`
+- `quick-error@1.2.3` — `MIT/Apache-2.0`
+- `quote@1.0.47` — `MIT OR Apache-2.0`
+- `r-efi@5.3.0` — `MIT OR Apache-2.0 OR LGPL-2.1-or-later`
+- `r-efi@7.2.0` — `MIT OR Apache-2.0 OR LGPL-2.1-or-later`
+- `rand@0.9.5` — `MIT OR Apache-2.0`
+- `rand_chacha@0.9.0` — `MIT OR Apache-2.0`
+- `rand_core@0.9.5` — `MIT OR Apache-2.0`
+- `rand_xorshift@0.4.0` — `MIT OR Apache-2.0`
+- `regex-syntax@0.8.12` — `MIT OR Apache-2.0`
+- `rustix@1.1.6` — `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT`
+- `rusty-fork@0.3.1` — `MIT/Apache-2.0`
+- `serde@1.0.230` — `MIT OR Apache-2.0`
+- `serde_core@1.0.230` — `MIT OR Apache-2.0`
+- `serde_derive@1.0.230` — `MIT OR Apache-2.0`
+- `serde_json@1.0.157` — `MIT OR Apache-2.0`
+- `syn@2.0.119` — `MIT OR Apache-2.0`
+- `syn@3.0.10` — `MIT OR Apache-2.0`
+- `tempfile@3.27.0` — `MIT OR Apache-2.0`
+- `unarray@0.1.4` — `MIT OR Apache-2.0`
+- `unicode-ident@1.0.27` — `(MIT OR Apache-2.0) AND Unicode-3.0`
+- `wait-timeout@0.2.1` — `MIT/Apache-2.0`
+- `wasip2@1.0.1+wasi-0.2.4` — `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT`
+- `windows-link@0.2.1` — `MIT OR Apache-2.0`
+- `windows-sys@0.61.2` — `MIT OR Apache-2.0`
+- `wit-bindgen@0.46.0` — `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT`
+- `zerocopy@0.8.66` — `BSD-2-Clause OR Apache-2.0 OR MIT`
+- `zerocopy-derive@0.8.66` — `BSD-2-Clause OR Apache-2.0 OR MIT`
+- `zmij@1.0.23` — `MIT`
+
+The listed Rust crates are registry dependencies, not copied source files. Expressions such as `MIT OR Apache-2.0` are the alternatives declared by the package; `AND` expressions represent combined terms. Refer to the exact package source for its complete license text and any notices.

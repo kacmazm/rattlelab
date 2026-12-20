@@ -24,8 +24,6 @@ jobs:
 
       - name: Runner preflight
         shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           work="$RUNNER_TEMP/rattlelab-coordinate"
@@ -41,7 +39,7 @@ jobs:
             echo "cpu_count=$(nproc)"
             lscpu
             free -b
-            df -B1 "$RUNNER_TEMP"
+          df -B1 "$RUNNER_TEMP" "$HOME"
             grep -m1 -oE '(^| )avx2( |$)' /proc/cpuinfo
             command -v gh
             gh --version | head -1
@@ -55,8 +53,20 @@ jobs:
           test "$RUNNER_ARCH" = X64
           test "$(nproc)" -ge 2
           grep -qw avx2 /proc/cpuinfo
-          gh auth status
           test -s "$GITHUB_WORKSPACE/engines/rattle/BUILD.bazel"
+
+      - name: Start runner resource sampler
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/rattlelab-coordinate"
+          nohup env -u GH_TOKEN -u GITHUB_TOKEN \
+            python3 "$GITHUB_WORKSPACE/scripts/sample-runner-resources.py" \
+            sample "$RUNNER_TEMP" "$work/artifacts/resource-samples.csv" \
+            --interval 5 > "$work/resource-sampler.log" 2>&1 &
+          echo "$!" > "$work/resource-sampler.pid"
+          sleep 1
+          kill -0 "$(cat "$work/resource-sampler.pid")"
 
       - name: Retrieve and verify preserved compiler artifact
         shell: bash
@@ -67,7 +77,7 @@ jobs:
           work="$RUNNER_TEMP/rattlelab-coordinate"
           out="$work/artifacts"
           archive="$work/original-artifact.zip"
-          test -n "${GH_TOKEN:-}" || {
+          test -n "${GH_TOKEN-}" || {
             echo "Missing RATTLE_ARTIFACT_TOKEN secret (Actions:read on kacmazm/rattle-bootstrap required)." >&2
             exit 1
           }
@@ -107,6 +117,8 @@ jobs:
             "$src/rattle/build/rattle"
           printf '%s  %s\n' "$EXPECTED_RATTLE_SHA256" \
             "$src/rattle/build/rattle" | sha256sum --check
+          rm -f "$work/original-artifact.zip"
+          rm -rf "$work/downloaded-artifact"
           staged="$src/rattle/tests/rattlelab/coordinate"
           mkdir -p "$staged"
           cp -R "$GITHUB_WORKSPACE/engines/rattle/." "$staged/"
@@ -118,7 +130,76 @@ jobs:
             git -C "$src" status --short --branch
           } | tee "$out/source-provenance.log"
 
-      - name: Run coordinate tests and checked proof
+      - name: Prepare Bazel dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/rattlelab-coordinate"
+          out="$work/artifacts"
+          src="$work/upstream/rattle"
+          target="//tests/rattlelab/coordinate:coordinate"
+          cd "$src"
+          expected_bazel_version=$(cat .bazelversion)
+          actual_bazel_version=$(bazel --version)
+          test "$actual_bazel_version" = "bazel $expected_bazel_version"
+          printf 'expected_bazel_version=%s\nactual_bazel_version=%s\n' \
+            "$expected_bazel_version" "$actual_bazel_version" \
+            | tee "$out/bazel-version.log"
+          start_epoch=$(date +%s%N)
+          set +e
+          bazel --output_user_root="$RUNNER_TEMP/rattlelab-coordinate/bazel-output" \
+            fetch "$target" > "$out/bazel-fetch.stdout" 2> "$out/bazel-fetch.stderr"
+          fetch_status=$?
+          set -e
+          end_epoch=$(date +%s%N)
+          elapsed=$(python3 -c 'import sys; print(f"{(int(sys.argv[2])-int(sys.argv[1]))/1e9:.3f}")' "$start_epoch" "$end_epoch")
+          {
+            echo "bazel_fetch_exit_status=$fetch_status"
+            echo "dependency_fetch_elapsed_seconds=$elapsed"
+          } | tee "$out/bazel-fetch-result.txt"
+          test "$fetch_status" -eq 0
+
+      - name: Build coordinate crate and check proofs
+        id: proof
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/rattlelab-coordinate"
+          out="$work/artifacts"
+          src="$work/upstream/rattle"
+          compiler="$src/build/rattle"
+          target="//tests/rattlelab/coordinate:coordinate"
+          before=$(sha256sum "$compiler" | awk '{print $1}')
+          test "$before" = "$EXPECTED_RATTLE_SHA256"
+          cd "$src"
+          start_epoch=$(date +%s%N)
+          set +e
+          bazel --output_user_root="$work/bazel-output" build \
+            --build_event_json_file="$out/bazel-build-events.json" \
+            --build_event_publish_all_actions \
+            "$target" > "$out/bazel-build.stdout" 2> "$out/bazel-build.stderr"
+          bazel_status=$?
+          set -e
+          end_epoch=$(date +%s%N)
+          after=$(sha256sum "$compiler" | awk '{print $1}')
+          elapsed=$(python3 -c 'import sys; print(f"{(int(sys.argv[2])-int(sys.argv[1]))/1e9:.3f}")' "$start_epoch" "$end_epoch")
+          {
+            echo "bazel_exit_status=$bazel_status"
+            echo "coordinate_build_target=$target"
+            echo "proof_build_elapsed_seconds=$elapsed"
+            echo "compiler_sha256_before=$before"
+            echo "compiler_sha256_after=$after"
+          } | tee "$out/coordinate-build-result.txt"
+          cat "$out/bazel-build.stderr" "$out/bazel-build.stdout" > "$out/bazel-build-combined.log"
+          test "$bazel_status" -eq 0
+          test "$after" = "$EXPECTED_RATTLE_SHA256"
+          "$GITHUB_WORKSPACE/scripts/validate-coordinate-build-evidence.sh" \
+            "$out/bazel-build-events.json" "$target" "$EXPECTED_RATTLE_SHA256" "$after"
+          python3 "$GITHUB_WORKSPACE/scripts/summarize-coordinate-events.py" \
+            "$out/bazel-build-events.json" > "$out/proof-action-summary.json"
+
+      - name: Run coordinate runtime tests
+        if: steps.proof.outcome == 'success'
         shell: bash
         run: |
           set -euo pipefail
@@ -130,33 +211,28 @@ jobs:
           before=$(sha256sum "$compiler" | awk '{print $1}')
           test "$before" = "$EXPECTED_RATTLE_SHA256"
           cd "$src"
-          expected_bazel_version=$(cat .bazelversion)
-          actual_bazel_version=$(bazel --version)
-          test "$actual_bazel_version" = "bazel $expected_bazel_version"
-          printf 'expected_bazel_version=%s\nactual_bazel_version=%s\n' \
-            "$expected_bazel_version" "$actual_bazel_version" \
-            | tee "$out/bazel-version.log"
-          start_epoch=$(date +%s)
+          start_epoch=$(date +%s%N)
           set +e
-          bazel test \
-            --build_event_json_file="$out/bazel-events.json" \
+          bazel --output_user_root="$work/bazel-output" test \
+            --build_event_json_file="$out/bazel-test-events.json" \
             --build_event_publish_all_actions \
-            "$target" > "$out/bazel.stdout" 2> "$out/bazel.stderr"
+            "$target" > "$out/bazel-test.stdout" 2> "$out/bazel-test.stderr"
           bazel_status=$?
           set -e
-          end_epoch=$(date +%s)
+          end_epoch=$(date +%s%N)
           after=$(sha256sum "$compiler" | awk '{print $1}')
+          elapsed=$(python3 -c 'import sys; print(f"{(int(sys.argv[2])-int(sys.argv[1]))/1e9:.3f}")' "$start_epoch" "$end_epoch")
           {
             echo "bazel_exit_status=$bazel_status"
             echo "coordinate_test_target=$target"
-            echo "elapsed_seconds=$((end_epoch - start_epoch))"
+            echo "runtime_test_elapsed_seconds=$elapsed"
             echo "compiler_sha256_before=$before"
             echo "compiler_sha256_after=$after"
           } | tee "$out/coordinate-test-result.txt"
-          cat "$out/bazel.stderr" "$out/bazel.stdout" > "$out/bazel-combined.log"
+          cat "$out/bazel-test.stderr" "$out/bazel-test.stdout" > "$out/bazel-test-combined.log"
           test "$bazel_status" -eq 0
           "$GITHUB_WORKSPACE/scripts/validate-coordinate-evidence.sh" \
-            "$out/bazel-events.json" "$target" \
+            "$out/bazel-test-events.json" "$target" \
             "$EXPECTED_RATTLE_SHA256" "$before" "$after"
 
       - name: Collect diagnostics
@@ -166,14 +242,28 @@ jobs:
           work="$RUNNER_TEMP/rattlelab-coordinate"
           out="$work/artifacts"
           mkdir -p "$out"
+          if [ -f "$work/resource-sampler.pid" ]; then
+            kill -TERM "$(cat "$work/resource-sampler.pid")" 2>/dev/null || true
+            for _ in $(seq 1 20); do
+              kill -0 "$(cat "$work/resource-sampler.pid")" 2>/dev/null || break
+              sleep 0.1
+            done
+          fi
+          if [ -s "$out/resource-samples.csv" ]; then
+            python3 "$GITHUB_WORKSPACE/scripts/sample-runner-resources.py" \
+              summary "$out/resource-samples.csv" > "$out/resource-summary.json"
+          fi
           {
             date -u
             free -b
-            df -B1 "$RUNNER_TEMP"
+            df -B1 "$RUNNER_TEMP" "$HOME"
             uname -a
             if [ -f "$work/job-start-epoch" ]; then
               started=$(cat "$work/job-start-epoch")
               echo "setup_and_execution_elapsed_seconds=$(($(date +%s) - started))"
+            fi
+            if [ -f "$work/resource-sampler.log" ]; then
+              cat "$work/resource-sampler.log"
             fi
           } > "$out/final-resources.log" 2>&1
           if [ -x "$work/upstream/rattle/build/rattle" ]; then
@@ -181,8 +271,19 @@ jobs:
               > "$out/final-compiler.sha256"
           fi
 
-      - name: Upload coordinate validation evidence
+      - name: Sanitize diagnostic files
+        id: sanitize
         if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/rattlelab-coordinate/artifacts"
+          if [ -d "$out" ]; then
+            python3 "$GITHUB_WORKSPACE/scripts/sanitize-diagnostics.py" "$out"
+          fi
+
+      - name: Upload coordinate validation evidence
+        if: always() && steps.sanitize.outcome == 'success'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: rattlelab-coordinate-${{ github.run_id }}

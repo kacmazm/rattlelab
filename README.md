@@ -45,4 +45,8 @@ npm run build
 - `contracts/` — shared JSON request and result schemas.
 - `tests/fixtures/` — six deterministic requests and expected results.
 - `docs/` — phase decisions, architecture and evidence reports.
-- `research/upstream/` and `bootstrap-repo/` — Rattle source research and the separate public bootstrap workflow.
+- Local-only `research/upstream/`, `research/artifacts/` and `bootstrap-repo/` directories are excluded from this repository.
+
+## License
+
+RattleLab code and documentation are licensed under Apache-2.0; see [LICENSE](LICENSE) and [NOTICE](NOTICE). Dependency license identifiers and upstream attributions are recorded in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The Rattle compiler and upstream source remain separate projects and are not included here.
