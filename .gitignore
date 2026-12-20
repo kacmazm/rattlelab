@@ -1,0 +1,53 @@
+# Local research checkouts, compiler artifacts, and bootstrap repository
+/research/upstream/
+/research/artifacts/
+/bootstrap-repo/
+
+# Build outputs and caches
+**/node_modules/
+**/target/
+**/dist/
+**/build/
+**/coverage/
+**/.next/
+**/bazel-*
+**/bazel-out/
+**/bazel-bin/
+**/bazel-testlogs/
+**/.cache/
+
+# Compiler binaries and archives
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.dylib
+*.so
+*.dll
+*.exe
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+**/*.pem
+**/*.key
+**/credentials.json
+**/secrets.*
+
+# Local IDE and operating-system files
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+*.code-workspace
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+*.orig
+*.rej
+
+# Keep the historical root bootstrap workflow out of the application repository.
+/.github/workflows/rattle-source-bootstrap.yml

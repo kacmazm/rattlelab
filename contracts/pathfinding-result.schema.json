@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RattleLab pathfinding result v1",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "status", "path", "moves"],
+      "properties": {
+        "schema_version": { "const": 1 },
+        "status": { "const": "found" },
+        "path": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/position" } },
+        "moves": { "type": "integer", "minimum": 0 }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "status", "path", "moves"],
+      "properties": {
+        "schema_version": { "const": 1 },
+        "status": { "const": "unreachable" },
+        "path": { "type": "null" },
+        "moves": { "type": "null" }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "status", "error_code"],
+      "properties": {
+        "schema_version": { "const": 1 },
+        "status": { "const": "invalid_input" },
+        "error_code": {
+          "enum": ["malformed_request", "invalid_dimensions", "coordinate_out_of_bounds", "endpoint_blocked", "duplicate_obstacle"]
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "position": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["row", "col"],
+      "properties": {
+        "row": { "type": "integer", "minimum": 0 },
+        "col": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

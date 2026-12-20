@@ -1,0 +1,64 @@
+pub const MAX_GRID_DIMENSION: u16 = 256;
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct Coordinate {
+    pub row: u16,
+    pub col: u16,
+}
+
+impl Coordinate {
+    #[total]
+    pub fn new(row: u16, col: u16) -> Coordinate {
+        Coordinate { row, col }
+    }
+
+    #[total]
+    pub fn is_in_bounds(self, dimensions: GridDimensions) -> bool
+        ensures { result ≡ true → specs.InBounds self.row self.col dimensions.width dimensions.height }
+    {
+        self.row < dimensions.height && self.col < dimensions.width
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct GridDimensions {
+    pub width: u16,
+    pub height: u16,
+}
+
+impl GridDimensions {
+    #[total]
+    pub fn new(width: u16, height: u16) -> GridDimensions {
+        GridDimensions { width, height }
+    }
+
+    #[total]
+    pub fn is_valid(self) -> bool
+        ensures { result ≡ true → specs.DimensionsValid self.width self.height }
+    {
+        self.width > 0
+            && self.height > 0
+            && self.width <= MAX_GRID_DIMENSION
+            && self.height <= MAX_GRID_DIMENSION
+    }
+}
+
+/// Returns None for invalid dimensions or an out-of-bounds coordinate.
+/// u32 arithmetic is intentional: the largest legal flat index is 65,535,
+/// and the largest cell count is 65,536 on every target architecture.
+#[total]
+pub fn flat_index(coordinate: Coordinate, dimensions: GridDimensions) -> Option<u32>
+    ensures {
+        (index : ℕ) → result ≡ Some index
+        → index < specs.CellCount dimensions.width dimensions.height
+    }
+{
+    if !dimensions.is_valid() || !coordinate.is_in_bounds(dimensions) {
+        return None;
+    }
+
+    let row = coordinate.row as u32;
+    let col = coordinate.col as u32;
+    let width = dimensions.width as u32;
+    Some(row * width + col)
+}

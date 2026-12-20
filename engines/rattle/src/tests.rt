@@ -1,0 +1,37 @@
+use crate::{Coordinate, GridDimensions, flat_index};
+
+#[test]
+fn minimum_grid_and_coordinate() {
+    let dimensions = GridDimensions::new(1, 1);
+    assert!(dimensions.is_valid());
+    assert!(Coordinate::new(0, 0).is_in_bounds(dimensions));
+    assert!(flat_index(Coordinate::new(0, 0), dimensions) == Some(0));
+}
+
+#[test]
+fn maximum_grid_and_last_coordinate() {
+    let dimensions = GridDimensions::new(256, 256);
+    let last = Coordinate::new(255, 255);
+    assert!(dimensions.is_valid());
+    assert!(last.is_in_bounds(dimensions));
+    assert!(flat_index(last, dimensions) == Some(65_535));
+}
+
+#[test]
+fn row_and_column_boundaries() {
+    let dimensions = GridDimensions::new(4, 3);
+    assert!(flat_index(Coordinate::new(2, 3), dimensions) == Some(11));
+    assert!(!Coordinate::new(3, 0).is_in_bounds(dimensions));
+    assert!(!Coordinate::new(0, 4).is_in_bounds(dimensions));
+    assert!(flat_index(Coordinate::new(3, 0), dimensions).is_none());
+    assert!(flat_index(Coordinate::new(0, 4), dimensions).is_none());
+}
+
+#[test]
+fn invalid_dimension_sizes_are_rejected() {
+    assert!(!GridDimensions::new(0, 1).is_valid());
+    assert!(!GridDimensions::new(1, 0).is_valid());
+    assert!(!GridDimensions::new(257, 1).is_valid());
+    assert!(!GridDimensions::new(1, 257).is_valid());
+    assert!(flat_index(Coordinate::new(0, 0), GridDimensions::new(0, 1)).is_none());
+}

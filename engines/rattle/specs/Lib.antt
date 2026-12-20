@@ -1,0 +1,16 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from Prim.Native.Nat use ℕ, ◌*◌, ◌<◌, ◌≤◌
+
+abbrev pub ValidDimension : ℕ → Type 0
+ValidDimension size = 0 < size × size ≤ 256
+
+abbrev pub DimensionsValid : ℕ → ℕ → Type 0
+DimensionsValid width height = ValidDimension width × ValidDimension height
+
+abbrev pub InBounds : ℕ → ℕ → ℕ → ℕ → Type 0
+InBounds row col width height = row < height × col < width
+
+abbrev pub CellCount : ℕ → ℕ → ℕ
+CellCount width height = width * height

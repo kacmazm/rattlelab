@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "status": "found",
+  "path": [
+    { "row": 2, "col": 0 },
+    { "row": 1, "col": 0 },
+    { "row": 1, "col": 1 },
+    { "row": 1, "col": 2 },
+    { "row": 1, "col": 3 },
+    { "row": 1, "col": 4 },
+    { "row": 2, "col": 4 }
+  ],
+  "moves": 6
+}

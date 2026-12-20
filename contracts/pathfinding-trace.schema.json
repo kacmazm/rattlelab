@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RattleLab pathfinding trace v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["trace_version", "sequence", "event"],
+  "properties": {
+    "trace_version": { "const": 1 },
+    "sequence": { "type": "integer", "minimum": 0 },
+    "event": { "oneOf": [
+      { "$ref": "#/$defs/search_started" },
+      { "$ref": "#/$defs/cell_discovered" },
+      { "$ref": "#/$defs/queue_enqueued" },
+      { "$ref": "#/$defs/queue_dequeued" },
+      { "$ref": "#/$defs/cell_processing_started" },
+      { "$ref": "#/$defs/cell_processing_completed" },
+      { "$ref": "#/$defs/neighbor_evaluated" },
+      { "$ref": "#/$defs/parent_assigned" },
+      { "$ref": "#/$defs/destination_discovered" },
+      { "$ref": "#/$defs/path_reconstruction_started" },
+      { "$ref": "#/$defs/path_step" },
+      { "$ref": "#/$defs/search_completed" }
+    ] }
+  },
+  "$defs": {
+    "position": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["row", "col"],
+      "properties": {
+        "row": { "type": "integer", "minimum": 0 },
+        "col": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "base_event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "data"],
+      "properties": {
+        "type": { "type": "string" },
+        "data": { "type": "object" }
+      }
+    },
+    "search_started": { "allOf": [
+      { "$ref": "#/$defs/base_event" },
+      { "properties": { "type": { "const": "search_started" }, "data": { "type": "object", "additionalProperties": false, "required": ["width", "height", "start", "destination"], "properties": { "width": { "type": "integer", "minimum": 1, "maximum": 256 }, "height": { "type": "integer", "minimum": 1, "maximum": 256 }, "start": { "$ref": "#/$defs/position" }, "destination": { "$ref": "#/$defs/position" } } } } }
+    ] },
+    "cell_discovered": { "allOf": [ { "$ref": "#/$defs/base_event" }, { "properties": { "type": { "const": "cell_discovered" }, "data": { "type": "object", "additionalProperties": false, "required": ["position", "role"], "properties": { "position": { "$ref": "#/$defs/position" }, "role": { "enum": ["start", "open", "destination"] } } } } } ] },
+    "queue_enqueued": { "allOf": [ { "$ref": "#/$defs/base_event" }, { "properties": { "type": { "const": "queue_enqueued" }, "data": { "type": "object", "additionalProperties": false, "required": ["position", "queue_size"], "properties": { "position": { "$ref": "#/$defs/position" }, "queue_size": { "type": "integer", "minimum": 1 } } } } } ] },
+    "queue_dequeued": { "allOf": [ { "$ref": "#/$defs/base_event" }, { "properties": { "type": { "const": "queue_dequeued" }, "data": { "type": "object", "additionalProperties": false, "required": ["position", "queue_size"], "properties": { "position": { "$ref": "#/$defs/position" }, "queue_size": { "type": "integer", "minimum": 0 } } } } } ] },
+    "cell_processing_started": { "allOf": [ { "$ref": "#/$defs/base_event" }, { "properties": { "type": { "const": "cell_processing_started" }, "data": { "type": "object", "additionalProperties": false, "required": ["position"], "properties": { "position": { "$ref": "#/$defs/position" } } } } } ] },
+    "cell_processing_completed": { "allOf": [ { "$ref": "#/$defs/base_event" }, { "properties": { "type": { "const": "cell_processing_completed" }, "data": { "type": "object", "additionalProperties": false, "required": ["position"], "properties": { "position": { "$ref": "#/$defs/position" } } } } } ] },
+    "neighbor_evaluated": { "allOf": [ { "$ref": "#/$defs/base_event" }, { "properties": { "type": { "const": "neighbor_evaluated" }, "data": { "type": "object", "additionalProperties": false, "required": ["from", "candidate", "decision", "reason"], "properties": { "from": { "$ref": "#/$defs/position" }, "candidate": { "type": "object", "additionalProperties": false, "required": ["row", "col"], "properties": { "row": { "type": "integer" }, "col": { "type": "integer" } } }, "decision": { "enum": ["accepted", "rejected"] }, "reason": { "enum": ["accepted", "out_of_bounds", "obstacle", "already_visited"] } } } } } ] },
+    "parent_assigned": { "allOf": [ { "$ref": "#/$defs/base_event" }, { "properties": { "type": { "const": "parent_assigned" }, "data": { "type": "object", "additionalProperties": false, "required": ["position", "parent"], "properties": { "position": { "$ref": "#/$defs/position" }, "parent": { "$ref": "#/$defs/position" } } } } } ] },
+    "destination_discovered": { "allOf": [ { "$ref": "#/$defs/base_event" }, { "properties": { "type": { "const": "destination_discovered" }, "data": { "type": "object", "additionalProperties": false, "required": ["position", "parent"], "properties": { "position": { "$ref": "#/$defs/position" }, "parent": { "$ref": "#/$defs/position" } } } } } ] },
+    "path_reconstruction_started": { "allOf": [ { "$ref": "#/$defs/base_event" }, { "properties": { "type": { "const": "path_reconstruction_started" }, "data": { "type": "object", "additionalProperties": false, "required": ["destination"], "properties": { "destination": { "$ref": "#/$defs/position" } } } } } ] },
+    "path_step": { "allOf": [ { "$ref": "#/$defs/base_event" }, { "properties": { "type": { "const": "path_step" }, "data": { "type": "object", "additionalProperties": false, "required": ["index", "position"], "properties": { "index": { "type": "integer", "minimum": 0 }, "position": { "$ref": "#/$defs/position" } } } } } ] },
+    "search_completed": { "allOf": [ { "$ref": "#/$defs/base_event" }, { "properties": { "type": { "const": "search_completed" }, "data": { "type": "object", "additionalProperties": false, "required": ["status", "path_length", "visited_cell_count", "max_queue_size", "trace_truncated", "dropped_event_count"], "properties": { "status": { "enum": ["found", "unreachable"] }, "path_length": { "type": ["integer", "null"], "minimum": 0 }, "visited_cell_count": { "type": "integer", "minimum": 1 }, "max_queue_size": { "type": "integer", "minimum": 1 }, "trace_truncated": { "type": "boolean" }, "dropped_event_count": { "type": "integer", "minimum": 0 } } } } } ] }
+  }
+}

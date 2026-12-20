@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "width": 5,
+  "height": 3,
+  "start": { "row": 1, "col": 0 },
+  "destination": { "row": 1, "col": 4 },
+  "obstacles": []
+}
