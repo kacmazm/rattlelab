@@ -61,17 +61,17 @@ export function BuildProvenancePage() {
 
       <Panel className="stage-panel" labelledBy="coordinate-validation-title">
         <div className="panel-heading">
-          <div><p className="eyebrow">RattleLab source · commit 361f562</p><h2 id="coordinate-validation-title">Coordinate proof validation</h2></div>
-          <StatusBadge tone="neutral">Proof accepted · tests not run</StatusBadge>
+          <div><p className="eyebrow">RattleLab source · commit 34c53c2</p><h2 id="coordinate-validation-title">Coordinate foundation</h2></div>
+          <StatusBadge tone="available">Theorem and runtime passed</StatusBadge>
         </div>
-        <p>Run <a href="https://github.com/kacmazm/rattlelab/actions/runs/50808617775" target="_blank" rel="noreferrer">50808617775 <ArrowUpRight size={12} /></a> used the preserved compiler on the pinned upstream source. Both coordinate theorem actions succeeded, accepting all six explicit flat-index proof fields. GitHub marked the job failed afterward because the workflow evidence validator expected a numeric Bazel exit code, while Bazel 9.3.1 emitted <code>SUCCESS</code>.</p>
+        <p>Run <a href="https://github.com/kacmazm/rattlelab/actions/runs/50815348646" target="_blank" rel="noreferrer">50815348646 <ArrowUpRight size={12} /></a> reused the preserved compiler on the pinned upstream source. The coordinate theorem action accepted all six flat-index proof fields, the runtime test target passed, and the evidence validator and GitHub job succeeded.</p>
         <ol className="stage-list">
           <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Compiler integrity</span><span className="stage-detail mono">{compilerHash} · unchanged before and after</span></li>
-          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Runner and dependencies</span><span className="stage-detail">Ubuntu 24.04 · x86-64 · 4 vCPU · Bazel 9.3.1 · dependency fetch 41.755s · peak memory 10.18 GB · minimum disk free 80.60 GB</span></li>
-          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Proof-bearing build</span><span className="stage-detail">Bazel exit 0 in 576.046s · all 16 theorem actions succeeded, including both coordinate targets · all six fields use grind</span></li>
-          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Coordinate runtime tests</span><span className="stage-detail">Not evaluated; workflow evidence gate failed after theorem success</span></li>
+          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Runner and dependencies</span><span className="stage-detail">Ubuntu 24.04 · x86-64 · 4 vCPU · Bazel 9.3.1 · fetch 34.473s · peak memory 10.37 GB · minimum disk free 80.37 GB</span></li>
+          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Theorem acceptance</span><span className="stage-detail">All 16 theorem actions succeeded; all six flat-index fields accepted · build 702.795s</span></li>
+          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Coordinate runtime test</span><span className="stage-detail">1/1 Bazel test target passed · target run 0.035s · Bazel test command 12.537s</span></li>
         </ol>
-        <p className="provenance-disclaimer">The theorem action accepted all six proof fields together. The artifact does not expose per-field generated types or local known projections. The runtime test target did not run. See the <a href="/docs/phase-03/phase-03.1.8-report.md">Phase 03.1.8 report</a> for the run evidence and validator failure.</p>
+        <p className="provenance-disclaimer">The accepted `grind` terms discharge the coordinate crate's generated obligations; this evidence does not cover BFS, shortest paths, termination, or other general pathfinding properties. See the <a href="/docs/phase-03/phase-03.1.9-report.md">Phase 03.1.9 report</a> for details.</p>
       </Panel>
 
       <div className="provenance-grid">

@@ -8,7 +8,7 @@ RattleLab is a local engineering laboratory for comparing a conventional Rust BF
 - The React app includes six deterministic fixture previews and an editable custom maze with seeded generation and request JSON import/export.
 - Custom mazes use the same request v1 contract as the Rust engine. The UI renders the actual Rust result and bounded execution trace.
 - The upstream Rattle compiler bootstrapped successfully at the pinned commit. A fresh Ubuntu runner also reused the preserved compiler artifact: its official cat target exited 0 and printed `hello`, with the compiler SHA-256 unchanged. The GitHub job is marked failed only because a final log assertion expected a progress string that was not emitted; see the reuse validation report.
-- The RattleLab Rattle engine, pathfinding formal proof and cross-language benchmark are not implemented or claimed. Rattle remains unavailable in the Laboratory.
+- The Phase 03.1 coordinate foundation is mechanically checked on the pinned compiler: all six `flat_index` proof obligations were accepted, and the coordinate runtime test target passed on a fresh Linux runner. The Rattle BFS/pathfinding engine, pathfinding proofs and cross-language benchmark remain unimplemented; Rattle is still unavailable in the Laboratory.
 - See the [bootstrap success report](docs/phase-00/bootstrap-success-report.md), [compiler reuse procedure](docs/phase-00/compiler-reuse.md) and [reuse validation evidence](docs/phase-00/compiler-reuse-validation.md).
 
 ## Local development

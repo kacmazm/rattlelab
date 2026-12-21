@@ -42,7 +42,7 @@ The schemas are an interchange contract. They do not imply that the current Ratt
 
 ## Evidence boundaries
 
-JSON Schema checks data shape only. Runtime input checks protect array indexing. Example-based tests check selected cases. A formal specification states universal properties. A mechanically checked proof is reported only when the pinned Rattle/AnTT toolchain checks the corresponding proof artifact and its logs are retained. None of those proof artifacts exist yet.
+JSON Schema checks data shape only. Runtime input checks protect array indexing. Example-based tests check selected cases. A formal specification states universal properties. The pinned Rattle/AnTT toolchain has now mechanically checked the Phase 03.1 coordinate crate's six `flat_index` obligations, with theorem actions retained in run 50815348646. This evidence does not cover BFS or general pathfinding properties; those proof artifacts do not exist yet.
 
 ## Future execution model
 

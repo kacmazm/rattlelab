@@ -80,7 +80,7 @@ Tracing and visualization are presentation/diagnostic concerns. If later added, 
 
 ## Risks, uncertainties and gates
 
-- No RattleLab code has been compiled with this compiler yet; supported user-crate rule setup and proof effort remain unvalidated.
+- The coordinate crate and its `flat_index` obligations are now compiler-validated on the pinned toolchain (run 50815348646). BFS implementation, its data structures and pathfinding proof effort remain unvalidated.
 - JSON parser availability is unresolved; no serde/JSON library has been identified in the pinned upstream source.
 - The upstream guide says some safe operations still require hand-written proofs. Avoid raw pointers and allocator internals; prefer the existing standard library collection implementations.
 - `usize` may be 32-bit unless target attributes constrain it. Keep the proof target explicit or prove the 256×256 bound on supported targets.
@@ -88,4 +88,4 @@ Tracing and visualization are presentation/diagnostic concerns. If later added, 
 - The bootstrapped compiler is not itself verified; SHA-256 proves identity/integrity relative to recorded bytes, not correctness.
 - The original GitHub compiler artifact expires 2026-12-27; use the local archive and make an encrypted offline backup before then. No binary publication is authorized.
 
-**Phase 03 remains unstarted.** Begin implementation only after review of this plan; first acceptance gate should be an actual checked Rattle crate on the pinned toolchain, followed by the typed grid helpers, then BFS and only then protocol integration.
+**Phase 03.1 coordinate foundation is complete.** Phase 03.2 BFS remains unstarted. Continue with review and implementation of the BFS crate using the checked coordinate foundation; retain separate proof and runtime evidence, then proceed to protocol integration.
