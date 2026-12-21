@@ -2,7 +2,7 @@
 
 ## Status
 
-The Grid foundation was committed and pushed as `001f75c6929ca1d4317e9c4672b13d41815d6a92`. Two controlled GitHub Actions attempts have now stopped during private-vault release retrieval: [run 50883893007](https://github.com/kacmazm/rattlelab/actions/runs/50883893007) and, after the vault secret was updated, [run 50885801990](https://github.com/kacmazm/rattlelab/actions/runs/50885801990). Both runner preflights passed, but neither retrieved the compiler; **no Grid source was compiled, no AnTT proof was checked, and no runtime test ran**. The accepted Phase 03.1 coordinate proof source was left unchanged.
+The Grid foundation was committed and pushed as `001f75c6929ca1d4317e9c4672b13d41815d6a92`. Two initial controlled attempts stopped during private-vault retrieval: [run 50883893007](https://github.com/kacmazm/rattlelab/actions/runs/50883893007) and [run 50885801990](https://github.com/kacmazm/rattlelab/actions/runs/50885801990). After correcting the PAT's `Contents` permission, [run 50886546699](https://github.com/kacmazm/rattlelab/actions/runs/50886546699) successfully retrieved the compiler and reached the Grid build, which failed on five source type/method diagnostics. **No Grid theorem was accepted and no runtime test ran.** The accepted Phase 03.1 coordinate proof source was left unchanged.
 
 The pinned upstream checkout was read-only during this work and remains at commit `3237c1496bb7566637d2bacf51c67d8c984d4e56`.
 
@@ -122,7 +122,7 @@ Run [50883893007](https://github.com/kacmazm/rattlelab/actions/runs/50883893007)
 
 The available preflight sample showed about 0.91 GB used RAM and no swap use. This short sample is not a peak-resource measurement. No Bazel dependency-fetch or proof duration exists for this run. The failure is an access/retrieval blocker, not evidence of a Grid compiler or proof failure. A sanitized diagnostic artifact was downloaded locally under `research/artifacts/grid-validation-50883893007/`; it contains preflight, resource, and validator-regression evidence but no compiler or source build outputs. Synthetic Grid evidence-validator regression cases passed before retrieval.
 
-The secret was updated after this run. The follow-up attempt is documented below.
+The secret was updated after this run. The first follow-up attempt is documented below.
 
 ## Secret-updated controlled validation
 
@@ -151,8 +151,39 @@ The HTTP status confirms that the request made with the PAT in `RATTLE_VAULT_TOK
 
 The run's resource artifact (`research/artifacts/grid-validation-50885801990/`) records one resource sample: approximately 0.90 GB used RAM, no swap use, and about 91.09 GB free disk. This sample is too short to describe build peak usage. The job ended about two seconds after its start marker; dependency preparation and theorem durations do not exist. The Grid evidence-validator synthetic regression tests passed before retrieval. The sanitized diagnostic artifact is ID `17475700153`.
 
-The previous run 50883893007 returned `release not found`; the updated secret changed the response to an explicit HTTP 403. That is stronger evidence of a token access/authorization issue, but it still does not identify which specific fine-grained permission or policy is missing. No further run was started.
+The previous run 50883893007 returned `release not found`; run 50885801990 returned an explicit HTTP 403. After the PAT's `Contents` permission was corrected, the next approved run reached the compiler and Grid source, confirming that vault access is now working. Its build failure is detailed below.
+
+## Grid build diagnostics
+
+Run 50886546699 used the already preserved compiler and did not bootstrap it. The archive SHA-256 matched `40da9c548be6b7dec888875ae3464b4a00590616942bba2642551685bffb39cc`; the compiler SHA-256 was `f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0` both before and after the build. Pinned upstream commit `3237c1496bb7566637d2bacf51c67d8c984d4e56` and Bazel 9.3.1 were used.
+
+| Source | Exact diagnostic | Root cause / classification | Proof effect |
+| --- | --- | --- | --- |
+| `src/grid.rt:61:29` | ``Vec<bool, Global>` has no method `at` in scope` | API mismatch. The `at` method found in `tests/programs/vec/vec/src/lib.rt` belongs to that test's custom Vec, not `std::vec::Vec`. Pinned `library/alloc/src/vec/bounds.rt` implements Vec access through `Index`/`IndexMut`; the `at`/`at_mut` methods in `library/alloc/src/vec/block.rt` belong to `Slots<T>`. | Grid object/body generation failed; read safety and semantic proof obligations were not evaluated. |
+| `src/grid.rt:89:24` | ``Vec<bool, Global>` has no method `at_mut` in scope` | Same Vec versus `Slots` API mismatch. | Grid object/body generation failed; write safety and semantic proof obligations were not evaluated. |
+| `src/grid.rt:81:28` | `expected '()', found 'bool'` | `set_obstacle` is declared without a return type at line 66, so the function's inferred return type is unit while this branch returns `false`. | Compile-time type error; no proof result. |
+| `src/grid.rt:87:20` | `expected '()', found 'bool'` | Same missing `-> bool` declaration; this is not a proof diagnostic. | Compile-time type error; no proof result. |
+| `src/grid.rt:90:9` | `expected '()', found 'bool'` | Same missing return type on the final `true` expression. | Compile-time type error; no proof result. |
+
+The body/object phase failed first. Bazel's keep-going behavior also attempted contract and theorem-related actions, whose logs repeated these source diagnostics; this is not evidence that the Grid proof records were accepted or that their generated obligations were checked successfully. The theorem evidence validator rejected the failed Grid target. Runtime tests were skipped by the workflow gate. The sanitized logs and BEP are preserved under `research/artifacts/grid-validation-50886546699/`.
+
+| Grid obligation | Result in run 50886546699 |
+| --- | --- |
+| Dimension range / `GridDimensions::is_valid` use | Not evaluated |
+| Flat index below cell count and arithmetic lemma | Not evaluated |
+| Count multiplication overflow | Not evaluated |
+| `u32` to `usize` conversion | Not evaluated |
+| Read index bounds for Vec access | Not evaluated |
+| Write index bounds for Vec access | Not evaluated |
+| Storage length equals grid cell count | Not evaluated |
+| Obstacle read returns stored value | Not evaluated |
+| Update changes only the requested cell | Not evaluated |
+| Update preserves storage length | Not evaluated |
+| Invalid write leaves storage unchanged | Not evaluated |
+| Constructor initializes all cells walkable | Not evaluated |
+
+The theorem step lasted 693.418 seconds; total workflow duration was 12m36s. Bazel fetched/prepared dependencies in 37 seconds, and source staging took about 10 seconds. The 149 resource samples show 4 vCPU, peak CPU 100% (4 vCPU equivalents), peak RAM use 10,509,557,760 bytes, minimum available RAM 6,250,762,240 bytes, peak swap use 86,016 bytes, and minimum free disk 80,658,599,936 bytes. These measurements show that the Grid run reached the proof-bearing build on the available runner; they do not explain the source diagnostics.
 
 ## Next step
 
-Correct the fine-grained PAT access so the Actions secret can read the selected private vault repository's release endpoint (including `Contents: read` and required metadata access). Because the newly approved retry failed before retrieval, another dispatch needs separate approval. Do not call the Grid verified unless the compiler accepts its generated theorem obligations and the required runtime tests pass. No BFS work is included here.
+The vault path is now validated end to end. Before another validation, correct the two evidenced source issues without changing the mathematical contracts: use the pinned `Vec` access API and give `set_obstacle` its intended `bool` return type. Then review the source diff and request a new controlled run. No BFS work is included here.

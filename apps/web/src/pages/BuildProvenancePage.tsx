@@ -76,16 +76,17 @@ export function BuildProvenancePage() {
 
       <Panel className="stage-panel" labelledBy="grid-validation-title">
         <div className="panel-heading">
-          <div><p className="eyebrow">RattleLab source · commit 5e1c7c7</p><h2 id="grid-validation-title">Grid foundation</h2></div>
-          <StatusBadge tone="not-evaluated">Not evaluated</StatusBadge>
+          <div><p className="eyebrow">RattleLab source · commit 189b880</p><h2 id="grid-validation-title">Grid foundation</h2></div>
+          <StatusBadge tone="not-evaluated">Proofs not evaluated</StatusBadge>
         </div>
-        <p><a href="https://github.com/kacmazm/rattlelab/actions/runs/50885801990" target="_blank" rel="noreferrer">Run 50885801990 <ArrowUpRight size={12} /></a> passed runner preflight, then the vault request returned HTTP 403: <code>Resource not accessible by personal access token</code>. The earlier <a href="https://github.com/kacmazm/rattlelab/actions/runs/50883893007" target="_blank" rel="noreferrer">run 50883893007</a> returned <code>release not found</code>.</p>
+        <p><a href="https://github.com/kacmazm/rattlelab/actions/runs/50886546699" target="_blank" rel="noreferrer">Run 50886546699 <ArrowUpRight size={12} /></a> retrieved the compiler after the PAT permission was corrected, verified both hashes, and reached the Grid build. Five source diagnostics stopped the build; runtime tests were skipped. Earlier vault failures: <a href="https://github.com/kacmazm/rattlelab/actions/runs/50883893007" target="_blank" rel="noreferrer">50883893007</a> (`release not found`) and <a href="https://github.com/kacmazm/rattlelab/actions/runs/50885801990" target="_blank" rel="noreferrer">50885801990</a> (HTTP 403).</p>
         <ol className="stage-list">
-          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Runner preflight</span><span className="stage-detail">Ubuntu 24.04.5 · x86-64 · AMD EPYC 9V45 · AVX2 · 4 vCPU · about 16.76 GB RAM · 91.09 GB free disk</span></li>
-          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Vault retrieval and hashes</span><span className="stage-detail">PAT request forbidden (HTTP 403); archive and compiler hashes were not evaluated</span></li>
-          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Grid theorem and runtime</span><span className="stage-detail">Not evaluated; no Grid proof ran, and runtime tests were skipped</span></li>
+          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Compiler integrity</span><span className="stage-detail mono">Archive and compiler verified · compiler unchanged before/after · {compilerHash}</span></li>
+          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Runner and dependencies</span><span className="stage-detail">Ubuntu 24.04.5 · AMD EPYC 9V45 · 4 vCPU · AVX2 · Bazel 9.3.1 · dependency preparation 37s</span></li>
+          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Grid source build</span><span className="stage-detail">Failed after 693.4s: `Vec` has no `at`/`at_mut`; `set_obstacle` returns bool but does not declare a bool return type</span></li>
+          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Proofs and runtime</span><span className="stage-detail">All Grid proof obligations not evaluated; runtime tests skipped because build failed</span></li>
         </ol>
-        <p className="provenance-disclaimer">This run provides no Grid compilation, AnTT, or runtime evidence. The release is account-visible, but the Actions PAT could not access it; correct its repository/Contents read access before requesting another run.</p>
+        <p className="provenance-disclaimer">The pinned Vec API exposes indexing through `Index`/`IndexMut`; `at` and `at_mut` in upstream examples belong to a test-local Vec or the distinct `Slots` type. No Grid property is marked verified. See the <a href="/docs/phase-03/phase-03.2.1-report.md">Phase 03.2.1 report</a>.</p>
       </Panel>
 
       <div className="provenance-grid">
