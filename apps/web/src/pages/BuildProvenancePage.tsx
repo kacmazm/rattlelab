@@ -61,18 +61,17 @@ export function BuildProvenancePage() {
 
       <Panel className="stage-panel" labelledBy="coordinate-validation-title">
         <div className="panel-heading">
-          <div><p className="eyebrow">RattleLab source · commit f781214</p><h2 id="coordinate-validation-title">Coordinate proof validation</h2></div>
-          <StatusBadge tone="neutral">Name resolution failed</StatusBadge>
+          <div><p className="eyebrow">RattleLab source · commit 4e98fc3</p><h2 id="coordinate-validation-title">Coordinate proof validation</h2></div>
+          <StatusBadge tone="neutral">Proof fields incomplete</StatusBadge>
         </div>
-        <p>Run <a href="https://github.com/kacmazm/rattlelab/actions/runs/50798158139" target="_blank" rel="noreferrer">50798158139 <ArrowUpRight size={12} /></a> used the preserved compiler on the pinned upstream source. The corrected module structure was accepted, but the same three generated <code>needs</code> names remained unnameable. Coordinate proof bodies were not checked; runtime tests were skipped.</p>
+        <p>Run <a href="https://github.com/kacmazm/rattlelab/actions/runs/50803902644" target="_blank" rel="noreferrer">50803902644 <ArrowUpRight size={12} /></a> used the preserved compiler on the pinned upstream source. The <code>coordinate-</code> names resolved; AnTT reached the flat-index proof record and reported six required fields without terms. This is not a rejected arithmetic proof.</p>
         <ol className="stage-list">
           <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Compiler integrity</span><span className="stage-detail mono">{compilerHash} · unchanged before and after</span></li>
-          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Runner and dependencies</span><span className="stage-detail">Ubuntu 24.04 · x86-64 · AVX2 · 4 vCPU · Bazel 9.3.1 · dependency fetch 29.874s · peak memory 9.72 GiB · minimum disk free 75.1 GiB</span></li>
-          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Proof-bearing build</span><span className="stage-detail">Failed after 525.006s · 14 dependency theorem actions succeeded · 2 coordinate theorem actions failed</span></li>
+          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Runner and dependencies</span><span className="stage-detail">Ubuntu 24.04 · x86-64 · AVX2 · 4 vCPU · Bazel 9.3.1 · dependency fetch 39.716s · peak memory 9.75 GiB · minimum disk free 75.1 GiB</span></li>
+          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Proof-bearing build</span><span className="stage-detail">Failed after 730.975s · 14 dependency theorem actions succeeded · 2 coordinate theorem actions reached the six missing fields</span></li>
           <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Coordinate runtime tests</span><span className="stage-detail">Skipped because the proof-bearing build failed</span></li>
         </ol>
-        <p className="provenance-disclaimer">This is failed name-resolution evidence, not a failed arithmetic proof. No coordinate property has been verified. The prior bootstrap and cat smoke-test results above remain separate historical evidence.</p>
-        <p className="provenance-disclaimer">A follow-up source review found that nested-module proof names include the module path (for example, upstream uses <code>source-impl-Iterator-for-Ones-nth</code>). RattleLab now has a local, evidence-based <code>coordinate-</code> naming correction; it has not yet been checked by the compiler.</p>
+        <p className="provenance-disclaimer">The previous name-resolution errors are gone, but no complete coordinate theorem or runtime test passed. The exact six obligations are recorded in the Phase 03.1.7 report. The prior bootstrap and cat smoke-test results remain separate historical evidence.</p>
       </Panel>
 
       <div className="provenance-grid">
