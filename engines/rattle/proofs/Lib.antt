@@ -4,7 +4,7 @@
 from RattleGenerated.Prelude use ThisTarget
 mod proofs {𝓁} ⦃this_target : ThisTarget⦄ where
 
-use Rattle.coordinate.crate.needs as needs
+use Rattle.coordinate.crate.needs {𝓁} as needs
 pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
 
 pub impl-Coordinate-is_in_bounds : needs.impl-Coordinate-is_in_bounds-needs {𝓁}
