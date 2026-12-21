@@ -1,0 +1,114 @@
+# Rattle and AnTT Development Guide
+
+This is the project memory for RattleLab's Rattle and AnTT work. Read it before creating or changing any `.rt`, `.antt`, Rattle Bazel target, or Rattle validation workflow. Update it after **every** validation run, whether it passes, fails, times out, or is rejected by an evidence validator. Preserve the run's actual evidence and mark each correction as verified or unverified.
+
+## Scope and evidence labels
+
+The source reference used here is the pristine upstream checkout at commit `3237c1496bb7566637d2bacf51c67d8c984d4e56` in `research/upstream/rattle`.
+
+- **Compiler verified** means a Rattle/AnTT theorem action succeeded on the pinned compiler and the exact source revision is recorded. A successful test is separate evidence.
+- **Locally checked** means static inspection, a script, or regression test passed locally; it does not mean Rattle accepted a contract or proof.
+- **Unverified proposal** means the source change follows upstream conventions but has not yet been checked by the Rattle compiler.
+- **Not evaluated** means an earlier error prevented the relevant checker phase from reaching that obligation.
+
+Do not turn missing diagnostics into a success claim. Require structured Bazel evidence for the exact target, successful Rattle theorem actions, matching compiler hashes, and runtime test evidence where applicable. A runtime test does not prove a universal property.
+
+## Current verified state
+
+### Coordinate foundation
+
+Phase 03.1 completed in run [50815348646](https://github.com/kacmazm/rattlelab/actions/runs/50815348646). The checked coordinate crate's theorem actions and its selected runtime test target passed. The accepted generated `flat_index` obligations were `returns-then-not-is_in_bounds`, `cast-row`, `cast-col`, `cast-width`, `overflow_mul-result`, and `overflow_add-result`; each was discharged with `grind`. This evidence applies to the coordinate source at that run's commit, not later Grid source or general BFS properties.
+
+The later Grid run [50895161964](https://github.com/kacmazm/rattlelab/actions/runs/50895161964) failed during contract checking, before Grid semantic proof obligations and runtime tests. The local contract corrections in `phase-03.2.1.3-report.md` have **not** been compiled. Thus Grid properties are not currently verified.
+
+## Error and correction ledger
+
+### RattleLab coordinate proof history
+
+| Observed error / run | Root cause and correction | Upstream basis | Verification status |
+|---|---|---|---|
+| Three `level parameter 𝓁 is already in scope` errors, run `50643666162` | The proof module and each proof declaration both bound `𝓁`. The declarations were adjusted while retaining the level argument where required. | `docs/GUIDE.md`, `docs/REFERENCE.md`; `tests/arrays/lengths/proofs/Lib.antt`; `tests/programs/separate/a/proofs/Lib.antt`. | The duplicate-binder errors disappeared in later runs. This was not by itself proof success. |
+| Three `needs.*-needs` names could not be named, runs `50673072742`, `50793823305`, `50798158139` | First hypotheses about level-parameter placement were insufficient. Adding `{𝓁}` to the needs import did not fix it. The actual generated names included the source module path: `coordinate-...`. The declarations were renamed with this prefix. | `compiler/proving/statements/src/names.rt`; `compiler/proving/proof-terms/src/builder/declarations.rt`; `tests/programs/allowing/jumping/src/main.rt` and `proofs/Nth.antt`. | **Compiler verified** by run `50803902644`: the three name-resolution failures disappeared and AnTT reached the six missing `flat_index` proof fields. |
+| `needs.coordinate-flat_index-needs` reported six missing fields, run `50803902644` | The handwritten proof record supplied only `returns`; generated contract obligations also require explicit record fields. Added the six reported fields, each with an explicit `grind` term. | Conditional-return pattern in `examples/zlib/zip/proofs/Lib.antt`; overflow proof records in `examples/zlib/format/proofs/Huffman.antt` and `examples/zlib/blocks/proofs/Wide.antt`; cast examples in `library/core/proofs/Values/Text/Counting.antt`. | **Compiler verified** in `50808617775` at theorem-action level; the workflow initially misclassified Bazel evidence, then validator was fixed and final successful run `50815348646` verified theorem and tests. See reports for exact evidence. |
+| Bazel success was rejected because validator expected `.finished.exitCode.code == 0`, run `50808617775` | Bazel 9.3.1 emitted `finished.exitCode.name = "SUCCESS"` and no numeric `code`. The validators were updated to accept either valid success representation while rejecting contradictory, missing, malformed, or failed evidence. | Preserved Bazel BEP from `50808617775`; local validator regression tests. | Validator fix **locally checked** and then **validated in successful run** `50815348646`. Regression coverage includes `SUCCESS`, numeric 0, failed build/action, missing theorem/test evidence, changed hashes, malformed/missing BEP and contradictory status. |
+
+### Grid source and contract history
+
+| Observed error / run | Root cause and correction | Upstream basis | Verification status |
+|---|---|---|---|
+| Unsupported `Vec::at` / `at_mut` and missing `set_obstacle -> bool`, diagnostics preceding run `50890791748` | Use supported indexing and mutable indexing syntax (`vec[index]`, `vec[index] = value`), retain explicit bounds checks immediately before access, and state the runtime return type. | `library/core/src/ops/index.rt`; `library/alloc/src/vec/bounds.rt`; Vec definitions and indexing implementations under `library/third_party/rust/alloc/src/vec/`. | The later run did not repeat these diagnostics, but failed elsewhere; absence alone is not full compile verification. Current indexing remains unverified as part of Grid. |
+| `Prim.Native.Nat` has no `◌≡◌`, run `50890791748` | Equality was imported from the wrong module. Keep natural numbers/arithmetic from `Prim.Native.Nat`; import equality from `std.Path`. | `tests/prover/facts/specs/Lib.antt:4-11`; pinned `std.Path` equality imports in upstream specs. | The diagnostic disappeared in run `50895161964`; the Grid target still failed later. |
+| Six ownership errors saying values without `Drop` were lost, run `50890791748` | `Grid` owns a vector and test expressions own `Grid`/`Option<Grid>`. Added `#[derive(Drop)]`; did not add a no-op destructor or remove tests. | `library/core/src/ops.rt:49-85`; Vec declaration/Drop in `library/third_party/rust/alloc/src/vec.rt`; owning examples `library/std/src/net/dns/message.rt:32-45`, `library/std/src/thread/ending.rt:53-58`, `tests/arrays/owned/src/main.rt:6-14`. | The six errors did not recur in `50895161964`. This is evidence those diagnostics were cleared, not evidence the whole target passed. |
+| `Grid` not in scope in contract binders, run `50895161964` | Contracts in an impl use `Self` as the logical self type; changed `(grid : Grid)` to `(grid : Self)`. | `tests/prover/clause_names/src/lib.rt:11-16` uses `(other : Self)` in a method contract. | **Unverified proposal** for this static constructor contract; only a later compiler run can confirm the exact constructor model. |
+| `bool` not in scope; compiler suggested `Bool`, run `50895161964` | A contract binder describes a mathematical proposition/value and must use logical `Bool`. | `library/core/src/cmp/scalars.rt:114-130` uses `(it : Bool)` for runtime `Result<bool, bool>` and `Option<bool>` results. | **Unverified proposal** in Grid. |
+| `!coordinate.is_in_bounds` parsed as an unknown `!coordinate`, plus `Coordinate` model lacked `is_in_bounds`, run `50895161964` | Runtime method syntax and `!` are not the appropriate logical model expression. Use `¬ (specs.InBounds row col width height)` and `specs.InBounds` directly. | Logical negation examples: `tests/prover/claims/rows/src/main.rt:7,13`; local predicate `engines/rattle/specs/Lib.antt:17-18`; accepted coordinate contract `engines/rattle/src/coordinate.rt:17`. | **Unverified proposal** in Grid. This states the mathematical bounds predicate; the implementation-to-contract implication still needs checker evidence. |
+| `expected an expression` at `.occupied.len()` in the contract, run `50895161964` | A contract should use the Vec mathematical model, not a runtime method call on the old/new state projection. Replaced with `length self.new.occupied ≡ length self.old.occupied`. | Vec's `Owns` declaration gives `ghost Value = { List T }` in `library/third_party/rust/alloc/src/vec.rt:65-69`; Vec `len` is specified as `length self.now` at `:417-418`; list-state examples in `library/alloc/src/vec/gap.rt:128-134`. | **Unverified proposal**. The generated Grid field projections must be checked. |
+| `.now projects from a record` on `Vec-Value`, twice, run `50895161964` | A Vec field's projected logical value is already its list model; `.now` incorrectly treats that list as a state record. Removed `.now` for constructor/read/update semantic predicates. | Same Vec `Owns::Value` definition and old/new list-state examples above. | **Unverified proposal** for Grid until remote contract checking succeeds. |
+
+The current local proposal and the complete nine-diagnostic mapping are in [phase-03.2.1.3-report.md](phase-03.2.1.3-report.md). The five predicates remain in `engines/rattle/specs/Lib.antt`: `StorageLengthMatches`, `AllWalkable`, `CellReadMatches`, `CellUpdated`, and `StorageUnchanged`. Do not remove or weaken them to get a build through.
+
+### Build and workflow errors
+
+These were infrastructure or evidence issues, not Rattle language results:
+
+| Error | Correction / lesson | Status |
+|---|---|---|
+| GitHub resolution failed from the Codex shell | User cloned upstream locally; subsequent research used the pinned local checkout. No DNS setting was changed. | Resolved for local source research. |
+| GNU `df` rejected `-P` combined with `--output` on the runner | Use compatible `df -B1 --output=avail` and parse only the numeric row, excluding the header. | Applied in the bootstrap workflow; historical failure remains recorded. |
+| Runner could not create `/mnt/rattle-work` | Use a writable workspace below `$RUNNER_TEMP`, then measure capacity on the workspace filesystem. | Applied to bootstrap workflow; historical failure remains recorded. |
+| `gh api` rejected `--output` | Use supported `gh api ... > "$archive"` redirection while keeping token values out of output. | Corrected in workflow preparation. |
+| Bazel rejected unnecessary `--noshow_progress` in startup-option position | Use the exact successful upstream smoke command `printf 'hello\\n' | bazel run //tests/programs/cat`; do not add a flag unless its position and CLI support are confirmed. | Corrected in reuse workflow. |
+| BEP validator assumed numeric success status | See the validator correction above; always validate the actual Bazel schema and test success/failure fixtures before relying on evidence. | Regression tested and successful-run validated. |
+
+## Working conventions and examples
+
+### Source syntax and module paths
+
+- Rattle source is `.rt`; mathematical specs and proof answers are `.antt`. Do not mechanically translate Rust syntax.
+- Import only names actually exported by the pinned module. For example, `Prim.Native.Nat` provides natural-number arithmetic; equality used in specs came from `std.Path` (`tests/prover/facts/specs/Lib.antt:4-11`).
+- Full source-module paths participate in generated proof names. A declaration in `mod coordinate` is named with the `coordinate-` prefix in AnTT (`tests/programs/allowing/jumping`).
+- In proof files, follow the canonical shape from `docs/GUIDE.md` / `docs/REFERENCE.md`: no module-level `𝓁`; plain generated-needs import; each public answer binds `{𝓁}` and passes it to its needs type. Do not mix this with module-scoped binders.
+- A generated `needs` record can have multiple fields per contract. The compiler's exact missing-field diagnostics are authoritative. Supply explicit proof fields or use the documented default tactic only after checking what the build actually evaluates.
+
+### Runtime types versus mathematical models
+
+- Runtime `bool` and logical `Bool` are distinct spellings/types in contracts. Use the logical form in AnTT binders, as upstream scalar contracts do.
+- Runtime methods are not automatically available as logical record fields. If a method contract needs a mathematical fact, define or use a logical predicate over model fields.
+- Vec owns a mathematical `List T` value (`Vec`'s `Owns` implementation). In contracts, `length self.now` is the established vector-length form. For a containing struct's old/new vector model, inspect generated diagnostics and upstream state examples before appending `.now`; the Grid run demonstrated that its Vec-Value projection is already a list.
+- Use AnTT list functions such as `length`, `get_elem?`, `replicate`, and `set` in mathematical predicates. Keep model specs declarative and separate from runtime implementation details.
+- Avoid assuming that Rust arithmetic, `Option`, indexing, casts, or negation syntax has the same meaning in an AnTT model. Check pinned imports and examples.
+
+### Contracts and proof obligations
+
+- `Self` is established in method contracts (`tests/prover/clause_names/src/lib.rt:11-16`). A static constructor's use of `Self` remains a Grid-specific proposal until compiled.
+- Use `¬ (predicate)` for logical negation; runtime `!` caused a parser failure in Grid contracts.
+- A successful runtime branch is not automatically a formal postcondition. State bounds, returned values, mutation behavior, and unchanged-state behavior over the mathematical model.
+- Separate memory-safety obligations (for example, index below vector length) from semantic obligations (returned cell equals stored value; only requested cell changes; list length remains fixed).
+- Never add axioms, admitted goals, unchecked assumptions, weakened specs, or proof bypasses to get a green run. If the checker rejects a goal, preserve the exact generated field, type/context if available, and diagnostic.
+- `grind` is compiler-verified for the six coordinate obligations in the exact Phase 03.1 source revision. This does not establish that it solves Grid contracts or future BFS goals. `omega` is for supported arithmetic goals; do not assume it handles nonlinear products without an upstream example or actual checker evidence.
+
+### Ownership, Drop, and collections
+
+- Rattle has ownership/drop obligations. A value that cannot be discarded must be moved, returned, or have valid `Drop` support.
+- Prefer an upstream-supported `#[derive(Drop)]` for a type owning droppable fields. `Grid` uses the derive based on pinned examples, and the prior six diagnostics disappeared in the next run; the complete Grid type remains unverified.
+- Never add an empty manual destructor just to suppress ownership diagnostics. Check `Drop` bounds of every owned field and container (`library/core/src/ops.rt`, Vec Drop in alloc, and `Option<T>` Drop constraints in `library/core/src/option.rt`).
+- Use only APIs in the pinned standard library. The Grid code uses indexing and explicit length guards; do not assume `Vec::at`/`at_mut` exists.
+
+## Validation workflow discipline
+
+1. Inspect this guide, the relevant phase report, actual diagnostics, and pinned upstream definitions/examples.
+2. Make the smallest source change consistent with the evidence. Keep contracts and tests intact unless a separately approved semantic change is made.
+3. Run local static checks and evidence-validator regression tests. State clearly that these do not replace Rattle theorem checking.
+4. Before a remote validation, review the full diff, account/repository identity, workflow permissions, compiler vault access, pinned source/compiler hashes, secret sanitization and exact target.
+5. After **every** validation run, update this guide with run URL/source commit, exact errors or accepted proof fields, actions reached, tests executed/skipped, hashes, timings/resources, and any new correction. Failed attempts are evidence and must not be erased by later success.
+6. No automatic retry. A failed run requires a separate authorized attempt. Runtime tests run only after their proof/build and evidence gates pass.
+
+Do not edit `research/upstream`. Stage local RattleLab source into a separate runner checkout as the workflow requires. Keep compiler binaries, artifacts, credentials, Bazel outputs and research artifacts out of Git.
+
+## Primary local records
+
+- `docs/phase-03/phase-03.1.1-report.md` through `phase-03.1.9-report.md`: coordinate diagnostics, proof resolution, successful theorem/runtime evidence, and validator history.
+- `docs/phase-03/phase-03.2.1.1-report.md` through `phase-03.2.1.3-report.md`: Grid source, ownership, import, and contract history. The newest contract edits are not compiler-verified.
+- `docs/phase-03/implementation-plan.md`: Phase 03 design and constraints.
+- `docs/phase-00/bootstrap-success-report.md` and `docs/phase-00/compiler-reuse-validation.md`: compiler provenance and reuse evidence.
+- `research/artifacts/`: ignored local artifacts; evidence may be sanitized and access-restricted. Do not stage these files.

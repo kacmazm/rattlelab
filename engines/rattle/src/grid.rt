@@ -16,10 +16,10 @@ impl Grid {
     #[total]
     pub fn new(dimensions: GridDimensions) -> Option<Grid>
         ensures {
-            (grid : Grid) → result ≡ Some grid
-            → specs.StorageLengthMatches dimensions.width dimensions.height grid.occupied.now
+            (grid : Self) → result ≡ Some grid
+            → specs.StorageLengthMatches dimensions.width dimensions.height grid.occupied
         }
-        ensures { (grid : Grid) → result ≡ Some grid → specs.AllWalkable grid.occupied.now }
+        ensures { (grid : Self) → result ≡ Some grid → specs.AllWalkable grid.occupied }
     {
         if !dimensions.is_valid() {
             return None;
@@ -42,11 +42,11 @@ impl Grid {
     /// Return `None` for a coordinate outside the grid.
     #[total]
     pub fn is_obstacle(&self, coordinate: Coordinate) -> Option<bool>
-        ensures { (blocked : bool) → result ≡ Some blocked → coordinate.is_in_bounds self.dimensions }
-        ensures { !coordinate.is_in_bounds self.dimensions → result ≡ None }
+        ensures { (blocked : Bool) → result ≡ Some blocked → specs.InBounds coordinate.row coordinate.col self.dimensions.width self.dimensions.height }
+        ensures { ¬ (specs.InBounds coordinate.row coordinate.col self.dimensions.width self.dimensions.height) → result ≡ None }
         ensures {
-            coordinate.is_in_bounds self.dimensions
-            → specs.CellReadMatches self.occupied.now
+            specs.InBounds coordinate.row coordinate.col self.dimensions.width self.dimensions.height
+            → specs.CellReadMatches self.occupied
                 (coordinate.row * self.dimensions.width + coordinate.col) result
         }
     {
@@ -66,17 +66,17 @@ impl Grid {
     /// Set or clear an obstacle. Returns false for invalid coordinates.
     #[total]
     pub fn set_obstacle(&mut self, coordinate: Coordinate, blocked: bool) -> bool
-        ensures { !coordinate.is_in_bounds self.dimensions → result ≡ false }
+        ensures { ¬ (specs.InBounds coordinate.row coordinate.col self.dimensions.width self.dimensions.height) → result ≡ false }
         ensures { self.new.dimensions ≡ self.old.dimensions }
-        ensures { self.new.occupied.len() ≡ self.old.occupied.len() }
+        ensures { length self.new.occupied ≡ length self.old.occupied }
         ensures {
             result ≡ true
-            → specs.CellUpdated self.old.occupied.now self.new.occupied.now
+            → specs.CellUpdated self.old.occupied self.new.occupied
                 (coordinate.row * self.dimensions.width + coordinate.col) blocked
         }
         ensures {
             result ≡ false
-            → specs.StorageUnchanged self.old.occupied.now self.new.occupied.now
+            → specs.StorageUnchanged self.old.occupied self.new.occupied
         }
     {
         let index = match flat_index(coordinate, self.dimensions) {

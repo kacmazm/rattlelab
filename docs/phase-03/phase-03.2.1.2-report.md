@@ -2,7 +2,7 @@
 
 ## Status
 
-Prepared locally against the pristine upstream checkout at `3237c1496bb7566637d2bacf51c67d8c984d4e56`. No Rattle compilation, AnTT theorem check, or runtime test was performed. No workflow was dispatched; no commit or push was made. The five Grid semantic predicates and the existing coordinate implementation are preserved.
+The approved changes were committed and pushed as `f226b8dffb67863dc5f339cf603e8a268ea9e238`. Exactly one validation ran: [50895161964](https://github.com/kacmazm/rattlelab/actions/runs/50895161964). It failed during Grid contract checking; runtime tests were skipped. No retry was dispatched. The five Grid semantic predicates and the existing coordinate implementation are preserved.
 
 ## Corrections prepared
 
@@ -55,9 +55,67 @@ The compiler must still verify that the derived Grid Drop action's generated obl
 
 ## Remaining uncertainties
 
-- Whether the Rattle compiler accepts the new `std.Path` imports in this crate's generated spec/proof modules.
-- Whether `#[derive(Drop)]` for Grid elaborates with the generated crate's actual field witnesses and produces additional theorem obligations.
-- Whether all five semantic predicates and the Grid indexing contracts can be discharged once name resolution and ownership checks pass.
-- Whether any further generated `needs` fields appear after these earlier failures are removed.
+- Whether `Grid` must be referenced through a module-qualified name or a different contract binder in method ensures.
+- The proper contract-level representation for primitive `bool` (`Bool` is suggested by the compiler), negated `is_in_bounds`, and method calls on the coordinate model.
+- The correct model projection for `Vec` values and the supported expression for old/new vector length. The checker rejected `.now` on `Vec-Value` and rejected the current `.len()` contract expression.
+- Whether all five semantic predicates and Grid safety obligations can be discharged after correcting those contract issues.
+- Which generated Grid `needs` fields will be emitted once contract checking passes.
 
-The next step is review of this local diff. It does not authorize a commit, push, or remote validation.
+## Run 50895161964 — actual evidence
+
+| Item | Result |
+| --- | --- |
+| Source commit | `f226b8dffb67863dc5f339cf603e8a268ea9e238` |
+| Runner | Ubuntu 24.04.5, x86-64, Intel Xeon 6973P-C, 4 vCPU, AVX2 |
+| Bazel / pinned upstream | Bazel 9.3.1 / `3237c1496bb7566637d2bacf51c67d8c984d4e56` |
+| Vault archive SHA-256 | `40da9c548be6b7dec888875ae3464b4a00590616942bba2642551685bffb39cc`, matched |
+| Compiler SHA-256 | `f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0`, matched before and after |
+| Dependency fetch | 27.865 seconds, exit 0 |
+| Grid build | `//tests/rattlelab/grid:grid`, exit 1 after 479.364 seconds |
+| Whole job | 8m56s, failed |
+| Runtime tests | Skipped after build/evidence validation failure |
+
+The 105 resource samples at 5-second intervals recorded a peak of 10,394,382,336 bytes memory used, 6,364,901,376 bytes minimum available RAM, 65,536 bytes peak swap used, and 80,608,137,216 bytes minimum available disk. CPU reached 100% of the four-vCPU runner. These measurements do not show that resource pressure caused the source failure. The complete sanitized artifact is locally retained in ignored `research/artifacts/grid-validation-50895161964/`.
+
+The equality import correction was accepted far enough that the former `Prim.Native.Nat` unresolved equality diagnostic did not recur. The six prior ownership/drop diagnostics also did not recur after adding `#[derive(Drop)]`. This absence is not proof of successful compilation: the current method contracts now fail name resolution/type checking before the Grid proof obligations can be evaluated.
+
+Exact new diagnostics from `grid-build.stderr`:
+
+```text
+error: `Grid` is not in scope
+  --> tests/rattlelab/grid/src/grid.rt:19:21
+19 |             (grid : Grid) → result ≡ Some grid
+   |                     ^^^^
+
+error: `Grid` is not in scope
+  --> tests/rattlelab/grid/src/grid.rt:22:27
+22 |         ensures { (grid : Grid) → result ≡ Some grid → specs.AllWalkable grid.occupied.now }
+   |                           ^^^^
+
+error: `bool` is not in scope; did you mean `Bool`?
+  --> tests/rattlelab/grid/src/grid.rt:45:30
+45 |         ensures { (blocked : bool) → result ≡ Some blocked → coordinate.is_in_bounds self.dimensions }
+   |                              ^^^^
+
+error: `!coordinate.is_in_bounds`: no module, record or data type `!coordinate` is in scope (a binder's dot is followed by a space: `!coordinate. is_in_bounds`)
+  --> tests/rattlelab/grid/src/grid.rt:46:19
+
+error: record `types.coordinate-Coordinate` has no field `is_in_bounds` — the fields that can be named here are `row`, `col`
+  --> tests/rattlelab/grid/src/grid.rt:48:23
+
+error: `!coordinate.is_in_bounds`: no module, record or data type `!coordinate` is in scope (a binder's dot is followed by a space: `!coordinate. is_in_bounds`)
+  --> tests/rattlelab/grid/src/grid.rt:69:19
+
+error: expected an expression, found `)`
+  --> tests/rattlelab/grid/src/grid.rt:71:41
+
+error: `.now` projects from a record, but this has type `Rattle.alloc.crate.declarations.vec-Vec-Value Bool Rattle.alloc.crate.declarations.alloc-Global-Value`
+  --> tests/rattlelab/grid/src/grid.rt:74:33
+
+error: `.now` projects from a record, but this has type `Rattle.alloc.crate.declarations.vec-Vec-Value Bool Rattle.alloc.crate.declarations.alloc-Global-Value`
+  --> tests/rattlelab/grid/src/grid.rt:79:38
+```
+
+The final three diagnostics indicate that the current `self.occupied.now` / `self.new.occupied.now` projections do not match the generated Vec model type. The `self.new.occupied.len()` expression is independently rejected at line 71. The Grid contract action therefore failed; the Grid test theorem action repeated these source errors. No Grid semantic predicate (`StorageLengthMatches`, `AllWalkable`, `CellReadMatches`, `CellUpdated`, `StorageUnchanged`) was reported accepted. Generated Grid `needs` fields were **not evaluated**. No runtime test was executed.
+
+The BEP and evidence validator correctly preserve the failed target result; validator regression tests passed. The failed run and this report do not authorize source changes or a second validation. Wait for review and approval before preparing another attempt.
