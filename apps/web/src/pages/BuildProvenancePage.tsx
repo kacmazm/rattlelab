@@ -76,17 +76,17 @@ export function BuildProvenancePage() {
 
       <Panel className="stage-panel" labelledBy="grid-validation-title">
         <div className="panel-heading">
-          <div><p className="eyebrow">RattleLab source · commit 189b880</p><h2 id="grid-validation-title">Grid foundation</h2></div>
+          <div><p className="eyebrow">RattleLab source · commit 9a1db82</p><h2 id="grid-validation-title">Grid foundation</h2></div>
           <StatusBadge tone="not-evaluated">Proofs not evaluated</StatusBadge>
         </div>
-        <p><a href="https://github.com/kacmazm/rattlelab/actions/runs/50886546699" target="_blank" rel="noreferrer">Run 50886546699 <ArrowUpRight size={12} /></a> retrieved the compiler after the PAT permission was corrected, verified both hashes, and reached the Grid build. Five source diagnostics stopped the build; runtime tests were skipped. Earlier vault failures: <a href="https://github.com/kacmazm/rattlelab/actions/runs/50883893007" target="_blank" rel="noreferrer">50883893007</a> (`release not found`) and <a href="https://github.com/kacmazm/rattlelab/actions/runs/50885801990" target="_blank" rel="noreferrer">50885801990</a> (HTTP 403).</p>
+        <p><a href="https://github.com/kacmazm/rattlelab/actions/runs/50890791748" target="_blank" rel="noreferrer">Run 50890791748 <ArrowUpRight size={12} /></a> reused the vault compiler and verified archive and compiler hashes. The corrected `Vec` indexing and `set_obstacle` signature produced no prior diagnostics, but the build failed on an unavailable equality operator import in `specs/Lib.antt` and six ownership/drop errors in `grid_tests.rt`. Runtime tests were skipped. The previous attempt, <a href="https://github.com/kacmazm/rattlelab/actions/runs/50886546699" target="_blank" rel="noreferrer">50886546699</a>, is retained as historical evidence.</p>
         <ol className="stage-list">
-          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Compiler integrity</span><span className="stage-detail mono">Archive and compiler verified · compiler unchanged before/after · {compilerHash}</span></li>
-          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Runner and dependencies</span><span className="stage-detail">Ubuntu 24.04.5 · AMD EPYC 9V45 · 4 vCPU · AVX2 · Bazel 9.3.1 · dependency preparation 37s</span></li>
-          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Grid source build</span><span className="stage-detail">Failed after 693.4s: `Vec` has no `at`/`at_mut`; `set_obstacle` returns bool but does not declare a bool return type</span></li>
-          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Proofs and runtime</span><span className="stage-detail">All Grid proof obligations not evaluated; runtime tests skipped because build failed</span></li>
+          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Compiler integrity</span><span className="stage-detail mono">Archive and compiler hashes matched · compiler unchanged before/after · {compilerHash}</span></li>
+          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Runner and dependencies</span><span className="stage-detail">Ubuntu 24.04.5 · Intel Xeon 6973P-C · 4 vCPU · AVX2 · Bazel 9.3.1 · fetch 39.443s</span></li>
+          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Grid source build</span><span className="stage-detail">Failed after 497.434s: `◌≡◌` cannot be named from `Prim.Native.Nat` in `specs/Lib.antt:4`</span></li>
+          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Proofs and runtime</span><span className="stage-detail">Grid needs fields not evaluated; six test ownership/drop errors; runtime tests skipped</span></li>
         </ol>
-        <p className="provenance-disclaimer">The pinned Vec API exposes indexing through `Index`/`IndexMut`; `at` and `at_mut` in upstream examples belong to a test-local Vec or the distinct `Slots` type. No Grid property is marked verified. See the <a href="/docs/phase-03/phase-03.2.1-report.md">Phase 03.2.1 report</a>.</p>
+        <p className="provenance-disclaimer">No Grid safety or semantic property is marked verified. The runner sampled 9.53 GiB peak memory use, 4-vCPU-equivalent peak CPU busy and 75.1 GiB minimum available disk; resource pressure is not established as the failure cause. See the <a href="/docs/phase-03/phase-03.2.1.1-report.md">Phase 03.2.1.1 report</a>.</p>
       </Panel>
 
       <div className="provenance-grid">

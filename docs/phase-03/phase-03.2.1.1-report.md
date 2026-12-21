@@ -1,72 +1,89 @@
-# Phase 03.2.1.1 — Grid Compilation Corrections
+# Phase 03.2.1.1 — Grid Compilation Corrections and Revalidation
 
-## Status
+## Outcome
 
-Prepared locally only. This correction has **not** been compiled by Rattle or checked by AnTT. No workflow was dispatched, no compiler was bootstrapped, no source was committed or pushed, and BFS was not started. The accepted coordinate implementation and all Grid specifications/proof files are unchanged.
+The approved Grid correction was committed as `9a1db82951e9216590d006187979e65c9b37b6ff` and validated once on GitHub Actions run [50890791748](https://github.com/kacmazm/rattlelab/actions/runs/50890791748). The private compiler vault retrieval and both pinned hashes passed. The Grid build failed after 497.434 seconds. Runtime tests were skipped. No Grid safety or semantic property is verified by this run.
 
-## Corrections
+No compiler bootstrap, retry, source correction after the run, or BFS work occurred.
 
-Run 50886546699 reported that `Vec<bool, Global>` has no methods named `at` or `at_mut`, and that three boolean expressions in `set_obstacle` were incompatible with its inferred unit return type.
+## Applied source corrections
 
-- `Grid::is_obstacle` now reads with `self.occupied[index]`.
-- `Grid::set_obstacle` now declares `-> bool` and writes with `self.occupied[index] = blocked`.
-- Both methods retain an explicit `index >= self.occupied.len()` early return immediately before indexing. No unchecked access was added.
-- Specs and proof declarations were not changed. `StorageLengthMatches`, `AllWalkable`, `CellReadMatches`, `CellUpdated`, and `StorageUnchanged` remain as before.
+- `Grid::is_obstacle` uses the standard `Vec` indexing form `self.occupied[index]`.
+- `Grid::set_obstacle` declares `-> bool` and writes using `self.occupied[index] = blocked`.
+- Both operations retain explicit length guards immediately before indexing.
+- Runtime test cases include rectangular maps, valid set/clear and unchanged neighbors, invalid reads/writes and unchanged storage, plus the 256×256 corner cell.
 
-## Pinned upstream basis
+These changes removed the previous run's `Vec::at`/`at_mut` and missing return-type diagnostics from the captured output. Their absence is not proof that the target builds successfully.
 
-The pristine checkout is pinned at `3237c1496bb7566637d2bacf51c67d8c984d4e56`.
+## Run and provenance
 
-- `library/alloc/src/vec/bounds.rt` implements `Index<usize>` and `IndexMut<usize>` for the standard `Vec<T>`, delegating to `slice::checked_index` and `slice::checked_index_mut`. It does not define `Vec::at` or `Vec::at_mut`.
-- `library/core/src/ops/index.rt` defines the indexing traits. `IndexMut` exposes the old element, the written element, and resulting owner state through its `index_mut_gives` contract.
-- `library/core/src/slice.rt` specifies `checked_index_mut`: the index must be below the old slice length, the returned reference names the old element, and write-back makes the new slice equal `specs.slice.set old index new_value`. Its only panic condition is an out-of-bounds index.
-- `library/core/specs/Sequences/Slice.antt` defines `LendsAt` using the same `set` relation. This is the semantic basis for the existing `CellUpdated` postcondition and for preserving other cells.
-- `library/std/tests/collections/deque_loops/src/main.rt` demonstrates indexed reads and writes (`queue[index]`, `queue[1] = 7`) with the standard collections API.
-- The `at`/`at_mut` examples in `tests/programs/vec/vec/src/lib.rt` are methods on that standalone test crate's custom Vec. In `library/alloc/src/vec/block.rt`, similarly named methods are on `Slots<T>`, not the public standard Vec. These were the sources of the mistaken API assumption.
-
-The extra guards remain even though the `Index` contracts also impose a bound. They make the precondition explicit at each use. Rattle still must mechanically discharge the corresponding indexing safety and write-back obligations; the guards are not proof evidence by themselves.
-
-## Runtime test updates
-
-`engines/rattle/src/grid_tests.rt` now covers:
-
-- A rectangular 4×3 grid, obstacle set and clear, and several adjacent cells remaining walkable after both mutations.
-- Invalid row and column reads returning `None`, invalid writes returning `false`, unchanged storage length, and all 12 observable cells retaining their pre-write values after invalid writes.
-- A 256×256 grid with a write and clear at `(255, 255)`, while retaining the 65,536-cell count.
-- Existing 1×1 empty-grid construction.
-
-These are prepared runtime checks. They do not establish universal semantic properties or substitute for AnTT proofs.
-
-## Proof obligations and status
-
-All properties below remain **unverified** until a proof-bearing Grid build succeeds. The source corrections do not remove or weaken any contract.
-
-| Obligation | Expected evidence after compilation |
+| Item | Observed evidence |
 | --- | --- |
-| Row-major index conversion and bounds | `flat_index` guarantees the returned index is representable and below the cell count |
-| Read indexing safety | Explicit length guard discharges `Index`/slice index fit (`index < length occupied.now`) |
-| Read semantics | `Index`/slice pick result connects to `CellReadMatches` |
-| Mutable indexing safety | Explicit length guard discharges `IndexMut` fit against the old vector length |
-| Write-back semantics | `IndexMut`'s `set` relation connects to `CellUpdated` |
-| Other cells unchanged after a valid write | Follows from the upstream `set` model, subject to checked contract composition |
-| Length preserved by valid mutation | `set` preserves list length; existing `self.new.occupied.len() ≡ self.old.occupied.len()` still needs checking |
-| Invalid write leaves storage unchanged | Early returns precede indexing/mutation; existing `StorageUnchanged` obligation still needs checking |
-| Construction length and all-walkable state | Existing `StorageLengthMatches` and `AllWalkable` obligations remain unchanged and unverified |
+| Run / job | [50890791748](https://github.com/kacmazm/rattlelab/actions/runs/50890791748/job/157086235094), job `157086235094` |
+| Source commit | `9a1db82951e9216590d006187979e65c9b37b6ff` |
+| Runner | Ubuntu 24.04.5, x86-64, Intel Xeon 6973P-C, 4 vCPU, AVX2 |
+| RAM / swap | 15.6 GiB RAM; 3 GiB swap; sampled peak swap use 81,920 bytes |
+| Disk | 144.3 GiB total; sampled peak use 69.1 GiB; minimum available 75.1 GiB |
+| Compiler vault | Private release `bootstrap-3237c14`, asset `rattle-bootstrap-50604173564.zip`; retrieval step passed |
+| Archive SHA-256 | `40da9c548be6b7dec888875ae3464b4a00590616942bba2642551685bffb39cc` (matched expected) |
+| Compiler SHA-256 | `f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0` before and after build (matched expected) |
+| Upstream | `3237c1496bb7566637d2bacf51c67d8c984d4e56` |
+| Bazel | 9.3.1, expected and observed |
+| Dependency preparation | 39.443 seconds, exit 0 |
+| Grid theorem/build target | `//tests/rattlelab/grid:grid`; 497.434 seconds; exit 1 |
+| Whole job | 9m23s; conclusion `failure` |
+| Runtime target | Skipped because proof-bearing build/evidence validation failed |
 
-The prior run's object/body errors prevented trustworthy evaluation of Grid proof fields. No new compiler result is available for this corrected source.
+The 110 resource samples (5-second interval) recorded peak memory use of 10,229,096,448 bytes, minimum available memory of 6,530,183,168 bytes, and 100% runner CPU busy (4 vCPU equivalent). These samples do not establish that resource pressure caused the failure. Bazel BEP reported build failure, consistent with the command exit status. The workflow's validator regression suite passed.
 
-## Local checks
+## Exact diagnostics
 
-- `git diff --check`: passed.
-- Search of `engines/rattle/src/grid.rt` and `grid_tests.rt` for `.at(` and `.at_mut(`: no remaining calls.
-- Manual comparison against the pinned standard Vec, Index/IndexMut, slice indexing contracts, and standard-library indexing examples: completed.
-- `scripts/test-grid-evidence.sh`: passed all positive and negative BEP regression cases; validator shell syntax checks also passed. These are infrastructure checks and do not compile or prove this Grid source.
-- Rattle compilation, AnTT theorem checking, and runtime tests: **not run**, per scope and because the local macOS environment has no Rattle executable.
+### Contract/specification action
 
-## Changed files and boundary
+```text
+error: module `Prim.Native.Nat` has no `◌≡◌` that can be named from here
+ --> tests/rattlelab/grid/specs/Lib.antt:4:44
+4 | from Prim.Native.Nat use ℕ, ◌*◌, ◌<◌, ◌≤◌, ◌≡◌
+                                             ^^^
+found 1 error
+```
 
-- `engines/rattle/src/grid.rt`
-- `engines/rattle/src/grid_tests.rt`
-- `docs/phase-03/phase-03.2.1.1-report.md`
+This is a name-resolution failure in the Grid specs import. The checker did not establish the contracts or their associated generated proof obligations. The artifact does not report a generated `needs` field as accepted or rejected; those obligations are **not evaluated**. In particular, `StorageLengthMatches`, `AllWalkable`, `CellReadMatches`, `CellUpdated`, and `StorageUnchanged` remain unverified.
 
-No workflow, compiler vault, validator, coordinate source, Grid contract, proof file, or Rust engine was changed. The next step is review of this local diff. A remote validation requires separate approval.
+### Test theorem/type action
+
+The test theorem action reported six ownership/drop errors. Each says a value without a `Drop` implementation is lost and must instead be passed on or have a suitable `Drop` derive/bound. Exact reported locations:
+
+| Location | Checker context |
+| --- | --- |
+| `src/grid_tests.rt:9:9` | `Some(grid)` bound at line 7:14 |
+| `src/grid_tests.rt:30:1` | `let mut grid` at line 16:13 |
+| `src/grid_tests.rt:34:58` | `Grid::new(GridDimensions::new(0, 1))` at line 34:13 |
+| `src/grid_tests.rt:35:60` | `Grid::new(GridDimensions::new(257, 1))` at line 35:13 |
+| `src/grid_tests.rt:60:1` | `let mut grid` at line 37:13 |
+| `src/grid_tests.rt:75:1` | `let mut grid` at line 64:13 |
+
+The target did not reach a successful runtime test invocation. These test-source typing errors and the specification import error are the observed blockers; the current evidence does not show a rejection of the Grid semantic proof statements themselves.
+
+## Obligation status
+
+| Property / evidence | Status | Reason |
+| --- | --- | --- |
+| Indexing API and `set_obstacle` signature corrections | Reached, with no former diagnostics in this run | The build fails elsewhere; not an overall compile pass |
+| Contract imports and Grid contract checking | Rejected | Equality operator cannot be named from `Prim.Native.Nat` in `specs/Lib.antt:4` |
+| Generated Grid `needs` obligations | Not evaluated | Contract/spec stage failed before evidence for those fields was produced |
+| `StorageLengthMatches` | Not evaluated | No successful contract/theorem evidence |
+| `AllWalkable` | Not evaluated | No successful contract/theorem evidence |
+| `CellReadMatches` | Not evaluated | No successful contract/theorem evidence |
+| `CellUpdated` | Not evaluated | No successful contract/theorem evidence |
+| `StorageUnchanged` | Not evaluated | No successful contract/theorem evidence |
+| Test theorem/type checking | Rejected | Six ownership/drop errors in `grid_tests.rt` |
+| Grid runtime tests | Not evaluated | Workflow gate skipped the runtime step after build/evidence failure |
+| Compiler/vault integrity | Accepted | Archive and compiler hashes matched; compiler unchanged before/after |
+| BEP/evidence validator | Accepted for failure evidence | Actual target failure was not misclassified as success |
+
+## Preserved evidence and next step
+
+The sanitized run artifact is locally retained under the ignored `research/artifacts/grid-validation-50890791748/` directory. It contains the stderr/stdout, BEP JSON, compiler hash records, resource samples and summary, source provenance, and validator logs. Do not add this artifact directory to Git.
+
+The next source work should address the equality operator import using pinned upstream operator exports, and resolve test ownership according to actual Rattle `Drop`/ownership conventions. Then review the contracts and proof fields again. This report records the failed run only; it does not authorize another workflow dispatch.
