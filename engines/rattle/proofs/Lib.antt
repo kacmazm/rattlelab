@@ -2,16 +2,16 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 from RattleGenerated.Prelude use ThisTarget
-mod proofs {𝓁} ⦃this_target : ThisTarget⦄ where
+mod proofs ⦃this_target : ThisTarget⦄ where
 
-use Rattle.coordinate.crate.needs {𝓁} as needs
+use Rattle.coordinate.crate.needs as needs
 pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
 
-pub impl-Coordinate-is_in_bounds : needs.impl-Coordinate-is_in_bounds-needs {𝓁}
+pub impl-Coordinate-is_in_bounds {𝓁} : needs.impl-Coordinate-is_in_bounds-needs {𝓁}
 impl-Coordinate-is_in_bounds = record { returns = λ known. grind }
 
-pub impl-GridDimensions-is_valid : needs.impl-GridDimensions-is_valid-needs {𝓁}
+pub impl-GridDimensions-is_valid {𝓁} : needs.impl-GridDimensions-is_valid-needs {𝓁}
 impl-GridDimensions-is_valid = record { returns = λ known. grind }
 
-pub flat_index : needs.flat_index-needs {𝓁}
+pub flat_index {𝓁} : needs.flat_index-needs {𝓁}
 flat_index = record { returns = λ known. grind }

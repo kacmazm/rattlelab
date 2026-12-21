@@ -59,6 +59,21 @@ export function BuildProvenancePage() {
         <a className="quiet-button" href={reuseRun} target="_blank" rel="noreferrer">View reuse run <ArrowUpRight size={15} /></a>
       </Panel>
 
+      <Panel className="stage-panel" labelledBy="coordinate-validation-title">
+        <div className="panel-heading">
+          <div><p className="eyebrow">RattleLab source · commit 7c7522f</p><h2 id="coordinate-validation-title">Coordinate proof validation</h2></div>
+          <StatusBadge tone="neutral">Name resolution failed</StatusBadge>
+        </div>
+        <p>Run <a href="https://github.com/kacmazm/rattlelab/actions/runs/50793823305" target="_blank" rel="noreferrer">50793823305 <ArrowUpRight size={12} /></a> used the preserved compiler on the pinned upstream source. The import with <code>{'{𝓁}'}</code> was accepted, but the same three generated <code>needs</code> names remained unnameable. Coordinate proof bodies were not checked; runtime tests were skipped.</p>
+        <ol className="stage-list">
+          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Compiler integrity</span><span className="stage-detail mono">{compilerHash} · unchanged before and after</span></li>
+          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Runner and dependencies</span><span className="stage-detail">Ubuntu 24.04 · x86-64 · AVX2 · 4 vCPU · Bazel 9.3.1 · dependency fetch 39.704s</span></li>
+          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Proof-bearing build</span><span className="stage-detail">Failed after 678.484s · 14 dependency theorem actions succeeded · 2 coordinate theorem actions failed</span></li>
+          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Coordinate runtime tests</span><span className="stage-detail">Skipped because the proof-bearing build failed</span></li>
+        </ol>
+        <p className="provenance-disclaimer">This is failed name-resolution evidence, not a failed arithmetic proof. No coordinate property has been verified. The prior bootstrap and cat smoke-test results above remain separate historical evidence.</p>
+      </Panel>
+
       <div className="provenance-grid">
         <Panel className="provenance-card" labelledBy="source-provenance-title">
           <div className="panel-heading">
