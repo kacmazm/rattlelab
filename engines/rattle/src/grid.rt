@@ -54,16 +54,17 @@ impl Grid {
             Some(index) => index as usize,
         };
 
-        // Keep the storage guard immediately adjacent to the partial `at` API.
+        // Index<usize> requires the index to be below the current vector length.
+        // Keep this check adjacent to indexing so the generated obligation is local.
         if index >= self.occupied.len() {
             return None;
         }
-        Some(*self.occupied.at(index))
+        Some(self.occupied[index])
     }
 
     /// Set or clear an obstacle. Returns false for invalid coordinates.
     #[total]
-    pub fn set_obstacle(&mut self, coordinate: Coordinate, blocked: bool)
+    pub fn set_obstacle(&mut self, coordinate: Coordinate, blocked: bool) -> bool
         ensures { !coordinate.is_in_bounds self.dimensions → result ≡ false }
         ensures { self.new.dimensions ≡ self.old.dimensions }
         ensures { self.new.occupied.len() ≡ self.old.occupied.len() }
@@ -82,11 +83,12 @@ impl Grid {
             Some(index) => index as usize,
         };
 
-        // Keep the storage guard immediately adjacent to the partial `at_mut` API.
+        // IndexMut<usize> requires the index to be below the old vector length.
+        // Keep this check adjacent to mutation so the generated obligation is local.
         if index >= self.occupied.len() {
             return false;
         }
-        *self.occupied.at_mut(index) = blocked;
+        self.occupied[index] = blocked;
         true
     }
 
