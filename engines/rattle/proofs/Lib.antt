@@ -26,6 +26,7 @@ coordinate-flat_index = record {
 
 from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌, ◌<◌, ◌≤◌
 from native.Nat use add-mul, mul-le-mul_right, mul_comm
+from std.Path use ◌≡◌
 
 -- Arithmetic core for row-major grid storage. This lemma is intentionally
 -- separate from generated Vec safety obligations and has not yet been checked

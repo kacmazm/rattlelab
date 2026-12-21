@@ -5,6 +5,7 @@ use crate::coordinate::{Coordinate, GridDimensions, flat_index};
 /// The constructor creates exactly one `false` occupancy entry for every cell.
 /// Coordinate-based operations reject invalid dimensions or coordinates before
 /// converting the flat index to the target `usize` type.
+#[derive(Drop)]
 pub struct Grid {
     dimensions: GridDimensions,
     occupied: Vec<bool>,
