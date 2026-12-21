@@ -2,7 +2,7 @@
 
 ## Status
 
-The Grid foundation was committed and pushed as `001f75c6929ca1d4317e9c4672b13d41815d6a92`. One manually approved GitHub Actions validation ran as [run 50883893007](https://github.com/kacmazm/rattlelab/actions/runs/50883893007) and failed during private-vault release retrieval. The runner preflight passed, but the compiler was not retrieved, so **no Grid source was compiled, no AnTT proof was checked, and no runtime test ran**. The accepted Phase 03.1 coordinate proof source was left unchanged.
+The Grid foundation was committed and pushed as `001f75c6929ca1d4317e9c4672b13d41815d6a92`. Two controlled GitHub Actions attempts have now stopped during private-vault release retrieval: [run 50883893007](https://github.com/kacmazm/rattlelab/actions/runs/50883893007) and, after the vault secret was updated, [run 50885801990](https://github.com/kacmazm/rattlelab/actions/runs/50885801990). Both runner preflights passed, but neither retrieved the compiler; **no Grid source was compiled, no AnTT proof was checked, and no runtime test ran**. The accepted Phase 03.1 coordinate proof source was left unchanged.
 
 The pinned upstream checkout was read-only during this work and remains at commit `3237c1496bb7566637d2bacf51c67d8c984d4e56`.
 
@@ -122,8 +122,37 @@ Run [50883893007](https://github.com/kacmazm/rattlelab/actions/runs/50883893007)
 
 The available preflight sample showed about 0.91 GB used RAM and no swap use. This short sample is not a peak-resource measurement. No Bazel dependency-fetch or proof duration exists for this run. The failure is an access/retrieval blocker, not evidence of a Grid compiler or proof failure. A sanitized diagnostic artifact was downloaded locally under `research/artifacts/grid-validation-50883893007/`; it contains preflight, resource, and validator-regression evidence but no compiler or source build outputs. Synthetic Grid evidence-validator regression cases passed before retrieval.
 
-The secret was updated after this run, so this run cannot validate the replacement. No second run was dispatched. The token's repository selection and `Contents: read` permission should be checked in GitHub settings; a new run requires a separate explicit authorization.
+The secret was updated after this run. The follow-up attempt is documented below.
+
+## Secret-updated controlled validation
+
+Before dispatch, authenticated GitHub CLI checks confirmed that the active account was `kacmazm`, the compiler vault was private, and release tag `bootstrap-3237c14` was visible to the account. The release contained asset ID `917298987`, named `rattle-bootstrap-50604173564.zip`, size 46,679,687 bytes, with the expected archive digest. These checks used the interactive GitHub CLI identity, not the Actions secret.
+
+The one newly approved dispatch completed as [run 50885801990](https://github.com/kacmazm/rattlelab/actions/runs/50885801990) on source commit `5e1c7c755622170b4d3e69968ed35a940ad73198`. It failed at vault retrieval with the exact response:
+
+```text
+HTTP 403: Resource not accessible by personal access token
+https://api.github.com/repos/kacmazm/rattle-compiler-vault/releases/tags/bootstrap-3237c14
+```
+
+The HTTP status confirms that the request made with the PAT in `RATTLE_VAULT_TOKEN` was forbidden. Likely causes include missing `Contents: read`, the vault repository not being included in that token's selected repositories, or an authorization/policy restriction on the fine-grained token. The account-authenticated release check and correct asset metadata show the release exists; they do not validate the secret's permissions. The token value was never read or logged.
+
+| Check | Run 50885801990 result |
+| --- | --- |
+| Runner preflight | Passed: Ubuntu 24.04.5, x86-64, AMD EPYC 9V45, 4 vCPU, AVX2, 16,760,320,000 bytes RAM, 3 GiB swap, 91,090,022,400 bytes disk available |
+| Vault tag/asset via Actions PAT | Failed: HTTP 403, `Resource not accessible by personal access token` |
+| Archive SHA-256 | Not evaluated; download did not occur |
+| Compiler SHA-256 before/after | Not evaluated; compiler was not present |
+| Pinned upstream checkout/Bazel preparation | Not reached |
+| Grid theorem build and evidence validation | Not evaluated |
+| Every Grid safety and semantic proof obligation | **Not evaluated**; no generated `needs` or AnTT diagnostics were produced |
+| Grid runtime tests | Not evaluated; correctly skipped because theorem build was not reached |
+| Workflow conclusion | Failure at the retrieval step |
+
+The run's resource artifact (`research/artifacts/grid-validation-50885801990/`) records one resource sample: approximately 0.90 GB used RAM, no swap use, and about 91.09 GB free disk. This sample is too short to describe build peak usage. The job ended about two seconds after its start marker; dependency preparation and theorem durations do not exist. The Grid evidence-validator synthetic regression tests passed before retrieval. The sanitized diagnostic artifact is ID `17475700153`.
+
+The previous run 50883893007 returned `release not found`; the updated secret changed the response to an explicit HTTP 403. That is stronger evidence of a token access/authorization issue, but it still does not identify which specific fine-grained permission or policy is missing. No further run was started.
 
 ## Next step
 
-After confirming the replacement token is scoped to `kacmazm/rattle-compiler-vault` with `Contents: read` (and GitHub's required metadata read permission), request approval for one new controlled validation. Do not call the Grid verified unless the compiler accepts its generated theorem obligations and the required runtime tests pass. No BFS work is included here.
+Correct the fine-grained PAT access so the Actions secret can read the selected private vault repository's release endpoint (including `Contents: read` and required metadata access). Because the newly approved retry failed before retrieval, another dispatch needs separate approval. Do not call the Grid verified unless the compiler accepts its generated theorem obligations and the required runtime tests pass. No BFS work is included here.

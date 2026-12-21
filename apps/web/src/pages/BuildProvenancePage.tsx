@@ -76,16 +76,16 @@ export function BuildProvenancePage() {
 
       <Panel className="stage-panel" labelledBy="grid-validation-title">
         <div className="panel-heading">
-          <div><p className="eyebrow">RattleLab source · commit 001f75c</p><h2 id="grid-validation-title">Grid foundation</h2></div>
+          <div><p className="eyebrow">RattleLab source · commit 5e1c7c7</p><h2 id="grid-validation-title">Grid foundation</h2></div>
           <StatusBadge tone="not-evaluated">Not evaluated</StatusBadge>
         </div>
-        <p><a href="https://github.com/kacmazm/rattlelab/actions/runs/50883893007" target="_blank" rel="noreferrer">Run 50883893007 <ArrowUpRight size={12} /></a> passed runner preflight, then stopped because the private vault release request returned <code>release not found</code>. The vault secret was updated after this run. Its replacement has not yet been tested by a runner.</p>
+        <p><a href="https://github.com/kacmazm/rattlelab/actions/runs/50885801990" target="_blank" rel="noreferrer">Run 50885801990 <ArrowUpRight size={12} /></a> passed runner preflight, then the vault request returned HTTP 403: <code>Resource not accessible by personal access token</code>. The earlier <a href="https://github.com/kacmazm/rattlelab/actions/runs/50883893007" target="_blank" rel="noreferrer">run 50883893007</a> returned <code>release not found</code>.</p>
         <ol className="stage-list">
-          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Runner preflight</span><span className="stage-detail">Ubuntu 24.04.5 · x86-64 · AVX2 · 4 vCPU · 16.46 GB RAM · about 94.53 GB free disk</span></li>
-          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Vault retrieval and hashes</span><span className="stage-detail">Retrieval failed before archive download; archive and compiler hashes were not evaluated</span></li>
-          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Grid theorem and runtime</span><span className="stage-detail">Not evaluated; upstream build and theorem checker were not reached, so runtime tests were skipped</span></li>
+          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Runner preflight</span><span className="stage-detail">Ubuntu 24.04.5 · x86-64 · AMD EPYC 9V45 · AVX2 · 4 vCPU · about 16.76 GB RAM · 91.09 GB free disk</span></li>
+          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Vault retrieval and hashes</span><span className="stage-detail">PAT request forbidden (HTTP 403); archive and compiler hashes were not evaluated</span></li>
+          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Grid theorem and runtime</span><span className="stage-detail">Not evaluated; no Grid proof ran, and runtime tests were skipped</span></li>
         </ol>
-        <p className="provenance-disclaimer">This run provides no Grid compilation, AnTT, or runtime evidence. The secret was updated after the run; a separate approval is needed before another dispatch.</p>
+        <p className="provenance-disclaimer">This run provides no Grid compilation, AnTT, or runtime evidence. The release is account-visible, but the Actions PAT could not access it; correct its repository/Contents read access before requesting another run.</p>
       </Panel>
 
       <div className="provenance-grid">
