@@ -74,6 +74,20 @@ export function BuildProvenancePage() {
         <p className="provenance-disclaimer">The accepted `grind` terms discharge the coordinate crate's generated obligations; this evidence does not cover BFS, shortest paths, termination, or other general pathfinding properties. See the <a href="/docs/phase-03/phase-03.1.9-report.md">Phase 03.1.9 report</a> for details.</p>
       </Panel>
 
+      <Panel className="stage-panel" labelledBy="grid-validation-title">
+        <div className="panel-heading">
+          <div><p className="eyebrow">RattleLab source · commit 001f75c</p><h2 id="grid-validation-title">Grid foundation</h2></div>
+          <StatusBadge tone="not-evaluated">Not evaluated</StatusBadge>
+        </div>
+        <p><a href="https://github.com/kacmazm/rattlelab/actions/runs/50883893007" target="_blank" rel="noreferrer">Run 50883893007 <ArrowUpRight size={12} /></a> passed runner preflight, then stopped because the private vault release request returned <code>release not found</code>. The vault secret was updated after this run. Its replacement has not yet been tested by a runner.</p>
+        <ol className="stage-list">
+          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Runner preflight</span><span className="stage-detail">Ubuntu 24.04.5 · x86-64 · AVX2 · 4 vCPU · 16.46 GB RAM · about 94.53 GB free disk</span></li>
+          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Vault retrieval and hashes</span><span className="stage-detail">Retrieval failed before archive download; archive and compiler hashes were not evaluated</span></li>
+          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Grid theorem and runtime</span><span className="stage-detail">Not evaluated; upstream build and theorem checker were not reached, so runtime tests were skipped</span></li>
+        </ol>
+        <p className="provenance-disclaimer">This run provides no Grid compilation, AnTT, or runtime evidence. The secret was updated after the run; a separate approval is needed before another dispatch.</p>
+      </Panel>
+
       <div className="provenance-grid">
         <Panel className="provenance-card" labelledBy="source-provenance-title">
           <div className="panel-heading">

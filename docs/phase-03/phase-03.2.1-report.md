@@ -2,7 +2,7 @@
 
 ## Status
 
-The local Grid foundation and its test/proof attempts are prepared. **They have not been compiled by Rattle or checked by AnTT.** No GitHub Actions run was started, no files were committed or pushed, and the accepted Phase 03.1 coordinate proof source was left unchanged.
+The Grid foundation was committed and pushed as `001f75c6929ca1d4317e9c4672b13d41815d6a92`. One manually approved GitHub Actions validation ran as [run 50883893007](https://github.com/kacmazm/rattlelab/actions/runs/50883893007) and failed during private-vault release retrieval. The runner preflight passed, but the compiler was not retrieved, so **no Grid source was compiled, no AnTT proof was checked, and no runtime test ran**. The accepted Phase 03.1 coordinate proof source was left unchanged.
 
 The pinned upstream checkout was read-only during this work and remains at commit `3237c1496bb7566637d2bacf51c67d8c984d4e56`.
 
@@ -49,18 +49,18 @@ The following obligations remain separate and unverified until a normal proof-be
 
 | Property | Current basis | Status |
 | --- | --- | --- |
-| Dimension range | Existing accepted `GridDimensions::is_valid` contract | Coordinate proof accepted previously; its use in this new crate is not yet checked |
-| Flat index below cell count | Existing accepted `flat_index` contract plus new arithmetic lemma | New lemma and connection to the Grid code not checked |
-| `u32` count multiplication does not overflow | 1–256 dimension bounds; maximum product 65,536 | Not checked in the Grid crate |
-| `u32` to `usize` conversion preserves the bounded value | Bound is at most 65,536; upstream target model is 32/64-bit | Not checked in the Grid crate |
-| `Vec::at` and `Vec::at_mut` index is below occupancy length | Constructor length contract and adjacent runtime length guard | Generated theorem obligations not checked |
-| Storage length equals cell count | `StorageLengthMatches` constructor postcondition | Not checked |
-| Obstacle read reflects the stored bit | `CellReadMatches` compares the result to the list lookup at the row-major index | Contract prepared; theorem not checked |
-| Successful obstacle update changes only the requested cell | `CellUpdated` requires the new list to equal `set old index value` | Contract prepared; theorem not checked |
-| Obstacle updates preserve vector length | Explicit old/new length equality | Contract prepared; theorem not checked |
-| Invalid coordinate write leaves storage unchanged | Every false result requires `StorageUnchanged`; bounds failure returns before mutation | Contract prepared; theorem not checked |
-| Successful construction initializes every cell walkable | `AllWalkable` requires the storage model to equal a repeated-false list | Contract prepared; theorem not checked |
-| Invalid coordinate cannot index storage | `flat_index` returns `None` first; methods return early; a second length guard immediately precedes `at`/`at_mut` | Runtime structure and generated safety obligations not checked |
+| Dimension range | Existing accepted `GridDimensions::is_valid` contract | **Not evaluated** |
+| Flat index below cell count | Existing accepted `flat_index` contract plus new arithmetic lemma | **Not evaluated** |
+| `u32` count multiplication does not overflow | 1–256 dimension bounds; maximum product 65,536 | **Not evaluated** |
+| `u32` to `usize` conversion preserves the bounded value | Bound is at most 65,536; upstream target model is 32/64-bit | **Not evaluated** |
+| `Vec::at` and `Vec::at_mut` index is below occupancy length | Constructor length contract and adjacent runtime length guard | **Not evaluated** |
+| Storage length equals cell count | `StorageLengthMatches` constructor postcondition | **Not evaluated** |
+| Obstacle read reflects the stored bit | `CellReadMatches` compares the result to the list lookup at the row-major index | **Not evaluated** |
+| Successful obstacle update changes only the requested cell | `CellUpdated` requires the new list to equal `set old index value` | **Not evaluated** |
+| Obstacle updates preserve vector length | Explicit old/new length equality | **Not evaluated** |
+| Invalid coordinate write leaves storage unchanged | Every false result requires `StorageUnchanged`; bounds failure returns before mutation | **Not evaluated** |
+| Successful construction initializes every cell walkable | `AllWalkable` requires the storage model to equal a repeated-false list | **Not evaluated** |
+| Invalid coordinate cannot index storage | `flat_index` returns `None` first; methods return early; a second length guard immediately precedes `at`/`at_mut` | **Not evaluated** |
 
 Generated `needs` field names for the new Grid methods cannot be confirmed without the Rattle compiler. No guessed proof record fields were added. The remote build must first expose the actual generated needs, theorem actions, and goals; any missing fields must then be addressed from those diagnostics before the code can be called verified.
 
@@ -97,7 +97,7 @@ Before upload, the archive was checked for token-shaped strings, credential assi
 
 GitHub's release documentation says each release file must be below 2 GiB, and lists no total release size or bandwidth quota; it also says repository read access is required to view a release. The 44.5 MiB archive is below the per-file limit. GitHub's billing documentation does not list release assets as a metered product; the workflow uses standard GitHub-hosted runner and Actions usage only when later dispatched. This vault creation/upload did not start a runner or purchase a service. See [About releases](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases) and [How GitHub billing works](https://docs.github.com/en/billing/get-started/how-billing-works).
 
-The Grid workflow uses `RATTLE_VAULT_TOKEN`, with read access limited to this vault. That fine-grained token has not yet been created, so authenticated retrieval using the intended least-privilege token is not yet verified. After the secret is added, a future approved workflow dispatch will test that exact token path. The release itself and account-authenticated download have already been verified.
+The Grid workflow uses the `RATTLE_VAULT_TOKEN` repository secret, intended to be a fine-grained read-only token scoped to this vault. The run failed at `gh release download` with `release not found` before retrieving the archive. The secret name was present in the repository at dispatch time, but the failure does not distinguish missing repository access from missing `Contents: read` permission. GitHub later reported that the secret was updated at `2026-12-21T19:50:23Z`; its value was not read. The corrected token path has not been validated by a runner. The release itself and account-authenticated download remain independently verified.
 
 ## Prepared validation workflow
 
@@ -105,8 +105,25 @@ The Grid workflow uses `RATTLE_VAULT_TOKEN`, with read access limited to this va
 
 The Grid evidence validators are distinct from the Phase 03.1 coordinate validators. Build evidence must contain a successful `RattleTheorem` action whose label is exactly the Grid build target; runtime evidence must contain the Grid test theorem action (the `.tests` label) and a passed test result for the exact Grid test target. Both require a successful Bazel command/target and unchanged compiler hash. Synthetic tests cover name `SUCCESS`, numeric `0`, failed/missing/contradictory evidence, missing/failed theorem, wrong coordinate-only theorem target, failed/missing runtime test, malformed/missing BEP, and changed compiler hash. The script also checks the actual Phase 03.1.9 BEP shape, as a schema compatibility check only.
 
-The workflow has not been pushed or dispatched. It does not invoke `bootstrap.sh`, upload the compiler as a workflow artifact, or claim any Grid theorem/test result. Uploaded diagnostics are sanitized; `RATTLE_VAULT_TOKEN` was added to the sanitizer's sensitive-name patterns.
+## Controlled validation result
+
+Run [50883893007](https://github.com/kacmazm/rattlelab/actions/runs/50883893007) used source commit `001f75c6929ca1d4317e9c4672b13d41815d6a92` on the public standard `ubuntu-24.04` runner. GitHub reports the run completed with conclusion `failure`.
+
+| Check | Actual result |
+| --- | --- |
+| Runner preflight | Passed: Ubuntu 24.04.5, x86-64, Intel Xeon 6975P-C, 4 vCPU, AVX2, 16.46 GB RAM, 3 GiB swap, about 94.53 GB free disk |
+| Vault release retrieval | Failed immediately: `release not found` |
+| Archive SHA-256 on runner | Not evaluated |
+| Compiler SHA-256 before/after | Not evaluated |
+| Pinned upstream checkout/Bazel preparation | Not reached |
+| Grid theorem build and evidence validation | Not evaluated |
+| Generated `needs` fields / AnTT diagnostics | Not evaluated; compiler did not run |
+| Grid runtime tests | Not evaluated; gated on theorem success |
+
+The available preflight sample showed about 0.91 GB used RAM and no swap use. This short sample is not a peak-resource measurement. No Bazel dependency-fetch or proof duration exists for this run. The failure is an access/retrieval blocker, not evidence of a Grid compiler or proof failure. A sanitized diagnostic artifact was downloaded locally under `research/artifacts/grid-validation-50883893007/`; it contains preflight, resource, and validator-regression evidence but no compiler or source build outputs. Synthetic Grid evidence-validator regression cases passed before retrieval.
+
+The secret was updated after this run, so this run cannot validate the replacement. No second run was dispatched. The token's repository selection and `Contents: read` permission should be checked in GitHub settings; a new run requires a separate explicit authorization.
 
 ## Next step
 
-Review this diff. If approved, prepare a separate controlled validation workflow only after deciding the compiler-retention route. The first remote run should compile the crate and preserve complete sanitized diagnostics/Bazel event evidence. Do not call the Grid verified unless the compiler accepts its generated theorem obligations and the required runtime tests pass. No BFS work is included here.
+After confirming the replacement token is scoped to `kacmazm/rattle-compiler-vault` with `Contents: read` (and GitHub's required metadata read permission), request approval for one new controlled validation. Do not call the Grid verified unless the compiler accepts its generated theorem obligations and the required runtime tests pass. No BFS work is included here.
