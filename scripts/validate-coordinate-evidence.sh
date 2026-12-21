@@ -23,18 +23,32 @@ done
   exit 1
 }
 
-jq -e -s --arg target "$target" '
-  ([.[] | select(.id.buildFinished != null)] | length) == 1
-  and ([.[] | select(.id.buildFinished != null) | .finished.exitCode.code] == [0])
-  and any(.[];
-    .id.targetCompleted.label == $target and .completed.success == true)
-  and any(.[];
-    .id.testResult.label == $target and .testResult.status == "PASSED")
-  and ([.[] | select(.action? != null and (.action.type // "" | startswith("Rattle")))
-        | select(.action.success != true)] | length) == 0
-' "$events" >/dev/null || {
+if ! jq -e -s --arg target "$target" '
+  ([.[] | select(.id.buildFinished != null)]) as $builds
+  | ($builds | length) == 1
+    and ($builds[0].finished != null)
+    and ($builds[0].finished.overallSuccess == null or $builds[0].finished.overallSuccess == true)
+    and ($builds[0].finished.exitCode != null)
+    and (($builds[0].finished.exitCode | has("code") | not)
+         or $builds[0].finished.exitCode.code == 0)
+    and (($builds[0].finished.exitCode | has("name") | not)
+         or $builds[0].finished.exitCode.name == "SUCCESS")
+    and ($builds[0].finished.exitCode.code == 0
+         or $builds[0].finished.exitCode.name == "SUCCESS")
+    and ([.[] | select(.id.targetCompleted.label? == $target)] as $targets
+         | ($targets | length) > 0
+           and all($targets[]; .completed.success == true))
+    and ([.[] | select(.id.testResult.label? == $target)] as $tests
+         | ($tests | length) > 0
+           and all($tests[]; .testResult.status == "PASSED"))
+    and ([.[] | select(.action? != null
+         and (.action.type // "" | startswith("Rattle")))]) as $rattle_actions
+    | ($rattle_actions | length) > 0
+      and all($rattle_actions[]; .action.success == true)
+      and any($rattle_actions[]; .action.type == "RattleTheorem" and .action.success == true)
+' "$events" >/dev/null; then
   echo "Bazel evidence lacks successful command, target, runtime test, or Rattle actions" >&2
   exit 1
-}
+fi
 
 echo "coordinate runtime evidence validated: command, target, test, Rattle action statuses, and compiler integrity"

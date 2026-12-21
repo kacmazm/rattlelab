@@ -22,17 +22,29 @@ done
   exit 1
 }
 
-jq -e -s --arg target "$target" '
-  ([.[] | select(.id.buildFinished != null)] | length) == 1
-  and ([.[] | select(.id.buildFinished != null) | .finished.exitCode.code] == [0])
-  and any(.[];
-    .id.targetCompleted.label == $target and .completed.success == true)
-  and ([.[] | select(.action? != null and (.action.type // "" | startswith("Rattle")))
-        | select(.action.success != true)] | length) == 0
-  and any(.[]; .action.type? == "RattleTheorem" and .action.success == true)
-' "$events" >/dev/null || {
+if ! jq -e -s --arg target "$target" '
+  ([.[] | select(.id.buildFinished != null)]) as $builds
+  | ($builds | length) == 1
+    and ($builds[0].finished != null)
+    and ($builds[0].finished.overallSuccess == null or $builds[0].finished.overallSuccess == true)
+    and ($builds[0].finished.exitCode != null)
+    and (($builds[0].finished.exitCode | has("code") | not)
+         or $builds[0].finished.exitCode.code == 0)
+    and (($builds[0].finished.exitCode | has("name") | not)
+         or $builds[0].finished.exitCode.name == "SUCCESS")
+    and ($builds[0].finished.exitCode.code == 0
+         or $builds[0].finished.exitCode.name == "SUCCESS")
+    and ([.[] | select(.id.targetCompleted.label? == $target)] as $targets
+         | ($targets | length) > 0
+           and all($targets[]; .completed.success == true))
+    and ([.[] | select(.action? != null
+         and (.action.type // "" | startswith("Rattle")))]) as $rattle_actions
+    | ($rattle_actions | length) > 0
+      and all($rattle_actions[]; .action.success == true)
+      and any($rattle_actions[]; .action.type == "RattleTheorem" and .action.success == true)
+' "$events" >/dev/null; then
   echo "Bazel build evidence lacks success, target completion, or a checked Rattle theorem" >&2
   exit 1
-}
+fi
 
 echo "coordinate build evidence validated: command, target, theorem actions, and compiler integrity"
