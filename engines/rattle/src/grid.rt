@@ -1,0 +1,97 @@
+use crate::coordinate::{Coordinate, GridDimensions, flat_index};
+
+/// A validated row-major obstacle map.
+///
+/// The constructor creates exactly one `false` occupancy entry for every cell.
+/// Coordinate-based operations reject invalid dimensions or coordinates before
+/// converting the flat index to the target `usize` type.
+pub struct Grid {
+    dimensions: GridDimensions,
+    occupied: Vec<bool>,
+}
+
+impl Grid {
+    /// Construct an empty grid, or return `None` for invalid dimensions.
+    #[total]
+    pub fn new(dimensions: GridDimensions) -> Option<Grid>
+        ensures {
+            (grid : Grid) → result ≡ Some grid
+            → specs.StorageLengthMatches dimensions.width dimensions.height grid.occupied.now
+        }
+        ensures { (grid : Grid) → result ≡ Some grid → specs.AllWalkable grid.occupied.now }
+    {
+        if !dimensions.is_valid() {
+            return None;
+        }
+
+        let width = dimensions.width as u32;
+        let height = dimensions.height as u32;
+        let cell_count = width * height;
+        Some(Grid {
+            dimensions,
+            occupied: vec![false; cell_count as usize],
+        })
+    }
+
+    #[total]
+    pub fn dimensions(&self) -> GridDimensions {
+        self.dimensions
+    }
+
+    /// Return `None` for a coordinate outside the grid.
+    #[total]
+    pub fn is_obstacle(&self, coordinate: Coordinate) -> Option<bool>
+        ensures { (blocked : bool) → result ≡ Some blocked → coordinate.is_in_bounds self.dimensions }
+        ensures { !coordinate.is_in_bounds self.dimensions → result ≡ None }
+        ensures {
+            coordinate.is_in_bounds self.dimensions
+            → specs.CellReadMatches self.occupied.now
+                (coordinate.row * self.dimensions.width + coordinate.col) result
+        }
+    {
+        let index = match flat_index(coordinate, self.dimensions) {
+            None => return None,
+            Some(index) => index as usize,
+        };
+
+        // Keep the storage guard immediately adjacent to the partial `at` API.
+        if index >= self.occupied.len() {
+            return None;
+        }
+        Some(*self.occupied.at(index))
+    }
+
+    /// Set or clear an obstacle. Returns false for invalid coordinates.
+    #[total]
+    pub fn set_obstacle(&mut self, coordinate: Coordinate, blocked: bool)
+        ensures { !coordinate.is_in_bounds self.dimensions → result ≡ false }
+        ensures { self.new.dimensions ≡ self.old.dimensions }
+        ensures { self.new.occupied.len() ≡ self.old.occupied.len() }
+        ensures {
+            result ≡ true
+            → specs.CellUpdated self.old.occupied.now self.new.occupied.now
+                (coordinate.row * self.dimensions.width + coordinate.col) blocked
+        }
+        ensures {
+            result ≡ false
+            → specs.StorageUnchanged self.old.occupied.now self.new.occupied.now
+        }
+    {
+        let index = match flat_index(coordinate, self.dimensions) {
+            None => return false,
+            Some(index) => index as usize,
+        };
+
+        // Keep the storage guard immediately adjacent to the partial `at_mut` API.
+        if index >= self.occupied.len() {
+            return false;
+        }
+        *self.occupied.at_mut(index) = blocked;
+        true
+    }
+
+    #[total]
+    pub fn cell_count(&self) -> usize {
+        self.occupied.len()
+    }
+}

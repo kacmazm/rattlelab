@@ -4,12 +4,12 @@
 load("//bazel:rules.bzl", "rattle_library", "rattle_test")
 
 rattle_library(
-    name = "coordinate",
+    name = "grid",
     deps = ["//library/std"],
 )
 
 rattle_test(
-    name = "coordinate_test",
-    crate = ":coordinate",
+    name = "grid_test",
+    crate = ":grid",
     size = "small",
 )

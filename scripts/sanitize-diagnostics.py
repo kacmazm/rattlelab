@@ -16,7 +16,7 @@ PATTERNS = (
     re.compile(r"\bgh[pousr]_[A-Za-z0-9]{20,}\b"),
     re.compile(
         r"(?i)(GH_TOKEN|GITHUB_TOKEN|ACTIONS_RUNTIME_TOKEN|"
-        r"RATTLE_ARTIFACT_TOKEN|ACTIONS_ARTIFACT_TOKEN)(\s*[:=]\s*)"
+        r"RATTLE_ARTIFACT_TOKEN|RATTLE_VAULT_TOKEN|ACTIONS_ARTIFACT_TOKEN)(\s*[:=]\s*)"
         r"(?:Bearer\s+)?([^\s,}\]\"']+)"
     ),
     re.compile(r"(?i)(authorization\s*:\s*Bearer\s+)[^\s,}\]\"']+"),

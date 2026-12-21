@@ -1,0 +1,53 @@
+use crate::{Coordinate, Grid, GridDimensions};
+
+#[test]
+fn creates_minimum_empty_grid() {
+    let grid = Grid::new(GridDimensions::new(1, 1));
+    assert!(match grid {
+        Some(grid) => {
+            grid.cell_count() == 1 && grid.is_obstacle(Coordinate::new(0, 0)) == Some(false)
+        },
+        None => false,
+    });
+}
+
+#[test]
+fn creates_rectangular_grid_and_uses_row_major_obstacles() {
+    let mut grid = match Grid::new(GridDimensions::new(4, 3)) {
+        Some(grid) => grid,
+        None => return,
+    };
+    assert!(grid.cell_count() == 12);
+    assert!(grid.set_obstacle(Coordinate::new(2, 3), true));
+    assert!(grid.is_obstacle(Coordinate::new(2, 3)) == Some(true));
+    assert!(grid.is_obstacle(Coordinate::new(2, 2)) == Some(false));
+    assert!(grid.set_obstacle(Coordinate::new(2, 3), false));
+    assert!(grid.is_obstacle(Coordinate::new(2, 3)) == Some(false));
+}
+
+#[test]
+fn rejects_invalid_dimensions_and_coordinates() {
+    assert!(Grid::new(GridDimensions::new(0, 1)).is_none());
+    assert!(Grid::new(GridDimensions::new(257, 1)).is_none());
+
+    let mut grid = match Grid::new(GridDimensions::new(4, 3)) {
+        Some(grid) => grid,
+        None => return,
+    };
+    assert!(grid.is_obstacle(Coordinate::new(3, 0)).is_none());
+    assert!(grid.is_obstacle(Coordinate::new(0, 4)).is_none());
+    assert!(!grid.set_obstacle(Coordinate::new(3, 0), true));
+    assert!(!grid.set_obstacle(Coordinate::new(0, 4), true));
+}
+
+#[test]
+fn creates_maximum_supported_grid() {
+    let grid = Grid::new(GridDimensions::new(256, 256));
+    assert!(match grid {
+        Some(grid) => {
+            grid.cell_count() == 65_536
+                && grid.is_obstacle(Coordinate::new(255, 255)) == Some(false)
+        },
+        None => false,
+    });
+}

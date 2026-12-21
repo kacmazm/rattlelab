@@ -23,3 +23,22 @@ coordinate-flat_index = record {
   overflow_mul-result = λ known. grind;
   overflow_add-result = λ known. grind;
 }
+
+from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌, ◌<◌, ◌≤◌
+from native.Nat use add-mul, mul-le-mul_right, mul_comm
+
+-- Arithmetic core for row-major grid storage. This lemma is intentionally
+-- separate from generated Vec safety obligations and has not yet been checked
+-- by the Rattle compiler/AnTT in this crate.
+grid-row-major-index-below-cell-count :
+    (row col width height : ℕ)
+    → row < height
+    → col < width
+    → row * width + col < width * height
+grid-row-major-index-below-cell-count row col width height row_bound col_bound =
+    let row_successor_fits : row + 1 ≤ height = omega only row_bound in
+    let scaled_rows : (row + 1) * width ≤ height * width =
+        mul-le-mul_right width row_successor_fits in
+    let expanded_row : (row + 1) * width ≡ row * width + width = add-mul row 1 width in
+    let dimension_order : height * width ≡ width * height = mul_comm height width in
+    omega only (scaled_rows, expanded_row, dimension_order, col_bound)
