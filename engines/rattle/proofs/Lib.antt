@@ -4,8 +4,9 @@
 from RattleGenerated.Prelude use ThisTarget
 mod proofs ⦃this_target : ThisTarget⦄ where
 
-from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌, ◌<◌, ◌≤◌
-from native.Nat use add-mul, mul-le-mul_right, mul_comm, one-mul
+from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌, ◌<◌, ◌≤◌, ◌^◌
+from native.Nat use add-mul, mul-le-mul_left, mul-le-mul_right, mul_comm, one-mul
+from RattleLanguage.Target use Target, address_space
 from std.Path use ap, ◌∙◌, ◌≡◌
 
 use Rattle.grid.crate.needs as needs
@@ -36,15 +37,39 @@ coordinate-flat_index = record {
   returns-clause-unnamed-5 = λ known. grind;
 }
 
+-- The address-space lower bound is generic over Rattle's abstract Target.
+-- This follows the pinned upstream zlib `word_range` theorem, rather than
+-- assuming the runner's concrete pointer width.
+grid-target-address-space-lower-bound : (target : Target) → 2 ^ 32 ≤ address_space target
+grid-target-address-space-lower-bound target = grind_qf
+
+-- Bound the maximum supported grid cell count using monotonicity in each
+-- factor. The constructor's dimensions contract supplies both premises.
+grid-cell-count-at-most-65536 : (width height : ℕ)
+    → width ≤ 256 → height ≤ 256 → width * height ≤ 65536
+grid-cell-count-at-most-65536 width height width_bound height_bound =
+    omega only (
+      mul-le-mul_right height width_bound,
+      mul-le-mul_left 256 height_bound)
+
 pub grid-impl-Grid-new {𝓁} : needs.grid-impl-Grid-new-needs {𝓁}
 grid-impl-Grid-new = record {
-  invariant_of-result = λ known. record { valid = ? };
-  returns = λ known. ?;
+  invariant_of-result = λ known.
+    let dimensions = known.args.dimensions in
+    let cell_count_bound = grid-cell-count-at-most-65536
+      dimensions.width dimensions.height (grind) (grind) in
+    record { valid = grind (cell_count_bound) };
+  returns = λ known.
+    let dimensions = known.args.dimensions in
+    let cell_count_bound = grid-cell-count-at-most-65536
+      dimensions.width dimensions.height (grind) (grind) in
+    grind (cell_count_bound);
   returns-then-not-is_valid = λ known. grind;
   cast-width = λ known. grind;
   cast-height = λ known. grind;
   overflow_mul-cell_count = λ known. grind;
-  vec!cast-result = λ known. ?;
+  vec!cast-result = λ known.
+    grind (grid-target-address-space-lower-bound known.target);
 }
 
 -- Arithmetic core for row-major grid storage. This lemma is intentionally
