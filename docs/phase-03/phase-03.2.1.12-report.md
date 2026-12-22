@@ -249,3 +249,30 @@ Runner: Ubuntu 24.04.5, x86-64, 4 vCPUs, Intel Xeon 6975P-C, AVX2. The sampler r
 `library/alloc/src/vec/bounds.rt:11-26` routes `Vec[index]` through slice checked indexing and requires the index to be below the vector length. `library/third_party/rust/alloc/src/vec.rt:61-69` models owned Vec contents as `List T`; `library/alloc/src/vec/bounds.rt:27-38` relates borrowed Vec and slice state; `library/core/specs/Lemmas/Unsafe/Elements.antt:27-31` provides `at_bound`; and `library/alloc/specs/Vec.antt:41` exposes `get_elem?`. These support the intended proof chain (bounds → in-range index → exact list element), but the current `.dev` run did not evaluate it because the needs record was incomplete.
 
 The next diagnostic step must first discover the exact expected types and contexts for the six newly required fields. Do not add proof terms based solely on their names, modify contracts, or start `set_obstacle`/BFS without review.
+
+## Phase 03.2.1.13 — Exact lookup goals from run 51047658930
+
+To expose the missing field types, commit `35adaf369863e470ba843e77d2e191bdda84e775` added the six fields as diagnostic holes. The five earlier lookup fields and all constructor terms were left unchanged. Exactly one workflow ran: [run 51047658930](https://github.com/kacmazm/rattlelab/actions/runs/51047658930), selecting `grid-impl-Grid-is_obstacle` cold and repeated. Both `.dev` calls exited 1 (94.332s and 0.738s). The full Grid build and runtime tests were not run.
+
+### Exact compiler goals and available context
+
+Cold and repeated logs emitted the same six hole goals. The compiler printed the typed `known` binder and the projections used by each expected type, but not the complete generated record. This is the full context evidence available from this run:
+
+| Field | Exact expected goal | Printed `known` type / projections |
+|---|---|---|
+| `returns-in-None` | `(blocked : Bool) → option-Option-make-None {𝓁} Bool ≡ some blocked → known.args.coordinate.row < known.args.self.now.dimensions.height × known.args.coordinate.col < known.args.self.now.dimensions.width` | `known : needs.grid-impl-Grid-is_obstacle-known-1 {𝓁}`; `args.coordinate`, `args.self.now.dimensions.{height,width}` |
+| `returns-in-None-clause-unnamed-2` | `¬ InBounds known.args.coordinate.row known.args.coordinate.col known.args.self.now.dimensions.width known.args.self.now.dimensions.height → option-Option-make-None {𝓁} Bool ≡ none` | Same `known-1`; same coordinate/dimension projections |
+| `cast-index` | `known.in-Some.field-0 < address_space known.target` (unfolded: `suc known.in-Some.field-0 ≤ 256 ^ word_bytes known.target`; pointer size is stuck) | `known : needs.grid-impl-Grid-is_obstacle-known-2 {𝓁}`; `in-Some.field-0`, `target` |
+| `returns-then-index-len` | `(blocked : Bool) → option-Option-make-None {𝓁} Bool ≡ some blocked → known.args.coordinate.row < known.args.self.now.dimensions.height × known.args.coordinate.col < known.args.self.now.dimensions.width` | `known : needs.grid-impl-Grid-is_obstacle-known-5 {𝓁}`; coordinate/dimension projections |
+| `returns-then-index-len-clause-unnamed-2` | `¬ InBounds known.args.coordinate.row known.args.coordinate.col known.args.self.now.dimensions.width known.args.self.now.dimensions.height → option-Option-make-None {𝓁} Bool ≡ none` | Same `known-5`; same coordinate/dimension projections |
+| `in_bounds-value` | `Less {𝓁} known.index.result (length_in {𝓁} Bool known.deref.result.now)` (unfolded: `suc known.index.result ≤ length known.deref.result.now`; `length` cannot reduce because the slice model is opaque here) | `known : needs.grid-impl-Grid-is_obstacle-known-7 {𝓁}`; `index.result`, `deref.result.now` |
+
+The names `option-Option-make-None`, `in-Some`, `length_in`, and the `known` projections above are copied from the compiler goals. The logs do not expose the remaining fields of `known-1`, `known-2`, `known-5`, or `known-7`; no unprinted facts are assumed.
+
+### Proof status and supported next reasoning
+
+All six fields are still **unresolved** diagnostic holes. The compiler did not accept or reject the five existing `grind` terms as a whole theorem; the selected run failed on the six explicit holes. Runtime behavior and semantic contracts were untouched. Do not convert these goals to `grind` solely from their labels.
+
+The pinned source supports the ingredients but does not yet establish the missing generated context. `library/alloc/src/vec/bounds.rt:11-26` specifies Vec's indexed access safety bound, `library/third_party/rust/alloc/src/vec.rt:61-69` gives Vec an owned `List T` model, `library/alloc/src/vec/bounds.rt:27-38` relates Vec and slice states, `library/alloc/specs/Vec.antt:41` exposes `get_elem?`, and `library/core/specs/Lemmas/Unsafe/Elements.antt:27-31` provides `at_bound`. The constructor's generic address-space lower bound and `grid-cell-count-at-most-65536` remain available in the same proof module. However, `cast-index` also needs a bound on `known.in-Some.field-0`, and `in_bounds-value` needs a link between the index and the opaque slice length; their current goal logs do not show the exact facts required to compose these lemmas. The three Option goals suggest branch contradictions or `None` result equalities, but their supporting branch projections are not printed. Those proof terms remain open until their generated `known` fields are inspected.
+
+Vault hashes remained correct: archive `40da9c548be6b7dec888875ae3464b4a00590616942bba2642551685bffb39cc`, compiler `f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0` before/after. Upstream commit `3237c1496bb7566637d2bacf51c67d8c984d4e56`, Bazel 9.3.1. Dependency preparation: 35.281s. Runner: Ubuntu 24.04.5 x86-64, 4 vCPU, AVX2; 30 samples, 4.771 GiB peak memory, 11.693 GiB minimum available RAM, 3 GiB swap unused, 83.34 GiB minimum free disk. No resource failure is indicated. Sanitized evidence is outside Git at `research/artifacts/grid-dev-51047658930/`. No retry or `set_obstacle` work followed.
