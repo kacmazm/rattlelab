@@ -8,7 +8,7 @@ from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌, ◌<◌, ◌≤◌, ◌^◌
 from native.Nat use add-mul, mul-le-mul_left, mul-le-mul_right, mul_comm, one-mul
 from RattleLanguage.Target use Target, address_space
 from std.Option use none-ne-some
-from std.Path use ap, ◌∙◌, ◌≡◌
+from std.Path use ap, refl, ◌∙◌, ◌≡◌
 
 use Rattle.grid.crate.needs as needs
 pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
