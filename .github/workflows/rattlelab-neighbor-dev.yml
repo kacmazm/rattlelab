@@ -130,6 +130,30 @@ jobs:
           } > "$out/source-provenance.log"
           rm -rf "$work/vault-download" "$work/extracted-artifact"
 
+      - name: Prepare runner-only diagnostic proof overlay
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/rattlelab-neighbor-dev"
+          out="$work/artifacts"
+          proof="$work/upstream/rattle/tests/rattlelab/grid/proofs/Lib.antt"
+          python3 "$GITHUB_WORKSPACE/scripts/prepare-neighbor-diagnostic-overlay.py" \
+            "$proof" "$out/neighbor-diagnostic-overlay.patch" \
+            > "$out/diagnostic-overlay-result.txt"
+          python3 - "$proof" <<'PY'
+          from pathlib import Path
+          import sys
+          count = sum(" = λ known. ?diag_" in line for line in Path(sys.argv[1]).read_text().splitlines())
+          if count != 47:
+              raise SystemExit(f"expected 47 diagnostic holes, found {count}")
+          PY
+          python3 - "$GITHUB_WORKSPACE/engines/rattle/proofs/Lib.antt" <<'PY'
+          from pathlib import Path
+          import sys
+          if "?diag_" in Path(sys.argv[1]).read_text():
+              raise SystemExit("diagnostic hole leaked into the production proof file")
+          PY
+
       - name: Prepare Bazel dependencies
         shell: bash
         run: |
