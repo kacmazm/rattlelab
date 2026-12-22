@@ -138,18 +138,18 @@ export function BuildProvenancePage() {
 
       <Panel className="stage-panel" labelledBy="grid-obstacle-read-dev-title">
         <div className="panel-heading">
-          <div><p className="eyebrow">RattleLab source · commit fac45f9</p><h2 id="grid-obstacle-read-dev-title">Grid obstacle lookup proof trial</h2></div>
-          <StatusBadge tone="not-evaluated">Trial failed · 2 diagnostics</StatusBadge>
+          <div><p className="eyebrow">RattleLab source · commit a3291c2</p><h2 id="grid-obstacle-read-dev-title">Grid obstacle lookup proof trial</h2></div>
+          <StatusBadge tone="historical">Selected .dev passed</StatusBadge>
         </div>
-        <p><a href="https://github.com/kacmazm/rattlelab/actions/runs/51050208047" target="_blank" rel="noreferrer">Run 51050208047 <ArrowUpRight size={12} /></a> targeted <code>grid-impl-Grid-is_obstacle</code>. Compiler and private vault checks passed. Two fields failed because <code>refl</code> was not imported from <code>std.Path</code> for the expected Option equality; nine other fields emitted no diagnostic, but the selected trial exited 1 and is not a complete proof verdict.</p>
+        <p><a href="https://github.com/kacmazm/rattlelab/actions/runs/51053931884" target="_blank" rel="noreferrer">Run 51053931884 <ArrowUpRight size={12} /></a> targeted <code>grid-impl-Grid-is_obstacle</code>. After adding the missing pinned <code>std.Path.refl</code> import, both cold and repeated selected trials exited 0. The selected .dev proof record passed; this is not a full Grid theorem verdict.</p>
         <ol className="stage-list">
           <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Compiler and source integrity</span><span className="stage-detail mono">Vault archive matched · compiler {compilerHash} unchanged before and after</span></li>
-          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Dependency preparation</span><span className="stage-detail">Pinned upstream · Bazel 9.3.1 · 35.705s</span></li>
-          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Lookup `.dev` trial</span><span className="stage-detail">93.407s cold / 0.759s repeated · exit code 1 / 1</span></li>
-          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Option contradiction fields</span><span className="stage-detail">Both `none-ne-some` fields had no reported error; two `None ≡ none` fields failed on `refl` name resolution.</span></li>
-          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Index safety</span><span className="stage-detail">`cast-index` and `in_bounds-value` emitted no diagnostic; neither is independently marked verified.</span></li>
+          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Dependency preparation</span><span className="stage-detail">Pinned upstream · Bazel 9.3.1 · 28.037s</span></li>
+          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Lookup `.dev` trial</span><span className="stage-detail">101.903s cold / 0.874s repeated · exit code 0 / 0</span></li>
+          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Lookup proof record</span><span className="stage-detail">Selected `grid-impl-Grid-is_obstacle` trial passed with all eleven fields present.</span></li>
+          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Full Grid theorem and runtime</span><span className="stage-detail">Not run; requires the full validation workflow for a complete verdict.</span></li>
         </ol>
-        <p className="provenance-disclaimer">No lookup theorem is marked verified. The run's diagnostics were limited to `returns-in-None-clause-unnamed-2` and `returns-then-index-len-clause-unnamed-2`; the other nine fields emitted no individual errors. Runtime tests and full Grid validation did not run. Runner peak used memory was 4.97 GiB and minimum free disk was 89.85 GiB. Earlier goal-exposure evidence remains in the <a href="https://github.com/kacmazm/rattlelab/actions/runs/51047658930" target="_blank" rel="noreferrer">previous run</a>; details are in the <a href="/docs/phase-03/phase-03.2.1.12-report.md">Grid phase report</a>.</p>
+        <p className="provenance-disclaimer">This is a selected incremental `.dev` acceptance only. Upstream's output says only a full build checks the rest and gives a verdict. No runtime tests ran. Runner peak used memory was 4.51 GiB and minimum free disk was 85.98 GiB. The prior failed import trial is <a href="https://github.com/kacmazm/rattlelab/actions/runs/51050208047" target="_blank" rel="noreferrer">run 51050208047</a>; details are in the <a href="/docs/phase-03/phase-03.2.1.12-report.md">Grid phase report</a>.</p>
       </Panel>
 
       <div className="provenance-grid">

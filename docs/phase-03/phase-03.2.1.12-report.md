@@ -339,3 +339,17 @@ Runner evidence (29 samples): Ubuntu 24.04.5 x86-64, Intel Xeon 6975P-C, 4 vCPU,
 The run evidence is diagnostic only. A future correction needs to import the equality `refl` from `std.Path` or use the compiler-suggested path lambda, then receive separate approval for another run. This report does not authorize a retry.
 
 After recording run `51050208047`, the Build Provenance page and this report were updated. Frontend checks in `apps/web` all passed: `npm run typecheck`, `npm run lint`, `npm test` (2 test files, 16 tests), and `npm run build`. These validate the documentation UI change only; no further Rattle workflow was run.
+
+## Equality import correction — selected `.dev` run 51053931884
+
+The only source change after `51050208047` was adding `refl` to the existing leading `from std.Path use ap, refl, ◌∙◌, ◌≡◌` import in `engines/rattle/proofs/Lib.antt`. Pinned examples already use this exact import form, including `library/alloc/proofs/Slot/Growing.antt:93` and `examples/ray_tracer/darboux/specs/Fundamental.antt:31`. The eleven lookup proof terms and all constructor terms, mathematical lemmas, contracts, and runtime code were preserved.
+
+Commit `a3291c2fcbb77d681a45c12df33c913820902dfa` was pushed; exactly one manual focused workflow ran: [51053931884](https://github.com/kacmazm/rattlelab/actions/runs/51053931884). The target was `//tests/rattlelab/grid:grid.dev`, selector `grid-impl-Grid-is_obstacle`. The compiler printed: `grid passes its trial, given --only grid-impl-Grid-is_obstacle. Only a build checks the rest, and gives a verdict.` Both selected invocations exited 0: cold 101.903s, repeated 0.874s. Dependency preparation exited 0 in 28.037s. The workflow job concluded success. This is **selected `.dev` acceptance**, not a full Grid theorem verdict.
+
+The former `refl` diagnostics did not recur. The selected `.dev` action accepted the `Grid::is_obstacle` proof record with its eleven fields present. Do not extrapolate this to complete Grid theorem verification. No runtime test or full Grid validation workflow was run. `set_obstacle` was not touched.
+
+Vault retrieval succeeded. Archive SHA-256 matched `40da9c548be6b7dec888875ae3464b4a00590616942bba2642551685bffb39cc`; compiler SHA-256 before and after both trials and final collection was `f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0`. Upstream commit: `3237c1496bb7566637d2bacf51c67d8c984d4e56`; Bazel: 9.3.1.
+
+Runner samples (30 at 5-second intervals): Ubuntu 24.04.5 x86-64, Intel Xeon 6975P-C, 4 vCPU, AVX2, 3 GiB swap with zero sampled use; peak CPU 99.8% / 3.99 vCPU equivalents; peak memory used 4,845,228,032 bytes; minimum RAM available 11,915,087,872 bytes; minimum free disk 85,978,714,112 bytes. No resource failure occurred. Sanitized evidence is retained outside Git under `research/artifacts/grid-dev-51053931884/`.
+
+Frontend checks after the Provenance update passed in `apps/web`: `npm run typecheck`, `npm run lint`, `npm test` (2 test files, 16 tests), and `npm run build`. No additional Rattle workflow was run.
