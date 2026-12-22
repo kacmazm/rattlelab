@@ -283,4 +283,59 @@ The six diagnostic holes were replaced with evidence-based candidate terms. `ret
 
 Pinned support: `examples/zlib/lemmas/specs/Base/Lists.antt:12,111` demonstrates `none-ne-some` with `absurd`; `library/core/proofs/Sequences/Array/Iter.antt:17` imports it. Vec indexing and slice delegation are specified in `library/alloc/src/vec/bounds.rt:11-26`; Vec's list ownership model is in `library/third_party/rust/alloc/src/vec.rt:61-69`, its `DerefSlice.has_elements` equality in `:439-446`, and `library/core/specs/Lemmas/Unsafe/Elements.antt:27-31` proves an in-range index from successful `get_elem?`. The `cast-index` diagnostic exposed only the generated index and target projections; no width/height projection was printed, so the existing cell-count helper was not explicitly instantiated in that term. It can only be credited if the selected compiler evidence establishes that its bound follows from the generated context.
 
-Pre-run local checks passed: `git diff --check`, no remaining proof holes, and all evidence-validator regression cases in `bash scripts/test-grid-evidence.sh`. These are not Rattle theorem evidence. **Validation result and per-field status will be appended after the single approved `.dev` run.** If the run fails, preserve diagnostics and stop; no source retry or `set_obstacle` work is authorized.
+Pre-run local checks passed: `git diff --check`, no remaining proof holes, and all evidence-validator regression cases in `bash scripts/test-grid-evidence.sh`. These are not Rattle theorem evidence. **The run result and per-field status are recorded immediately below.**
+
+
+### Controlled lookup validation — run 51050208047
+
+Commit `fac45f931ca9bb88d248892569ff56f32e576fb7` was pushed to `main`; exactly one manually dispatched `.dev` run targeted `//tests/rattlelab/grid:grid.dev` with prefix `grid-impl-Grid-is_obstacle`: [run 51050208047](https://github.com/kacmazm/rattlelab/actions/runs/51050208047). The workflow completed with failure. No retry, full Grid validation, runtime test, `set_obstacle` work, or source edit followed.
+
+The vault release was retrieved successfully. Archive SHA-256 matched `40da9c548be6b7dec888875ae3464b4a00590616942bba2642551685bffb39cc`; compiler SHA-256 before and after both trial calls and final collection matched `f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0`. Pinned upstream was `3237c1496bb7566637d2bacf51c67d8c984d4e56`; Bazel was 9.3.1. Dependency preparation took 35.705s. Cold and repeated calls exited 1 in 93.407s and 0.759s, respectively. The BEP identifies the selected `grid.dev` executable; this remained a `.dev` trial, not the full Grid theorem gate.
+
+#### Exact diagnostics
+
+Both calls printed the same two errors:
+
+```text
+error: bring in the `refl` of paths with a `use` line, from the module that has `◌≡◌`, or write the path from `a` to `a` as `λ i. a`
+  --> tests/rattlelab/grid/proofs/Lib.antt:80:62
+   |
+80 |   returns-in-None-clause-unnamed-2 = λ known invalid_bounds. refl;
+   |                                                              ^^^^
+      `refl` is not a constructor of `std.Option.Option`, the data type that the expected type `option-Option-make-None {𝓁} Bool ≡ none` ends in: it is a constructor of `Prim.Id`
+      (to paste this, add: from Rattle.core.contracts use option-Option-make-None; from RattleGenerated.Prelude use Bool; from std.Option use none)
+
+error: bring in the `refl` of paths with a `use` line, from the module that has `◌≡◌`, or write the path from `a` to `a` as `λ i. a`
+  --> tests/rattlelab/grid/proofs/Lib.antt:85:69
+   |
+85 |   returns-then-index-len-clause-unnamed-2 = λ known invalid_bounds. refl;
+   |                                                                     ^^^^
+      `refl` is not a constructor of `std.Option.Option`, the data type that the expected type `option-Option-make-None {𝓁} Bool ≡ none` ends in: it is a constructor of `Prim.Id`
+      (to paste this, add: from Rattle.core.contracts use option-Option-make-None; from RattleGenerated.Prelude use Bool; from std.Option use none)
+```
+
+Root cause: `refl` was not imported from `std.Path`, so the submitted proof token did not resolve to the equality-path constructor. The compiler diagnostic says the expected type ends in `std.Option.Option` and points to `Prim.Id` for the intended constructor. The expected equalities reduce to reflexive path equalities, but the submitted token was not available as that path constructor. The checker itself suggests importing the equality-path `refl` or using the path lambda. The source was deliberately not changed after this single run.
+
+#### Eleven field statuses
+
+| Generated field | Result in run 51050208047 |
+|---|---|
+| `returns-in-None` | No diagnostic emitted for the submitted `none-ne-some`/`absurd` term; complete selected record failed elsewhere, so not claimed independently accepted or verified. |
+| `returns-in-None-clause-unnamed-2` | **Rejected as written**: `refl` was not resolved as `Prim.Id.refl`; exact error above. |
+| `cast-index` | No diagnostic emitted for the target-bound/`grind` term; not independently verified. The emitted goal exposed only index and target projections, so this run does not establish that the cell-count lemma was explicitly composed. |
+| `returns-then-index-len` | No diagnostic emitted for the submitted `none-ne-some`/`absurd` term; overall record failure means no independent acceptance claim. |
+| `returns-then-index-len-clause-unnamed-2` | **Rejected as written** for the same `refl` resolution error. |
+| `in_bounds-value` | No diagnostic emitted for the submitted `grind` term. The exact desired index bound had been exposed earlier, but the failed selected trial is not proof acceptance; no separate successful `DerefSlice` model obligation was reported. |
+| `returns-in-None-clause-unnamed-3` | No diagnostic emitted for the prior `grind` term; not independently verified. |
+| `returns-then-index-len-clause-unnamed-3` | No diagnostic emitted for the prior `grind` term; not independently verified. |
+| `returns` | No diagnostic emitted for the prior `grind` term; not independently verified. |
+| `returns-clause-unnamed-2` | No diagnostic emitted for the prior `grind` term; not independently verified. |
+| `returns-clause-unnamed-3` | No diagnostic emitted for the prior `grind` term; not independently verified. |
+
+Thus nine fields produced no individual diagnostics, while two failed on a local name-resolution issue. Because both cold and repeated selected calls exited 1, **zero of the eleven fields are reported as compiler-verified**. No runtime tests ran. The workflow's compiler-integrity and sanitized-artifact upload steps passed; the `.dev` step failed.
+
+Runner evidence (29 samples): Ubuntu 24.04.5 x86-64, Intel Xeon 6975P-C, 4 vCPU, AVX2, 15.3 GiB RAM, 3 GiB swap (zero sampled use); peak CPU 99.6% / 3.98 vCPU equivalents; peak memory used 4,974,735,360 bytes; minimum available RAM 11,489,533,952 bytes; minimum free disk 89,852,661,760 bytes. Resource pressure is not established as the cause. The sanitized artifact is retained outside Git at `research/artifacts/grid-dev-51050208047/`.
+
+The run evidence is diagnostic only. A future correction needs to import the equality `refl` from `std.Path` or use the compiler-suggested path lambda, then receive separate approval for another run. This report does not authorize a retry.
+
+After recording run `51050208047`, the Build Provenance page and this report were updated. Frontend checks in `apps/web` all passed: `npm run typecheck`, `npm run lint`, `npm test` (2 test files, 16 tests), and `npm run build`. These validate the documentation UI change only; no further Rattle workflow was run.
