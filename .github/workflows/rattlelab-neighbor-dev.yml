@@ -204,7 +204,7 @@ jobs:
             fi
           }
 
-          run_trial walkable-neighbors grid-impl-Grid-walkable_neighbors focused
+          run_trial walkable-neighbors neighbor-impl-Grid-walkable_neighbors focused
           exit "$trial_failures"
 
       - name: Collect diagnostics and resources

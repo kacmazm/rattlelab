@@ -92,8 +92,8 @@ grid-impl-Grid-is_obstacle = record {
   returns-clause-unnamed-3 = λ known. grind;
 }
 
-pub grid-impl-Grid-walkable_neighbors {𝓁} : needs.grid-impl-Grid-walkable_neighbors-needs {𝓁}
-grid-impl-Grid-walkable_neighbors = record {
+pub neighbor-impl-Grid-walkable_neighbors {𝓁} : needs.neighbor-impl-Grid-walkable_neighbors-needs {𝓁}
+neighbor-impl-Grid-walkable_neighbors = record {
   returns = λ known. grind;
 }
 
