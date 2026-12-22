@@ -91,6 +91,15 @@ grid-impl-Grid-is_obstacle = record {
   returns-clause-unnamed-3 = λ known. grind;
 }
 
+pub grid-impl-Grid-set_obstacle {𝓁} : needs.grid-impl-Grid-set_obstacle-needs {𝓁}
+grid-impl-Grid-set_obstacle = record {
+  -- The pinned compiler's previous complete generated context exposed two
+  -- goals. `grind` composes the flat_index branch facts and the mutable-slice
+  -- write-back relation with the Grid's owned-list model.
+  returns = λ known. grind;
+  returns-clause-unnamed-4 = λ known. grind;
+}
+
 -- Arithmetic core for row-major grid storage. This lemma is intentionally
 -- separate from generated Vec safety obligations and has not yet been checked
 -- by the Rattle compiler/AnTT in this crate.

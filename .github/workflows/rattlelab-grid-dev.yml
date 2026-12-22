@@ -1,4 +1,4 @@
-name: RattleLab Grid Constructor Development Trial
+name: RattleLab Grid Mutation Development Trial
 
 on:
   workflow_dispatch:
@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   grid-development-trial:
-    name: Run focused Grid obstacle lookup .dev trials
+    name: Run focused Grid obstacle mutation .dev trials
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
@@ -204,8 +204,8 @@ jobs:
             fi
           }
 
-          run_trial grid-lookup grid-impl-Grid-is_obstacle cold
-          run_trial grid-lookup grid-impl-Grid-is_obstacle repeated
+          run_trial set-obstacle grid-impl-Grid-set_obstacle cold
+          run_trial set-obstacle grid-impl-Grid-set_obstacle repeated
           exit "$trial_failures"
 
       - name: Collect diagnostics and resources
