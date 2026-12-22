@@ -93,11 +93,28 @@ grid-impl-Grid-is_obstacle = record {
 
 pub grid-impl-Grid-set_obstacle {𝓁} : needs.grid-impl-Grid-set_obstacle-needs {𝓁}
 grid-impl-Grid-set_obstacle = record {
-  -- The pinned compiler's previous complete generated context exposed two
-  -- goals. `grind` composes the flat_index branch facts and the mutable-slice
-  -- write-back relation with the Grid's owned-list model.
+  -- The previous incomplete-record diagnostic listed these fields without
+  -- their expected types or known contexts. Keep explicit diagnostic holes
+  -- until the pinned checker exposes the actual goals; do not infer meanings
+  -- from generated field names.
+  returns-in-None = ?;
+  returns-in-None-clause-unnamed-2 = ?;
+  returns-in-None-clause-unnamed-3 = ?;
+  returns-in-None-clause-unnamed-4 = ?;
+  returns-in-None-clause-unnamed-5 = ?;
+  cast-index = ?;
+  returns-then-index-len = ?;
+  returns-then-index-len-clause-unnamed-2 = ?;
+  returns-then-index-len-clause-unnamed-3 = ?;
+  returns-then-index-len-clause-unnamed-4 = ?;
+  returns-then-index-len-clause-unnamed-5 = ?;
+  in_bounds-value = ?;
+  invariant_of-self = ?;
   returns = λ known. grind;
+  returns-clause-unnamed-2 = ?;
+  returns-clause-unnamed-3 = ?;
   returns-clause-unnamed-4 = λ known. grind;
+  returns-clause-unnamed-5 = ?;
 }
 
 -- Arithmetic core for row-major grid storage. This lemma is intentionally
