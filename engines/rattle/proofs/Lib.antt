@@ -40,6 +40,11 @@ pub grid-impl-Grid-new {𝓁} : needs.grid-impl-Grid-new-needs {𝓁}
 grid-impl-Grid-new = record {
   invariant_of-result = λ known. record { valid = ? };
   returns = λ known. ?;
+  returns-then-not-is_valid = λ known. grind;
+  cast-width = λ known. grind;
+  cast-height = λ known. grind;
+  overflow_mul-cell_count = λ known. grind;
+  vec!cast-result = λ known. ?;
 }
 
 -- Arithmetic core for row-major grid storage. This lemma is intentionally
