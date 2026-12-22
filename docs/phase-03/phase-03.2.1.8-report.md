@@ -113,6 +113,46 @@ The eight missing field names above were copied verbatim into `coordinate-flat_i
 
 This is a **local, unverified proof attempt**. The prior accepted run proves only that `grind` discharged the six then-generated fields under the earlier contract. It does not prove these eight new goals. Their exact expected types and `known` contexts were not present in run `51011141190`, so it is not possible to justify stronger field-specific proof terms from that output alone. The next focused compiler diagnostic must establish whether these `grind` terms type-check and, if not, expose the actual goal contexts. No workflow was started for this local change.
 
+## Controlled `flat_index` proof trial — run 51016105255
+
+The completed record was committed in `9de4030925d20fa4db71b2b6274dfe1dcf90a760`. The `.dev` workflow was narrowed to one selector, `coordinate-flat_index`, with cold and repeated trials. The run completed failed after 2m43s. It did not invoke the full Grid validation workflow, runtime tests, or another selector.
+
+The cold trial failed after 92.642s; the repeated trial failed after 0.778s. Both emitted the same single checker error at `proofs/Lib.antt:32:61`, on `returns-then-not-is_in_bounds-clause-unnamed-5`. The other seven new fields were **accepted by this `.dev` trial**: the checker reported one error, and the only reported failing term was that field. This is focused trial evidence, not full theorem/build acceptance.
+
+Exact diagnostic:
+
+```text
+error: change the statement, or bring in a hypothesis that rules out the values shown — `grind`: the goal does not follow.
+  --> tests/rattlelab/grid/proofs/Lib.antt:32:61
+   |
+32 |   returns-then-not-is_in_bounds-clause-unnamed-5 = λ known. grind;
+   |                                                             ^^^^^
+      The hypotheses hold, and the goal fails, where it asks for `option-Option-make-None {𝓁} ℕ ≡ some (known.args.coordinate.row * known.args.dimensions.width + known.args.coordinate.col)`
+      at `known.args.dimensions.width` = `1`, `known.args.coordinate.row` = `0`, `known.args.coordinate.col` = `0`, `known.args.dimensions.height` = `1`, `known.is_valid.result` = `false`
+      (to paste this, add: from Rattle.core.contracts use option-Option-make-None; from RattleGenerated.Prelude use false; from std.Option use some)
+
+found 1 error
+```
+
+This gives the exact goal type and a concrete counterexample valuation, but **not the full `known` hypothesis list or expected type of the proof-record field**. The checker only says the hypotheses hold. Do not manufacture the missing context. The target says `None ≡ Some (row * width + col)` under width=1, row=0, col=0, height=1, with `is_valid.result=false`; that is a genuine failed obligation for the current contract as exposed by the checker. It is not fixable by merely renaming the field or asserting the desired result.
+
+No mathematical meaning was inferred from the suffix. Its meaning is stated only from the emitted goal. The failing branch is consistent with the current one-way `GridDimensions::is_valid` postcondition (`result=true → DimensionsValid`), which does not give the reverse fact needed to rule out `result=false` for the concrete valid dimensions. This is a likely contract-evidence gap, not a proven root cause: the next source-level investigation must inspect exact generated `known` hypotheses or establish a supported equivalence guarantee. No contract was changed in this trial.
+
+| New field | Focused `.dev` outcome |
+|---|---|
+| `returns-then-not-is_in_bounds-clause-unnamed-2` | Accepted |
+| `returns-then-not-is_in_bounds-clause-unnamed-3` | Accepted |
+| `returns-then-not-is_in_bounds-clause-unnamed-4` | Accepted |
+| `returns-then-not-is_in_bounds-clause-unnamed-5` | **Rejected** — exact diagnostic above |
+| `returns-clause-unnamed-2` | Accepted |
+| `returns-clause-unnamed-3` | Accepted |
+| `returns-clause-unnamed-4` | Accepted |
+| `returns-clause-unnamed-5` | Accepted |
+
+Compiler integrity: vault archive SHA-256 `40da9c548be6b7dec888875ae3464b4a00590616942bba2642551685bffb39cc`; compiler SHA-256 before and after both trials `f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0`. Dependency preparation exited 0 in 43.516s. The cold and repeated `.dev` invocations each exited 1. Resource sampling recorded 4 vCPU, peak CPU 99.7%, peak memory 5,118,054,400 bytes, minimum available RAM 11,641,229,312 bytes, 3 GiB swap with zero sampled use, and minimum available disk 85,980,962,816 bytes. Full sanitized artifact is preserved under ignored `research/artifacts/grid-dev-51016105255/`.
+
+The `.dev` failure leaves `flat_index` not fully accepted. No source beyond the `flat_index` proof record was changed; contracts, Grid invariant, runtime tests, other Grid proof records, and full Grid workflow remain untouched. The next work should investigate the `is_valid` logical contract evidence for the single concrete failed goal before another validation is authorized.
+
 ### Mathematical context not emitted
 
 The compiler reported no exact expected goal types or hypotheses for the eight new fields. It only reported the `needs` record name and missing field identifiers above. Likewise, the `Grid::new` invariant field and `set_obstacle` preservation field contexts were not reached. The previous seven Grid goals had exact contexts in run 51005340168 (documented in Phase 03.2.1.7), but those contexts predate the new contracts and invariant and must not be reused as if current.

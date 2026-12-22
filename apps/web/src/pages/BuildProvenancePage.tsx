@@ -91,17 +91,17 @@ export function BuildProvenancePage() {
 
       <Panel className="stage-panel" labelledBy="grid-contract-dev-title">
         <div className="panel-heading">
-          <div><p className="eyebrow">RattleLab source · commit 438b25f</p><h2 id="grid-contract-dev-title">Grid contracts and invariant · .dev pilot</h2></div>
-          <StatusBadge tone="not-evaluated">Proofs not evaluated</StatusBadge>
+          <div><p className="eyebrow">RattleLab source · commit 9de4030</p><h2 id="grid-contract-dev-title">Coordinate contract proof trial</h2></div>
+          <StatusBadge tone="not-evaluated">7 accepted · 1 rejected</StatusBadge>
         </div>
-        <p><a href="https://github.com/kacmazm/rattlelab/actions/runs/51011141190" target="_blank" rel="noreferrer">Run 51011141190 <ArrowUpRight size={12} /></a> retrieved the private vault artifact and matched both pinned hashes. All eight cold/repeated `.dev` trials exited 1 while reading the strengthened <code>coordinate-flat_index</code> needs record, which is missing eight generated fields. The checker printed field names without expected types or hypotheses, so their exact mathematical contexts remain unknown.</p>
+        <p><a href="https://github.com/kacmazm/rattlelab/actions/runs/51016105255" target="_blank" rel="noreferrer">Run 51016105255 <ArrowUpRight size={12} /></a> targeted only <code>coordinate-flat_index</code>. Vault retrieval and archive/compiler hashes passed. Seven newly added proof fields were accepted by the focused `.dev` trial; <code>returns-then-not-is_in_bounds-clause-unnamed-5</code> failed on a concrete None-versus-Some goal.</p>
         <ol className="stage-list">
           <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Compiler integrity</span><span className="stage-detail mono">Archive and compiler matched; compiler remained {compilerHash}</span></li>
-          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Dependency preparation</span><span className="stage-detail">39.693s · pinned upstream · Bazel 9.3.1</span></li>
-          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Function selectors</span><span className="stage-detail">is_obstacle 91.201/0.787s; set_obstacle 1.637/0.721s; flat_index 1.494/0.712s; Grid::new 1.522/0.634s · cold/repeated · every exit code 1</span></li>
-          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Grid and arithmetic goals</span><span className="stage-detail">Not evaluated: flat_index needs record failed first. No runtime tests ran.</span></li>
+          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Dependency preparation</span><span className="stage-detail">43.516s · pinned upstream · Bazel 9.3.1</span></li>
+          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Cold / repeated trial</span><span className="stage-detail">92.642s / 0.778s · both exit code 1</span></li>
+          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Proof fields</span><span className="stage-detail">Seven accepted in `.dev`; one rejected with None ≡ Some(row × width + col), width=1, row=0, col=0, height=1, is_valid.result=false</span></li>
         </ol>
-        <p className="provenance-disclaimer">The expanded_row diagnostic did not recur, but the lemma was not verified. The prior seven Grid obligations and new Grid invariant goals were not re-reported because elaboration stopped earlier; none is marked solved. The full Grid validation workflow was not modified or triggered. See the <a href="/docs/phase-03/phase-03.2.1.8-report.md">Phase 03.2.1.8 report</a>.</p>
+        <p className="provenance-disclaimer">The `.dev` trial is not full formal verification. Its diagnostic does not print the complete `known` hypothesis list, so the failed field needs further source analysis. No runtime tests or full Grid validation ran, and the expanded_row lemma remains unverified. See the <a href="/docs/phase-03/phase-03.2.1.8-report.md">Phase 03.2.1.8 report</a>.</p>
       </Panel>
 
       <div className="provenance-grid">
