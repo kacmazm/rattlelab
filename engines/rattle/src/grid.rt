@@ -20,10 +20,15 @@ impl Grid {
     #[total]
     pub fn new(dimensions: GridDimensions) -> Option<Grid>
         ensures {
-            (grid : Self) → result ≡ Some grid
-            → specs.StorageLengthMatches dimensions.width dimensions.height grid.occupied
+            elim result [
+                None ↦ ¬ specs.DimensionsValid dimensions.width dimensions.height
+                | Some grid ↦
+                    specs.DimensionsValid dimensions.width dimensions.height
+                    × grid.dimensions ≡ dimensions
+                    × specs.StorageLengthMatches dimensions.width dimensions.height grid.occupied
+                    × specs.AllWalkable grid.occupied
+            ]
         }
-        ensures { (grid : Self) → result ≡ Some grid → specs.AllWalkable grid.occupied }
     {
         if !dimensions.is_valid() {
             return None;

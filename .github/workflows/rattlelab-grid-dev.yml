@@ -1,4 +1,4 @@
-name: RattleLab Grid Development Trial
+name: RattleLab Grid Constructor Development Trial
 
 on:
   workflow_dispatch:
@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   grid-development-trial:
-    name: Run focused Grid .dev trials
+    name: Run focused Grid constructor .dev trials
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
@@ -204,12 +204,8 @@ jobs:
             fi
           }
 
-          run_trial dimensions-valid coordinate-impl-GridDimensions-is_valid cold
-          run_trial dimensions-valid coordinate-impl-GridDimensions-is_valid repeated
-          run_trial coordinate-bounds coordinate-impl-Coordinate-is_in_bounds cold
-          run_trial coordinate-bounds coordinate-impl-Coordinate-is_in_bounds repeated
-          run_trial flat-index coordinate-flat_index cold
-          run_trial flat-index coordinate-flat_index repeated
+          run_trial grid-constructor grid-impl-Grid-new cold
+          run_trial grid-constructor grid-impl-Grid-new repeated
           exit "$trial_failures"
 
       - name: Collect diagnostics and resources
