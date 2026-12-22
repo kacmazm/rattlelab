@@ -76,17 +76,17 @@ export function BuildProvenancePage() {
 
       <Panel className="stage-panel" labelledBy="grid-validation-title">
         <div className="panel-heading">
-          <div><p className="eyebrow">RattleLab source · commit 2715012</p><h2 id="grid-validation-title">Grid foundation</h2></div>
+          <div><p className="eyebrow">RattleLab source · commit 483d617</p><h2 id="grid-validation-title">Grid foundation</h2></div>
           <StatusBadge tone="not-evaluated">Proofs not evaluated</StatusBadge>
         </div>
-        <p><a href="https://github.com/kacmazm/rattlelab/actions/runs/50899351893" target="_blank" rel="noreferrer">Run 50899351893 <ArrowUpRight size={12} /></a> reused the vault compiler and verified archive and compiler hashes. The nine previous diagnostics did not recur, but contract checking failed on five RefValue/MutValue projections of <code>self.dimensions</code>. The state projections have since been corrected locally; Grid proof obligations remain unevaluated until a new validation. Runtime tests were skipped. Run <a href="https://github.com/kacmazm/rattlelab/actions/runs/50895161964" target="_blank" rel="noreferrer">50895161964</a> remains historical evidence.</p>
+        <p><a href="https://github.com/kacmazm/rattlelab/actions/runs/50995717931" target="_blank" rel="noreferrer">Run 50995717931 <ArrowUpRight size={12} /></a> reused the vault compiler and verified archive and compiler hashes. The five RefValue/MutValue projection diagnostics from the previous run were not reported again. The theorem build failed because <code>proofs/Lib.antt:27</code> places a <code>from</code> import after declarations; AnTT requires imports at file top. Arithmetic and Grid semantic obligations were not evaluated, and runtime tests were skipped. This failure needs a separately approved source correction and validation.</p>
         <ol className="stage-list">
           <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Compiler integrity</span><span className="stage-detail mono">Archive and compiler hashes matched · compiler unchanged before/after · {compilerHash}</span></li>
           <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Runner and dependencies</span><span className="stage-detail">Ubuntu 24.04 · x86-64 · 4 vCPU · AVX2 · Bazel 9.3.1 · fetch 34.419s</span></li>
-          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Grid source build</span><span className="stage-detail">Failed after 614.239s: five `RefValue`/`MutValue` diagnostics require `self.now` or `self.old/new` projections</span></li>
-          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Proofs and runtime</span><span className="stage-detail">All five Grid predicates and generated needs not evaluated; runtime tests skipped</span></li>
+          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Grid source build</span><span className="stage-detail">Failed after 719.713s: `from` import at proofs/Lib.antt:27 must be moved above declarations</span></li>
+          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Proofs and runtime</span><span className="stage-detail">Grid semantic obligations not evaluated; runtime tests skipped</span></li>
         </ol>
-        <p className="provenance-disclaimer">No Grid safety or semantic property is marked verified. The runner sampled 9.64 GiB peak memory use, 4-vCPU-equivalent peak CPU busy and 75.1 GiB minimum available disk; resource pressure is not established as the failure cause. See the <a href="/docs/phase-03/phase-03.2.1.3-report.md">Phase 03.2.1.3 report</a>.</p>
+        <p className="provenance-disclaimer">No Grid safety or semantic property is marked verified. The runner sampled 9.56 GiB peak memory use, 4-vCPU-equivalent peak CPU busy and 75.1 GiB minimum available disk; resource pressure is not established as the failure cause. See the <a href="/docs/phase-03/phase-03.2.1.4-report.md">Phase 03.2.1.4 report</a>.</p>
       </Panel>
 
       <div className="provenance-grid">

@@ -26,10 +26,28 @@ These expressions follow the compiler's reported state record shapes and pinned 
 
 ## Controlled validation result
 
-Run [50899351893](https://github.com/kacmazm/rattlelab/actions/runs/50899351893) failed in Grid contract checking before the corrections in this phase. It checked commit `2715012ab035048c393fa85260f5c8588d97aaee` and reported five `RefValue`/`MutValue` errors caused by direct `self.dimensions` projections. Compiler archive and executable hashes matched; runtime tests were skipped. Exact diagnostics and resources are preserved in [Phase 03.2.1.3](phase-03.2.1.3-report.md) and the ignored local artifact directory.
+The approved source was committed and pushed as `483d6172c3190bd7294653402069c4792ac6eeda`. Exactly one manual validation ran: [run 50995717931](https://github.com/kacmazm/rattlelab/actions/runs/50995717931), which completed with failure after 13m0s. The five RefValue/MutValue projection diagnostics from run `50899351893` were not reported again. The build instead stopped while parsing the Grid proof module.
 
-The source changes in this report are prepared for the one approved revalidation. Until that run completes, the corrected Grid contracts, all five semantic predicates, generated Grid proof obligations, and Grid runtime tests are **not compiler-verified**.
+Exact diagnostic, reported for both `//tests/rattlelab/grid:grid.tests` and `//tests/rattlelab/grid:grid`:
 
-## Next validation
+```text
+error: a `from` line stands at the top of its file, above every declaration, fixity line and block, so that a name means the same all the way down; move this line there
+  --> tests/rattlelab/grid/proofs/Lib.antt:27:1
+27 | from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌, ◌<◌, ◌≤◌
+```
 
-The approved workflow is the manual `rattlelab-grid-validation.yml` workflow. It reuses the private compiler vault and pinned upstream checkout, validates both hashes, checks the Grid theorem target, and runs runtime tests only after the theorem/evidence gate passes. No compiler bootstrap or automatic retry is allowed. This report must be updated with that run's exact outcome.
+The import at line 27 follows earlier declarations in `proofs/Lib.antt`. AnTT requires each `from` import to precede declarations, fixity lines and blocks. This is a proof-module ordering error; it is not evidence that an arithmetic goal was accepted or rejected. The checker did not reach the Grid semantic proof obligations. The source was not changed after this run and no retry was started.
+
+| Evidence | Result |
+|---|---|
+| Vault archive SHA-256 | Expected and observed `40da9c548be6b7dec888875ae3464b4a00590616942bba2642551685bffb39cc` |
+| Compiler SHA-256 before and after | Expected and observed `f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0` |
+| Pinned upstream / Bazel | `3237c1496bb7566637d2bacf51c67d8c984d4e56` / `9.3.1` |
+| Validator regressions, vault retrieval, source staging, dependency preparation | Passed |
+| Grid target | Failed; Bazel exit status 1, theorem build elapsed 719.713s |
+| Runtime tests | Skipped because the theorem/evidence gate failed |
+| Generated Grid obligations and semantic predicates | Not evaluated; none may be labeled verified |
+
+Runner sampling: 154 samples at 5-second intervals, 4 vCPUs, peak CPU 100% (4 vCPU equivalents), peak memory 10,269,937,664 bytes, minimum available memory 6,490,382,336 bytes, 3 GiB swap with 86,016 bytes peak use, and minimum available disk 80,635,375,616 bytes. Resource pressure is not established as the failure cause.
+
+The complete sanitized artifact is retained locally under ignored `research/artifacts/grid-validation-50995717931/`. The corrections in this phase therefore removed the previously observed reference-state diagnostics, but the Grid contracts and proof obligations remain not fully compiler-verified due to the proof import ordering error. A separate approval is required before changing source or launching another validation.
