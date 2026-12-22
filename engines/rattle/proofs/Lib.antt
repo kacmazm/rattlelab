@@ -5,6 +5,7 @@ from RattleGenerated.Prelude use ThisTarget
 mod proofs ⦃this_target : ThisTarget⦄ where
 
 from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌, ◌<◌, ◌≤◌, ◌^◌
+from native.List use length-set
 from native.Nat use add-mul, mul-le-mul_left, mul-le-mul_right, mul_comm, one-mul
 from RattleLanguage.Target use Target, address_space
 from std.Option use none-ne-some
@@ -93,28 +94,25 @@ grid-impl-Grid-is_obstacle = record {
 
 pub grid-impl-Grid-set_obstacle {𝓁} : needs.grid-impl-Grid-set_obstacle-needs {𝓁}
 grid-impl-Grid-set_obstacle = record {
-  -- The previous incomplete-record diagnostic listed these fields without
-  -- their expected types or known contexts. Keep explicit diagnostic holes
-  -- until the pinned checker exposes the actual goals; do not infer meanings
-  -- from generated field names.
-  returns-in-None = ?;
-  returns-in-None-clause-unnamed-2 = ?;
-  returns-in-None-clause-unnamed-3 = ?;
-  returns-in-None-clause-unnamed-4 = ?;
-  returns-in-None-clause-unnamed-5 = ?;
-  cast-index = ?;
-  returns-then-index-len = ?;
-  returns-then-index-len-clause-unnamed-2 = ?;
-  returns-then-index-len-clause-unnamed-3 = ?;
-  returns-then-index-len-clause-unnamed-4 = ?;
-  returns-then-index-len-clause-unnamed-5 = ?;
-  in_bounds-value = ?;
-  invariant_of-self = ?;
+  returns-in-None = λ known. grind;
+  returns-in-None-clause-unnamed-2 = λ known. grind;
+  returns-in-None-clause-unnamed-3 = λ known. grind (length-set);
+  returns-in-None-clause-unnamed-4 = λ known impossible. absurd (cc only impossible);
+  returns-in-None-clause-unnamed-5 = λ known. grind;
+  cast-index = λ known.
+    grind (grid-target-address-space-lower-bound known.target);
+  returns-then-index-len = λ known. grind;
+  returns-then-index-len-clause-unnamed-2 = λ known. grind;
+  returns-then-index-len-clause-unnamed-3 = λ known. grind (length-set);
+  returns-then-index-len-clause-unnamed-4 = λ known impossible. absurd (cc only impossible);
+  returns-then-index-len-clause-unnamed-5 = λ known. grind;
+  in_bounds-value = λ known. grind;
+  invariant_of-self = λ known. record { valid = grind (length-set) };
   returns = λ known. grind;
-  returns-clause-unnamed-2 = ?;
-  returns-clause-unnamed-3 = ?;
+  returns-clause-unnamed-2 = λ known. grind;
+  returns-clause-unnamed-3 = λ known. grind (length-set);
   returns-clause-unnamed-4 = λ known. grind;
-  returns-clause-unnamed-5 = ?;
+  returns-clause-unnamed-5 = λ known impossible. absurd (cc only impossible);
 }
 
 -- Arithmetic core for row-major grid storage. This lemma is intentionally
