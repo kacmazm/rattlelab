@@ -154,17 +154,17 @@ export function BuildProvenancePage() {
 
       <Panel className="stage-panel" labelledBy="grid-obstacle-mutation-dev-title">
         <div className="panel-heading">
-          <div><p className="eyebrow">RattleLab source · commit fffbcdb</p><h2 id="grid-obstacle-mutation-dev-title">Grid obstacle mutation proof trial</h2></div>
-          <StatusBadge tone="not-evaluated">16 needs fields missing</StatusBadge>
+          <div><p className="eyebrow">RattleLab source · commit 903eb78</p><h2 id="grid-obstacle-mutation-dev-title">Grid obstacle mutation proof trial</h2></div>
+          <StatusBadge tone="not-evaluated">16 goals exposed</StatusBadge>
         </div>
-        <p><a href="https://github.com/kacmazm/rattlelab/actions/runs/51055939786" target="_blank" rel="noreferrer">Run 51055939786 <ArrowUpRight size={12} /></a> selected <code>grid-impl-Grid-set_obstacle</code>. The compiler exposed the current complete needs field-name list but stopped before evaluating the two submitted proof terms.</p>
+        <p><a href="https://github.com/kacmazm/rattlelab/actions/runs/51057882959" target="_blank" rel="noreferrer">Run 51057882959 <ArrowUpRight size={12} /></a> selected <code>grid-impl-Grid-set_obstacle</code>. The 16 diagnostic holes exposed exact generated goals for early-return semantics, dimension/storage preservation, safe casts, mutable slice bounds, Grid invariant preservation and the final return branches.</p>
         <ol className="stage-list">
           <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Compiler and vault integrity</span><span className="stage-detail mono">Archive and compiler SHA-256 matched; compiler unchanged before and after</span></li>
-          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Dependency preparation</span><span className="stage-detail">Pinned upstream · Bazel 9.3.1 · 32.523s</span></li>
-          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Mutation `.dev` trial</span><span className="stage-detail">95.189s cold / 0.774s repeated · exit code 1 / 1</span></li>
-          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Generated needs record</span><span className="stage-detail mono">16 missing fields, including invariant_of-self, bounds/Option branches, cast-index, and in_bounds-value</span></li>
+          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Dependency preparation</span><span className="stage-detail">Pinned upstream · Bazel 9.3.1 · 37.348s</span></li>
+          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Mutation `.dev` trial</span><span className="stage-detail">92.637s cold / 0.759s repeated · exit code 1 / 1</span></li>
+          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Generated needs record</span><span className="stage-detail mono">All 16 goals emitted; known-record fields not expanded</span></li>
         </ol>
-        <p className="provenance-disclaimer">Neither submitted field was evaluated; no mutation property is verified by this run. The complete missing-field names, compiler output, and runner measurements are recorded in the <a href="/docs/phase-03/phase-03.2.1.12-report.md">Grid phase report</a>. No runtime tests or full Grid theorem build ran.</p>
+        <p className="provenance-disclaimer">The two retained <code>grind</code> fields emitted no individual error, but the selected action failed on 16 holes; no field or mutation property is marked accepted. No runtime tests or full Grid theorem build ran. Runner peak used memory was 4.84 GiB and minimum free disk was 83.27 GiB. The prior field-name-only attempt is <a href="https://github.com/kacmazm/rattlelab/actions/runs/51055939786" target="_blank" rel="noreferrer">run 51055939786</a>. Exact diagnostics are in the <a href="/docs/phase-03/phase-03.2.1.12-report.md">Grid phase report</a>.</p>
       </Panel>
 
       <div className="provenance-grid">

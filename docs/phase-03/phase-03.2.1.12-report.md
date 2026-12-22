@@ -394,3 +394,118 @@ Compiler SHA-256 before/after both calls and final collection remained `f33002fb
 Local pre-run checks: `git diff --check`, Ruby YAML parse, Bash syntax check for embedded workflow scripts, and all `scripts/test-grid-evidence.sh` positive/negative cases passed. These do not verify Rattle proofs. No automatic retry or BFS/full Grid validation followed. A future iteration needs the 16 exact expected types/contexts (for example, an approved diagnostic-hole pass) before proof terms can be responsibly supplied; this report does not authorize another run.
 
 After the run record and Build Provenance panel were updated, frontend checks in `apps/web` passed: `npm run typecheck`, `npm run lint`, `npm test` (2 files, 16 tests), and `npm run build`. No further Rattle run occurred.
+
+## Phase 03.2.1.14.1 — mutation proof goal discovery — run 51057882959
+
+The previous incomplete record listed 16 missing fields without types. This change kept the existing `returns` and `returns-clause-unnamed-4` terms intact and placed explicit diagnostic holes in the 16 missing positions. It changed no `.rt` source, contract, runtime test, predicate, constructor or lookup proof, or validation workflow. The pinned upstream mutation evidence was reviewed before the edit: `IndexMut`/`index_mut_gives` (`library/core/src/ops/index.rt:17-25`), Vec's mutable-index delegation (`library/alloc/src/vec/bounds.rt:21-26`), `fits`/`LendsAt` (`library/core/src/slice/index.rt:204-215`), checked mutable slice indexing and write-back (`library/core/src/slice.rt:265-275`), the `LendsAt` set relation (`library/core/specs/Sequences/Slice.antt:71-72`), Vec/list model relation (`library/third_party/rust/alloc/src/vec.rt:439-460`), and same-index/other-index list-update lemmas (`library/core/specs/Lemmas/Unsafe/Elements.antt:43-55`).
+
+Commit `903eb7802444d8fbe789d73485f00f1aa1e79e7d` was pushed, then exactly one focused workflow ran: [51057882959](https://github.com/kacmazm/rattlelab/actions/runs/51057882959), target `//tests/rattlelab/grid:grid.dev`, selector `grid-impl-Grid-set_obstacle`. The complete sanitized artifact is retained locally at ignored `research/artifacts/grid-dev-51057882959/`.
+
+### Run and integrity evidence
+
+| Measure | Result |
+|---|---|
+| Workflow | Completed, failure; one dispatch |
+| Dependency preparation | Exit 0, 37.348s |
+| Cold focused trial | Exit 1, 92.637s |
+| Repeated focused trial | Exit 1, 0.759s |
+| Archive SHA-256 | `40da9c548be6b7dec888875ae3464b4a00590616942bba2642551685bffb39cc` (matched) |
+| Compiler SHA-256 | `f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0` before and after both trials and at final collection |
+| Upstream / Bazel | `3237c1496bb7566637d2bacf51c67d8c984d4e56` / 9.3.1 |
+| Runner | Ubuntu 24.04.5, x86-64, Intel Xeon 6975P-C, 4 vCPU, AVX2 |
+| Resource samples | 30; peak CPU 99.75% (3.99 vCPU equivalents); peak memory used 5,195,890,688 bytes; minimum available RAM 11,268,386,816 bytes; 3 GiB swap, zero sampled use; minimum free disk 89,419,763,712 bytes |
+
+The `.dev` executable and dependency fetch succeeded. Both selector calls reached the needs record and emitted the same 16 hole diagnostics, so selector matching is confirmed. Runtime tests and the full Grid validation workflow did not run.
+
+### Exact generated goals and printed context
+
+Both cold and repeated stderr emitted the following same expected types. The compiler printed `this_target : ThisTarget` for each hole and the outer lambda's `before : needs.grid-impl-Grid-set_obstacle-known-N {𝓁}` binder. It did not print a full expansion of any `known-N` record. Thus the expected type and projections shown below are the complete context actually emitted; no hidden fields should be assumed.
+
+```text
+returns-in-None
+(before : needs.grid-impl-Grid-set_obstacle-known-1 {𝓁}) →
+  ¬ InBounds before.args.coordinate.row before.args.coordinate.col
+    before.args.self.old.dimensions.width before.args.self.old.dimensions.height →
+  false ≡ false
+
+returns-in-None-clause-unnamed-2
+(before : needs.grid-impl-Grid-set_obstacle-known-1 {𝓁}) →
+  before.args.self.new.dimensions ≡ before.args.self.old.dimensions
+
+returns-in-None-clause-unnamed-3
+(before : needs.grid-impl-Grid-set_obstacle-known-1 {𝓁}) →
+  length before.args.self.new.occupied ≡ length before.args.self.old.occupied
+
+returns-in-None-clause-unnamed-4
+(before : needs.grid-impl-Grid-set_obstacle-known-1 {𝓁}) →
+  false ≡ true → CellUpdated before.args.self.old.occupied before.args.self.new.occupied
+    (before.args.coordinate.row * before.args.self.old.dimensions.width + before.args.coordinate.col)
+    before.args.blocked
+
+returns-in-None-clause-unnamed-5
+(before : needs.grid-impl-Grid-set_obstacle-known-1 {𝓁}) →
+  false ≡ false → StorageUnchanged before.args.self.old.occupied before.args.self.new.occupied
+
+cast-index
+(before : needs.grid-impl-Grid-set_obstacle-known-2 {𝓁}) →
+  before.in-Some.field-0 < address_space before.target
+-- unfolded: suc before.in-Some.field-0 ≤ 256 ^ word_bytes before.target
+
+returns-then-index-len
+(before : needs.grid-impl-Grid-set_obstacle-known-5 {𝓁}) →
+  ¬ InBounds before.args.coordinate.row before.args.coordinate.col
+    before.args.self.old.dimensions.width before.args.self.old.dimensions.height →
+  false ≡ false
+
+returns-then-index-len-clause-unnamed-2
+(before : needs.grid-impl-Grid-set_obstacle-known-5 {𝓁}) →
+  before.args.self.new.dimensions ≡ before.args.self.old.dimensions
+
+returns-then-index-len-clause-unnamed-3
+(before : needs.grid-impl-Grid-set_obstacle-known-5 {𝓁}) →
+  length before.args.self.new.occupied ≡ length before.args.self.old.occupied
+
+returns-then-index-len-clause-unnamed-4
+(before : needs.grid-impl-Grid-set_obstacle-known-5 {𝓁}) →
+  false ≡ true → CellUpdated before.args.self.old.occupied before.args.self.new.occupied
+    (before.args.coordinate.row * before.args.self.old.dimensions.width + before.args.coordinate.col)
+    before.args.blocked
+
+returns-then-index-len-clause-unnamed-5
+(before : needs.grid-impl-Grid-set_obstacle-known-5 {𝓁}) →
+  false ≡ false → StorageUnchanged before.args.self.old.occupied before.args.self.new.occupied
+
+in_bounds-value
+(before : needs.grid-impl-Grid-set_obstacle-known-7 {𝓁}) →
+  Less {𝓁} before.index.result (length_in {𝓁} Bool before.deref_mut.result.old)
+-- unfolded: suc before.index.result ≤ length before.deref_mut.result.old
+
+invariant_of-self
+(before : needs.grid-impl-Grid-set_obstacle-known-8 {𝓁}) →
+  record { valid : ((0 < before.args.self.old.dimensions.width × before.args.self.old.dimensions.width ≤ 256)
+    × (0 < before.args.self.old.dimensions.height × before.args.self.old.dimensions.height ≤ 256))
+    × StorageLengthMatches before.args.self.old.dimensions.width before.args.self.old.dimensions.height
+      before.borrow-deref_mut.new }
+
+returns-clause-unnamed-2
+(before : needs.grid-impl-Grid-set_obstacle-known-9 {𝓁}) →
+  before.args.self.new.dimensions ≡ before.args.self.old.dimensions
+
+returns-clause-unnamed-3
+(before : needs.grid-impl-Grid-set_obstacle-known-9 {𝓁}) →
+  length before.args.self.new.occupied ≡ length before.args.self.old.occupied
+
+returns-clause-unnamed-5
+(before : needs.grid-impl-Grid-set_obstacle-known-9 {𝓁}) →
+  true ≡ false → StorageUnchanged before.args.self.old.occupied before.args.self.new.occupied
+```
+
+### Interpretation and proof status
+
+The generated record separates the invalid `flat_index` branch (`known-1`), conversion (`known-2`), later index/length branch (`known-5`), mutable index safety (`known-7`), post-mutation invariant (`known-8`), and final return contract (`known-9`). Field suffixes alone were not used to choose proofs; all 16 were holes for goal discovery.
+
+The mutation properties are now concrete proof goals: invalid return, unchanged dimensions and storage on early exit, exact cell update on a success result, false-result storage preservation, safe target index conversion, a valid mutable slice index, and reconstruction of the Grid ghost invariant from the old dimensions plus `before.borrow-deref_mut.new`. However, the compiler did not expose projections inside the `known-N` records, so the facts needed to compose list update and old/new Vec models are not yet available.
+
+`cast-index` has the same target type as the accepted selected lookup field. That lookup used `grind (grid-target-address-space-lower-bound known.target)` and the selected lookup trial passed. For this mutation `known-2`, the checker emitted only the binder type and target goal, not its index-bound assumptions; therefore the analogous term is a supported candidate, not yet accepted for mutation. `in_bounds-value` has an old mutable slice model, unlike the immutable lookup goal, and cannot inherit `is_obstacle`'s result without the mutable `IndexMut`/`LendsAt` context. `invariant_of-self` specifically requires the dimensions-valid and storage-length record for `borrow-deref_mut.new`; no post-write model equality was printed. The write-back/list-update upstream references establish the shape of the intended argument, but do not prove these project goals.
+
+The two pre-existing `grind` fields (`returns`, `returns-clause-unnamed-4`) generated no separate error in either run. Because the selected `.dev` action failed on the 16 holes, neither field is labeled accepted, and no overall mutation proof was accepted. The 16 generated goal types were exposed; all 16 holes remain unresolved. The next proof edit requires either evidence-backed terms from the full known-record definitions in generated artifacts/source or a later explicitly approved diagnostic/proof trial. No automatic retry, runtime test, full Grid validation, or BFS work occurred.
