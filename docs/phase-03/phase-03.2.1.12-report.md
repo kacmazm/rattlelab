@@ -588,7 +588,7 @@ ok      grid::grid_tests::creates_maximum_supported_grid
 7 passed, 1 failed
 ```
 
-The failed test's available output is only `timeout: the monitored command dumped core`; the run does not identify which assertion or operation in that test caused it. Do not infer a root cause from the name. The runtime test command exited 3 after 14.374s. The Bazel test BEP records one `FAILED` test result with exit code 1 and a 0.605s attempt; it records five successful theorem actions and two successful verdict actions. The runtime evidence validator correctly rejected the failed test evidence. Runtime case details by intended coverage:
+The saved runner output contains `timeout: the monitored command dumped core` followed by `panicked`. The 0.605s attempt was far below the harness's default 60s timeout, and pinned `run_tests.sh` maps status 124 to `timed out` but status 132 to `panicked`. Thus the test was classified as a panic, not an actual timeout. The output has no per-assertion marker, so it does not by itself prove which assertion panicked. Source inspection below establishes a deterministic false assertion at line 25; earlier runtime assertions cannot be excluded as the first panic without a rerun with instrumentation. The runtime test command exited 3 after 14.374s. The Bazel test BEP records one `FAILED` test result with exit code 1 and a 0.605s attempt; it records five successful theorem actions and two successful verdict actions. The runtime evidence validator correctly rejected the failed test evidence. Runtime case details by intended coverage:
 
 | Coverage / case | Observed outcome |
 |---|---|
@@ -596,9 +596,42 @@ The failed test's available output is only `timeout: the monitored command dumpe
 | Maximum 256×256, 65,536 cells and final cell access/toggle | `maximum_grid_and_last_coordinate`, `creates_maximum_supported_grid`: passed |
 | Row/column boundaries and invalid dimensions | `row_and_column_boundaries`, `invalid_dimension_sizes_are_rejected`: passed |
 | Invalid coordinates and rejected mutations preserve previously set cell/storage count | `rejects_invalid_dimensions_and_coordinates`: passed |
-| Rectangular obstacle insertion/removal, row-major lookup and neighbor preservation | `creates_rectangular_grid_and_uses_row_major_obstacles`: failed; the exact failing assertion is unavailable |
+| Rectangular obstacle insertion/removal, row-major lookup and neighbor preservation | `creates_rectangular_grid_and_uses_row_major_obstacles`: failed; source line 25 is demonstrably a false expectation for the stated 4×3 dimensions, but the log does not establish it was the first panic |
 
-Do not claim all runtime semantics passed. The total suite is 7/8, and the rectangular mutation/neighbor-preservation case remains unresolved.
+Do not claim all runtime semantics passed. The total suite is 7/8. The rectangular case's intended valid-cell mutation checks remain runtime-unconfirmed because the test aborts before the clear operation; the source also contains the invalid-coordinate expectation at line 25 described below.
+
+## Phase 03.2.1.16 — rectangular runtime failure investigation
+
+### Test source and row-major calculation
+
+The original failing test remains unchanged at `engines/rattle/src/grid_tests.rt:15-30`. `GridDimensions::new(4, 3)` means width 4 and height 3: valid rows are 0–2 and valid columns are 0–3. For row-major storage, `index = row × width + col`:
+
+| Coordinate | Bounds | Flat index | Expected stored value at that point |
+|---|---|---:|---|
+| (2,3) | valid | 11 | `true` after the first `set_obstacle` |
+| (2,2) | valid | 10 | `false` |
+| (1,3) | valid | 7 | `false` |
+| (3,3) | invalid (`row == height`) | not defined for grid access | `is_obstacle` contract requires `None` |
+
+The assertion at `grid_tests.rt:25` is `assert!(grid.is_obstacle(Coordinate::new(3, 3)) == Some(false));`. By the verified `is_obstacle` contract (`grid.rt:53-60`), an out-of-bounds coordinate returns `None`; the implementation also returns `None` when `flat_index` rejects it (`grid.rt:62-65`). Therefore this assertion's condition is false if execution reaches it, and Rattle's `assert!` macro panics on a false condition. This is a confirmed source-level test expectation mismatch. It is not evidence of a Grid runtime defect.
+
+This source analysis does not prove that line 25 was the first failing assertion in the recorded process: the original run has no markers between assertions. Lines 20–24 are consistent with the contracts and row-major values above, but runtime execution of those exact operations was not individually logged. The only fully confirmed runtime evidence remains the failed test process. Do not reinterpret the 7/8 suite as successful, and do not change the expected result or remove the original test in this investigation.
+
+### Harness and core-dump interpretation
+
+At pinned upstream, `bazel/rules.bzl:523-537` creates a harness for each test; `bazel/run_tests.sh:41-50` invokes each test in its own process using `timeout` (default 60 seconds). The script documents at lines 11-12 that panic raises SIGILL; lines 17-19 map status 124 to `timed out` and 132 to `panicked`. Lines 48-50 suppress the shell's signal report while preserving the child status. `library/third_party/rust/core/src/macros.rt:16-20` defines `assert!` as a panic on false; its `panic!` calls `process::abort` at lines 8-13. The run's test attempt lasted 0.605s and was labeled `panicked`, so the `timeout: the monitored command dumped core` text is not evidence that the 60-second timeout fired. A core dump is consistent with the harness's panic/abort path. No segmentation fault or compiler/runtime defect is established by this output.
+
+### Runtime implementation comparison
+
+`Grid::set_obstacle` computes the validated flat index, checks it against `occupied.len()`, writes exactly that slot and returns true (`grid.rt:91-102`). `Grid::is_obstacle` rejects invalid coordinates before indexing, checks the storage length, and returns the selected cell (`grid.rt:62-73`). The full theorem build from run 51067207567 accepted the Grid contracts and proof actions, including `CellReadMatches` and `CellUpdated`; these are verified specifications, not independent proof that machine execution matched every runtime observation in the failed test. The test's `(3,3)` assertion contradicts the explicit invalid-coordinate contract. No evidence currently points to a compiler defect.
+
+### Minimal reproduction and diagnostic plan (not executed)
+
+The smallest source-level reproducer is a separate diagnostic-only test using `Grid::new(GridDimensions::new(4, 3))` and querying `(3,3)`. Under the existing API contract, it should check that the result is `None`; it must not alter the original test. For a future approved runner execution, preserve the original test and create a separately named temporary diagnostic case that emits an `eprintln!` marker immediately before each existing assertion (the pinned upstream has `eprintln!` usage in `tests/runner/headers/src/lib.rt:43`). Run the original case and diagnostic case separately, retaining each process exit status and stderr. If the markers show lines 20–24 pass and execution reaches line 25, the false expectation is confirmed as the first panic. Keep the original test and contracts intact until a separate correction is reviewed. No reproduction or new workflow was run in this investigation.
+
+### Investigation boundary
+
+No source, proof, test, workflow, or expected result was changed. No compiler execution, workflow dispatch, commit, push, retry, or BFS work occurred. The next review should decide how to correct the rectangular test while keeping the original failure documented as historical evidence; this investigation itself does not apply that correction.
 
 ### Timing, resources and evidence
 
@@ -612,3 +645,9 @@ Do not claim all runtime semantics passed. The total suite is 7/8, and the recta
 | Resource samples | 162; peak CPU 100% (4 vCPU equivalents); peak used memory 10,511,040,512 bytes; minimum available RAM 6,248,239,104 bytes; 3 GiB swap, peak sampled use 81,920 bytes; minimum free disk 80,112,594,944 bytes |
 
 Sanitized BEP, command output and resource evidence are retained outside Git at ignored `research/artifacts/grid-validation-51067207567/`. Build BEP and theorem validator passed; runtime BEP is correctly rejected by `scripts/validate-grid-runtime-evidence.sh` because the test result is failed. The full theorem target is verified; complete runtime acceptance is not. No code was changed after the run, no automatic retry occurred, and BFS was not started.
+
+## Phase 03.2.1.17 — approved rectangular test correction and full revalidation
+
+Based on the Phase 03.2.1.16 finding and approval, the original test's `(3,3)` assertion now expects `None` via `.is_none()`. The test case and all other assertions remain in place, including walkable-neighbor checks at `(2,2)` and `(1,3)`, obstacle insertion/read/clear, and the post-clear read. No runtime implementation, contract, proof, compiler, upstream file, or workflow gate changed. Local `git diff --check`, workflow YAML parsing, shell syntax checks for the validation scripts, and all positive/negative Grid evidence-validator regression cases passed before dispatch. These local checks do not constitute Rattle runtime evidence.
+
+The controlled full validation result is to be recorded here after the single approved workflow completes: run URL/ID, source commit, compiler archive and binary hashes, exact build/test action counts, target results, durations, and the eight named runtime outcomes. Do not mark runtime acceptance complete unless the full theorem build and all eight runtime cases pass and the structured evidence validators accept both.
