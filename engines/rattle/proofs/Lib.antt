@@ -72,6 +72,15 @@ grid-impl-Grid-new = record {
     grind (grid-target-address-space-lower-bound known.target);
 }
 
+pub grid-impl-Grid-is_obstacle {𝓁} : needs.grid-impl-Grid-is_obstacle-needs {𝓁}
+grid-impl-Grid-is_obstacle = record {
+  returns-in-None-clause-unnamed-3 = λ known. grind;
+  returns-then-index-len-clause-unnamed-3 = λ known. grind;
+  returns = λ known. grind;
+  returns-clause-unnamed-2 = λ known. grind;
+  returns-clause-unnamed-3 = λ known. grind;
+}
+
 -- Arithmetic core for row-major grid storage. This lemma is intentionally
 -- separate from generated Vec safety obligations and has not yet been checked
 -- by the Rattle compiler/AnTT in this crate.

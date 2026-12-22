@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   grid-development-trial:
-    name: Run focused Grid constructor .dev trials
+    name: Run focused Grid obstacle lookup .dev trials
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
@@ -204,8 +204,8 @@ jobs:
             fi
           }
 
-          run_trial grid-constructor grid-impl-Grid-new cold
-          run_trial grid-constructor grid-impl-Grid-new repeated
+          run_trial grid-lookup grid-impl-Grid-is_obstacle cold
+          run_trial grid-lookup grid-impl-Grid-is_obstacle repeated
           exit "$trial_failures"
 
       - name: Collect diagnostics and resources
