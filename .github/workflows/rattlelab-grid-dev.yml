@@ -1,0 +1,268 @@
+name: RattleLab Grid Development Trial
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  grid-development-trial:
+    name: Run focused Grid .dev trials
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      VAULT_REPOSITORY: kacmazm/rattle-compiler-vault
+      VAULT_TAG: bootstrap-3237c14
+      VAULT_ASSET: rattle-bootstrap-50604173564.zip
+      EXPECTED_ARTIFACT_SHA256: 40da9c548be6b7dec888875ae3464b4a00590616942bba2642551685bffb39cc
+      EXPECTED_RATTLE_SHA256: f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+      RATTLE_COMMIT: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+
+    steps:
+      - name: Check out RattleLab source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Runner preflight
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/rattlelab-grid-dev"
+          out="$work/artifacts"
+          mkdir -p "$out"
+          date +%s > "$work/job-start-epoch"
+          {
+            date -u
+            cat /etc/os-release
+            uname -a
+            echo "runner_os=$RUNNER_OS"
+            echo "runner_arch=$RUNNER_ARCH"
+            echo "cpu_count=$(nproc)"
+            lscpu
+            free -b
+            df -B1 "$RUNNER_TEMP" "$HOME"
+            grep -m1 -oE '(^| )avx2( |$)' /proc/cpuinfo
+            command -v bazel
+            gh --version | head -1
+            command -v jq
+            command -v sha256sum
+            command -v unzip
+          } 2>&1 | tee "$out/preflight.log"
+          test "$RUNNER_OS" = Linux
+          test "$RUNNER_ARCH" = X64
+          test "$(nproc)" -ge 2
+          grep -qw avx2 /proc/cpuinfo
+          test -s "$GITHUB_WORKSPACE/engines/rattle/BUILD.bazel"
+
+      - name: Start runner resource sampler
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/rattlelab-grid-dev"
+          out="$work/artifacts"
+          nohup env -u GH_TOKEN -u GITHUB_TOKEN \
+            python3 "$GITHUB_WORKSPACE/scripts/sample-runner-resources.py" \
+            sample "$RUNNER_TEMP" "$out/resource-samples.csv" \
+            --interval 5 > "$work/resource-sampler.log" 2>&1 &
+          echo "$!" > "$work/resource-sampler.pid"
+          sleep 1
+          kill -0 "$(cat "$work/resource-sampler.pid")"
+
+      - name: Retrieve and verify compiler from private vault
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.RATTLE_VAULT_TOKEN }}
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/rattlelab-grid-dev"
+          out="$work/artifacts"
+          test -n "${GH_TOKEN-}" || {
+            echo "Missing RATTLE_VAULT_TOKEN; grant Contents: read on kacmazm/rattle-compiler-vault." >&2
+            exit 1
+          }
+          mkdir -p "$work/vault-download" "$work/extracted-artifact"
+          gh release download "$VAULT_TAG" \
+            --repo "$VAULT_REPOSITORY" \
+            --pattern "$VAULT_ASSET" \
+            --dir "$work/vault-download"
+          archive="$work/vault-download/$VAULT_ASSET"
+          test -s "$archive"
+          printf '%s  %s\n' "$EXPECTED_ARTIFACT_SHA256" "$archive" | sha256sum --check
+          unzip -tq "$archive"
+          unzip -q "$archive" rattle LICENSE NOTICE -d "$work/extracted-artifact"
+          compiler="$work/extracted-artifact/rattle"
+          test -f "$compiler"
+          printf '%s  %s\n' "$EXPECTED_RATTLE_SHA256" "$compiler" | sha256sum --check
+          {
+            echo "vault_repository=$VAULT_REPOSITORY"
+            echo "vault_tag=$VAULT_TAG"
+            echo "archive_asset=$VAULT_ASSET"
+            echo "artifact_sha256=$EXPECTED_ARTIFACT_SHA256"
+            echo "compiler_sha256=$EXPECTED_RATTLE_SHA256"
+            stat --printf='compiler_bytes=%s\n' "$compiler"
+            sha256sum "$work/extracted-artifact/LICENSE" "$work/extracted-artifact/NOTICE"
+          } > "$out/vault-verification.log"
+
+      - name: Fetch pinned upstream and stage Grid crate
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/rattlelab-grid-dev"
+          out="$work/artifacts"
+          src="$work/upstream"
+          git init -q "$src"
+          git -C "$src" remote add origin https://github.com/anthropics/rattle.git
+          git -C "$src" fetch --depth 1 origin "$RATTLE_COMMIT"
+          git -C "$src" checkout --detach FETCH_HEAD
+          test "$(git -C "$src" rev-parse HEAD)" = "$RATTLE_COMMIT"
+          test "$(cat "$src/rattle/.bazelversion")" = "9.3.1"
+          install -D -m 755 "$work/extracted-artifact/rattle" "$src/rattle/build/rattle"
+          compiler="$src/rattle/build/rattle"
+          printf '%s  %s\n' "$EXPECTED_RATTLE_SHA256" "$compiler" | sha256sum --check
+          staged="$src/rattle/tests/rattlelab/grid"
+          mkdir -p "$staged"
+          cp -R "$GITHUB_WORKSPACE/engines/rattle/." "$staged/"
+          {
+            echo "upstream_commit=$(git -C "$src" rev-parse HEAD)"
+            echo "bazel_version=$(cat "$src/rattle/.bazelversion")"
+            echo "rattlelab_source_commit=${GITHUB_SHA:-unknown}"
+            find "$staged" -type f -print | sort
+          } > "$out/source-provenance.log"
+          rm -rf "$work/vault-download" "$work/extracted-artifact"
+
+      - name: Prepare Bazel dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/rattlelab-grid-dev"
+          out="$work/artifacts"
+          src="$work/upstream/rattle"
+          target="//tests/rattlelab/grid:grid.dev"
+          cd "$src"
+          expected="bazel $(cat .bazelversion)"
+          actual=$(bazel --version)
+          test "$actual" = "$expected"
+          printf 'expected_bazel_version=%s\nactual_bazel_version=%s\n' "$expected" "$actual" \
+            > "$out/bazel-version.log"
+          start=$(date +%s%N)
+          set +e
+          bazel --output_user_root="$work/bazel-output" fetch "$target" \
+            > "$out/bazel-fetch.stdout" 2> "$out/bazel-fetch.stderr"
+          status=$?
+          set -e
+          end=$(date +%s%N)
+          elapsed=$(python3 -c 'import sys; print(f"{(int(sys.argv[2])-int(sys.argv[1]))/1e9:.3f}")' "$start" "$end")
+          printf 'bazel_fetch_exit_status=%s\ndependency_fetch_elapsed_seconds=%s\n' "$status" "$elapsed" \
+            > "$out/bazel-fetch-result.txt"
+          test "$status" -eq 0
+
+      - name: Run cold and repeated focused .dev trials
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/rattlelab-grid-dev"
+          out="$work/artifacts"
+          src="$work/upstream/rattle"
+          target="//tests/rattlelab/grid:grid.dev"
+          compiler="$src/build/rattle"
+          trial_failures=0
+          cd "$src"
+
+          run_trial() {
+            local key="$1" prefix="$2" pass="$3"
+            local before after start end elapsed status state
+            state="$work/dev-state/$key"
+            mkdir -p "$state"
+            before=$(sha256sum "$compiler" | awk '{print $1}')
+            test "$before" = "$EXPECTED_RATTLE_SHA256"
+            start=$(date +%s%N)
+            set +e
+            RATTLE_DEV_STATE="$state" bazel --output_user_root="$work/bazel-output" run \
+              --build_event_json_file="$out/$key-$pass-bep.json" \
+              --build_event_publish_all_actions \
+              "$target" -- --only "$prefix" \
+              > "$out/$key-$pass.stdout" 2> "$out/$key-$pass.stderr"
+            status=$?
+            set -e
+            end=$(date +%s%N)
+            after=$(sha256sum "$compiler" | awk '{print $1}')
+            elapsed=$(python3 -c 'import sys; print(f"{(int(sys.argv[2])-int(sys.argv[1]))/1e9:.3f}")' "$start" "$end")
+            {
+              echo "trial=$key"
+              echo "pass=$pass"
+              echo "bazel_target=$target"
+              echo "only_prefix=$prefix"
+              echo "bazel_exit_status=$status"
+              echo "elapsed_seconds=$elapsed"
+              echo "compiler_sha256_before=$before"
+              echo "compiler_sha256_after=$after"
+            } > "$out/$key-$pass-result.txt"
+            cat "$out/$key-$pass.stderr" "$out/$key-$pass.stdout" > "$out/$key-$pass-combined.log"
+            test "$after" = "$EXPECTED_RATTLE_SHA256"
+            if [ "$status" -ne 0 ]; then
+              trial_failures=1
+            fi
+          }
+
+          run_trial is-obstacle grid-impl-Grid-is_obstacle cold
+          run_trial is-obstacle grid-impl-Grid-is_obstacle repeated
+          run_trial set-obstacle grid-impl-Grid-set_obstacle cold
+          run_trial set-obstacle grid-impl-Grid-set_obstacle repeated
+          exit "$trial_failures"
+
+      - name: Collect diagnostics and resources
+        if: always()
+        shell: bash
+        run: |
+          work="$RUNNER_TEMP/rattlelab-grid-dev"
+          out="$work/artifacts"
+          mkdir -p "$out"
+          if [ -f "$work/resource-sampler.pid" ]; then
+            kill -TERM "$(cat "$work/resource-sampler.pid")" 2>/dev/null || true
+            for _ in $(seq 1 20); do
+              kill -0 "$(cat "$work/resource-sampler.pid")" 2>/dev/null || break
+              sleep 0.1
+            done
+          fi
+          if [ -s "$out/resource-samples.csv" ]; then
+            python3 "$GITHUB_WORKSPACE/scripts/sample-runner-resources.py" \
+              summary "$out/resource-samples.csv" > "$out/resource-summary.json"
+          fi
+          {
+            date -u
+            free -b
+            df -B1 "$RUNNER_TEMP" "$HOME"
+            uname -a
+            if [ -f "$work/job-start-epoch" ]; then
+              echo "setup_and_execution_elapsed_seconds=$(($(date +%s) - $(cat "$work/job-start-epoch")))"
+            fi
+            if [ -f "$work/resource-sampler.log" ]; then
+              cat "$work/resource-sampler.log"
+            fi
+          } > "$out/final-resources.log" 2>&1
+          if [ -x "$work/upstream/rattle/build/rattle" ]; then
+            sha256sum "$work/upstream/rattle/build/rattle" > "$out/final-compiler.sha256"
+          fi
+          # The dev target's AnTT cache is useful only for the repeated trial in this job.
+          # Never include it in the uploaded evidence or reuse it across workflow runs.
+          rm -rf "$work/dev-state"
+
+      - name: Sanitize diagnostics
+        id: sanitize
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/rattlelab-grid-dev/artifacts"
+          if [ -d "$out" ]; then
+            python3 "$GITHUB_WORKSPACE/scripts/sanitize-diagnostics.py" "$out"
+          fi
+
+      - name: Upload sanitized Grid development evidence
+        if: always() && steps.sanitize.outcome == 'success'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: rattlelab-grid-dev-${{ github.run_id }}
+          path: ${{ runner.temp }}/rattlelab-grid-dev/artifacts/
+          if-no-files-found: warn
+          retention-days: 14

@@ -4,6 +4,10 @@
 from RattleGenerated.Prelude use ThisTarget
 mod proofs ⦃this_target : ThisTarget⦄ where
 
+from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌, ◌<◌, ◌≤◌
+from native.Nat use add-mul, mul-le-mul_right, mul_comm
+from std.Path use ◌≡◌
+
 use Rattle.coordinate.crate.needs as needs
 pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
 
@@ -23,10 +27,6 @@ coordinate-flat_index = record {
   overflow_mul-result = λ known. grind;
   overflow_add-result = λ known. grind;
 }
-
-from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌, ◌<◌, ◌≤◌
-from native.Nat use add-mul, mul-le-mul_right, mul_comm
-from std.Path use ◌≡◌
 
 -- Arithmetic core for row-major grid storage. This lemma is intentionally
 -- separate from generated Vec safety obligations and has not yet been checked
