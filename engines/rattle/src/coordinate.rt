@@ -52,6 +52,23 @@ pub fn flat_index(coordinate: Coordinate, dimensions: GridDimensions) -> Option<
         (index : ℕ) → result ≡ Some index
         → index < specs.CellCount dimensions.width dimensions.height
     }
+    ensures {
+        (index : ℕ) → result ≡ Some index
+        → index ≡ coordinate.row * dimensions.width + coordinate.col
+    }
+    ensures {
+        ¬ specs.DimensionsValid dimensions.width dimensions.height
+        → result ≡ None
+    }
+    ensures {
+        ¬ specs.InBounds coordinate.row coordinate.col dimensions.width dimensions.height
+        → result ≡ None
+    }
+    ensures {
+        specs.DimensionsValid dimensions.width dimensions.height
+        → specs.InBounds coordinate.row coordinate.col dimensions.width dimensions.height
+        → result ≡ Some (coordinate.row * dimensions.width + coordinate.col)
+    }
 {
     if !dimensions.is_valid() || !coordinate.is_in_bounds(dimensions) {
         return None;

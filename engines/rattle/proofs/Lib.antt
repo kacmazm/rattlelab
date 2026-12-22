@@ -5,8 +5,8 @@ from RattleGenerated.Prelude use ThisTarget
 mod proofs ⦃this_target : ThisTarget⦄ where
 
 from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌, ◌<◌, ◌≤◌
-from native.Nat use add-mul, mul-le-mul_right, mul_comm
-from std.Path use ◌≡◌
+from native.Nat use add-mul, mul-le-mul_right, mul_comm, one-mul
+from std.Path use ap, ◌∙◌, ◌≡◌
 
 use Rattle.grid.crate.needs as needs
 pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
@@ -40,6 +40,7 @@ grid-row-major-index-below-cell-count row col width height row_bound col_bound =
     let row_successor_fits : row + 1 ≤ height = omega only row_bound in
     let scaled_rows : (row + 1) * width ≤ height * width =
         mul-le-mul_right width row_successor_fits in
-    let expanded_row : (row + 1) * width ≡ row * width + width = add-mul row 1 width in
+    let expanded_row : (row + 1) * width ≡ row * width + width =
+        add-mul row 1 width ∙ ap (λ n. row * width + n) (one-mul width) in
     let dimension_order : height * width ≡ width * height = mul_comm height width in
     omega only (scaled_rows, expanded_row, dimension_order, col_bound)

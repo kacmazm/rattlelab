@@ -9,6 +9,10 @@ use crate::coordinate::{Coordinate, GridDimensions, flat_index};
 pub struct Grid {
     dimensions: GridDimensions,
     occupied: Vec<bool>,
+    ghost valid: {
+        specs.DimensionsValid dimensions.width dimensions.height
+        × specs.StorageLengthMatches dimensions.width dimensions.height occupied
+    },
 }
 
 impl Grid {
