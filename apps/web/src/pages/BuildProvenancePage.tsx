@@ -154,17 +154,17 @@ export function BuildProvenancePage() {
 
       <Panel className="stage-panel" labelledBy="grid-obstacle-mutation-dev-title">
         <div className="panel-heading">
-          <div><p className="eyebrow">RattleLab source · commit 903eb78</p><h2 id="grid-obstacle-mutation-dev-title">Grid obstacle mutation proof trial</h2></div>
-          <StatusBadge tone="not-evaluated">16 goals exposed</StatusBadge>
+          <div><p className="eyebrow">RattleLab source · commit df1fb91</p><h2 id="grid-obstacle-mutation-dev-title">Grid obstacle mutation proof trial</h2></div>
+          <StatusBadge tone="historical">Selected .dev passed</StatusBadge>
         </div>
-        <p><a href="https://github.com/kacmazm/rattlelab/actions/runs/51057882959" target="_blank" rel="noreferrer">Run 51057882959 <ArrowUpRight size={12} /></a> selected <code>grid-impl-Grid-set_obstacle</code>. The 16 diagnostic holes exposed exact generated goals for early-return semantics, dimension/storage preservation, safe casts, mutable slice bounds, Grid invariant preservation and the final return branches.</p>
+        <p><a href="https://github.com/kacmazm/rattlelab/actions/runs/51064354419" target="_blank" rel="noreferrer">Run 51064354419 <ArrowUpRight size={12} /></a> selected <code>grid-impl-Grid-set_obstacle</code>. The compiler accepted all eighteen supplied needs fields in both the cold and repeated incremental trials.</p>
         <ol className="stage-list">
           <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Compiler and vault integrity</span><span className="stage-detail mono">Archive and compiler SHA-256 matched; compiler unchanged before and after</span></li>
-          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Dependency preparation</span><span className="stage-detail">Pinned upstream · Bazel 9.3.1 · 37.348s</span></li>
-          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Mutation `.dev` trial</span><span className="stage-detail">92.637s cold / 0.759s repeated · exit code 1 / 1</span></li>
-          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Generated needs record</span><span className="stage-detail mono">All 16 goals emitted; known-record fields not expanded</span></li>
+          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Dependency preparation</span><span className="stage-detail">Pinned upstream · Bazel 9.3.1 · 38.960s</span></li>
+          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Mutation `.dev` trial</span><span className="stage-detail">99.156s cold / 0.825s repeated · exit code 0 / 0</span></li>
+          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Generated needs record</span><span className="stage-detail">All 18 selected fields accepted, including mutation and invariant goals.</span></li>
         </ol>
-        <p className="provenance-disclaimer">The two retained <code>grind</code> fields emitted no individual error, but the selected action failed on 16 holes; no field or mutation property is marked accepted. No runtime tests or full Grid theorem build ran. Runner peak used memory was 4.84 GiB and minimum free disk was 83.27 GiB. The prior field-name-only attempt is <a href="https://github.com/kacmazm/rattlelab/actions/runs/51055939786" target="_blank" rel="noreferrer">run 51055939786</a>. Exact diagnostics are in the <a href="/docs/phase-03/phase-03.2.1.12-report.md">Grid phase report</a>.</p>
+        <p className="provenance-disclaimer">This is selected incremental `.dev` acceptance only. Upstream's output says only a full build checks the rest and gives a verdict. Runtime tests and full Grid validation were not run. Runner peak used memory was 4.36 GiB and minimum free disk was 80.08 GiB. The diagnostic-hole run is <a href="https://github.com/kacmazm/rattlelab/actions/runs/51057882959" target="_blank" rel="noreferrer">run 51057882959</a>; exact goals and evidence are in the <a href="/docs/phase-03/phase-03.2.1.12-report.md">Grid phase report</a>.</p>
       </Panel>
 
       <div className="provenance-grid">

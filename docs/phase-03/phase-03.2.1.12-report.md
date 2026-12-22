@@ -509,3 +509,54 @@ The mutation properties are now concrete proof goals: invalid return, unchanged 
 `cast-index` has the same target type as the accepted selected lookup field. That lookup used `grind (grid-target-address-space-lower-bound known.target)` and the selected lookup trial passed. For this mutation `known-2`, the checker emitted only the binder type and target goal, not its index-bound assumptions; therefore the analogous term is a supported candidate, not yet accepted for mutation. `in_bounds-value` has an old mutable slice model, unlike the immutable lookup goal, and cannot inherit `is_obstacle`'s result without the mutable `IndexMut`/`LendsAt` context. `invariant_of-self` specifically requires the dimensions-valid and storage-length record for `borrow-deref_mut.new`; no post-write model equality was printed. The write-back/list-update upstream references establish the shape of the intended argument, but do not prove these project goals.
 
 The two pre-existing `grind` fields (`returns`, `returns-clause-unnamed-4`) generated no separate error in either run. Because the selected `.dev` action failed on the 16 holes, neither field is labeled accepted, and no overall mutation proof was accepted. The 16 generated goal types were exposed; all 16 holes remain unresolved. The next proof edit requires either evidence-backed terms from the full known-record definitions in generated artifacts/source or a later explicitly approved diagnostic/proof trial. No automatic retry, runtime test, full Grid validation, or BFS work occurred.
+
+## Phase 03.2.1.14.2 — completed mutation record — run 51064354419
+
+After reviewing the exact emitted goals from `51057882959`, the holes were replaced with proof terms. No `.rt` code, contracts, tests, constructor proof, lookup proof or workflow definition changed. The proof record uses the verified lookup cast pattern (`grid-target-address-space-lower-bound`), `grind` for generated early-return and model goals, `cc` contradiction elimination for impossible boolean equalities, `length-set` for storage-length preservation, and an explicit `record { valid = ... }` for the post-mutation ghost invariant. These are terms submitted to the pinned checker; their status below comes from the selected run, not from local reasoning.
+
+Pinned upstream support reviewed: `IndexMut.index_mut_gives` in `library/core/src/ops/index.rt:17-25`; Vec-to-slice mutable indexing in `library/alloc/src/vec/bounds.rt:21-26`; slice `LendsAt` and `fits` in `library/core/src/slice/index.rt:204-215`; checked mutable indexing write-back in `library/core/src/slice.rt:265-275`; `LendsAt`'s `set` equation in `library/core/specs/Sequences/Slice.antt:71-72`; Vec/list model equivalence in `library/third_party/rust/alloc/src/vec.rt:439-460`; list replacement lemmas `at_set_same` and `at_set_other` in `library/core/specs/Lemmas/Unsafe/Elements.antt:43-55`; `length-set` uses in `library/core/proofs/Sequences/Slice/Reordering.antt:16,72-81`; and the exact `absurd (cc only clash)` contradiction pattern in `tests/programs/cat/proofs/Events.antt:159` and `tests/programs/reopen/proofs/Race.antt:71-73`.
+
+The control flow is reflected in the generated goals: no-index and out-of-range branches preserve the old state, while successful mutable indexing writes back `set old index blocked`. `CellUpdated` is exactly the list equation for that write-back; `length-set` supplies unchanged length. The generated invariant goal uses the existing old-state dimension validity and the updated Vec model. The term for each obligation, including the two fields present before this run, was accepted by the selected checker action as described in the matrix.
+
+### Controlled selected `.dev` result
+
+Commit `df1fb917a9f7659e94e0460e48fa764a71dbe94a` was pushed and exactly one focused workflow was dispatched: [run 51064354419](https://github.com/kacmazm/rattlelab/actions/runs/51064354419). It used `//tests/rattlelab/grid:grid.dev` and `--only grid-impl-Grid-set_obstacle`. Both cold and repeated invocations printed `grid passes its trial, given --only grid-impl-Grid-set_obstacle`; both exited 0. The workflow concluded success.
+
+| Trial | Elapsed | Exit | Checker result |
+|---|---:|---:|---|
+| Cold | 99.156s | 0 | Selected mutation trial passed |
+| Repeated | 0.825s | 0 | Selected mutation trial passed |
+| Dependency preparation | 38.960s | 0 | Bazel dependencies prepared |
+
+### All eighteen selected proof fields
+
+| Field | Submitted proof shape | Selected `.dev` status |
+|---|---|---|
+| `returns-in-None` | `λ known. grind` | Accepted |
+| `returns-in-None-clause-unnamed-2` | `λ known. grind` | Accepted |
+| `returns-in-None-clause-unnamed-3` | `λ known. grind (length-set)` | Accepted |
+| `returns-in-None-clause-unnamed-4` | contradiction elimination with `cc` | Accepted |
+| `returns-in-None-clause-unnamed-5` | `λ known. grind` | Accepted |
+| `cast-index` | Existing generic target lower-bound lemma composed with `grind` | Accepted |
+| `returns-then-index-len` | `λ known. grind` | Accepted |
+| `returns-then-index-len-clause-unnamed-2` | `λ known. grind` | Accepted |
+| `returns-then-index-len-clause-unnamed-3` | `λ known. grind (length-set)` | Accepted |
+| `returns-then-index-len-clause-unnamed-4` | contradiction elimination with `cc` | Accepted |
+| `returns-then-index-len-clause-unnamed-5` | `λ known. grind` | Accepted |
+| `in_bounds-value` | Reuses the accepted selected lookup `grind` pattern | Accepted |
+| `invariant_of-self` | Explicit invariant record; `valid = grind (length-set)` | Accepted |
+| `returns` | Existing `λ known. grind` retained | Accepted |
+| `returns-clause-unnamed-2` | `λ known. grind` | Accepted |
+| `returns-clause-unnamed-3` | `λ known. grind (length-set)` | Accepted |
+| `returns-clause-unnamed-4` | Existing `λ known. grind` retained | Accepted |
+| `returns-clause-unnamed-5` | Contradiction elimination with `cc` | Accepted |
+
+“Accepted” means the selected `.dev` action accepted the proof record for this selector without diagnostics. The compiler's stdout explicitly warns: “Only a build checks the rest, and gives a verdict.” This is **not** full Grid theorem verification and does not establish that every Grid declaration/theorem was checked in a clean full build. The workflow does not run runtime tests. Thus the mathematical goals represented by these selected 18 fields passed the incremental trial; the full Grid target, runtime behavior tests, constructor/read theorem integration, and any BFS property remain outside this evidence.
+
+### Provenance and local checks
+
+Archive SHA-256 matched `40da9c548be6b7dec888875ae3464b4a00590616942bba2642551685bffb39cc`. Compiler SHA-256 before and after both calls and final collection was `f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0`. Pinned upstream: `3237c1496bb7566637d2bacf51c67d8c984d4e56`; Bazel 9.3.1. Runner: Ubuntu 24.04.5 x86-64, Intel Xeon 6975P-C, 4 vCPU, AVX2. Resource samples: 31; peak CPU 99.65% (3.99 vCPU equivalents); peak used memory 4,686,897,152 bytes; minimum available RAM 12,072,386,560 bytes; 3 GiB swap with zero sampled use; minimum free disk 85,985,464,320 bytes. Sanitized evidence is retained outside Git at ignored `research/artifacts/grid-dev-51064354419/`.
+
+Before dispatch, `git diff --check`, workflow YAML parsing, and all positive/negative `scripts/test-grid-evidence.sh` regressions passed. The separate frontend Provenance update is recorded in the source commit that follows. No runtime test, full Grid validation, automatic retry, or BFS implementation was started.
+
+After updating Build Provenance, frontend `npm run typecheck`, `npm run lint`, `npm test` (2 files, 16 tests), and `npm run build` all passed. These checks cover the evidence display and do not expand the Rattle theorem scope.
