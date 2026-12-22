@@ -6,7 +6,7 @@ Reviewed `AGENTS.md`, the Rattle development guide, the Phase 03.2.1.8 report (w
 
 The root cause is established at the contract level: the old `GridDimensions::is_valid` contract only said `result == true → DimensionsValid`. It allowed `result == false` even for dimensions that satisfy `DimensionsValid`. The checker’s counterexample therefore remained possible under the old contract and blocked the stronger `flat_index` success guarantee. The runtime body already computes the same four predicates as `DimensionsValid`; the defect is missing logical contract direction, not runtime behavior.
 
-Locally strengthened `GridDimensions::is_valid` to an equivalence. The existing proof record remains `returns = λ known. grind`; the single `ensures` clause still creates the same `returns` field, so no additional generated proof field is indicated by the source or pinned naming rules. This is an **unverified local change**. No workflow ran, and no theorem is newly marked verified.
+Locally strengthened `GridDimensions::is_valid` to an equivalence. The existing proof record remains `returns = λ known. grind`; the single `ensures` clause still creates the same `returns` field, so no additional generated proof field is indicated by the source or pinned naming rules. This was an **unverified local change** when prepared. Its later controlled validation is recorded below; no theorem is marked verified based on that failed `.dev` run.
 
 ## Evidence and exact failed goal
 
@@ -83,6 +83,38 @@ Its existing contract says `result == true → InBounds`. No diagnostic in run `
 
 ## Local checks and remaining uncertainty
 
-`git diff --check` and the existing `scripts/test-grid-evidence.sh` regression suite passed. These checks validate patch whitespace and evidence-validator behavior only; they do not check Rattle contracts or proofs. The Rattle compiler runs on the Linux workflow environment and was not invoked here.
+Before the controlled run, `git diff --check` and the existing `scripts/test-grid-evidence.sh` regression suite passed. These checks validate patch whitespace and evidence-validator behavior only; they do not check Rattle contracts or proofs. The actual remote `.dev` outcome follows above.
 
-Remaining uncertainty: whether `grind` proves the strengthened `is_valid` equivalence in the generated `returns` goal, and whether the stronger summary makes the preserved `flat_index` field pass. The exact full `known` context for the prior counterexample is not in the diagnostic. A separately approved focused `.dev` validation is needed to establish compiler acceptance; full Grid validation remains a distinct later acceptance gate.
+Before run 51022018736, it was uncertain whether `grind` would prove the strengthened `is_valid` equivalence and whether it would make the `flat_index` field pass. The actual `.dev` outcome is recorded below; the full Grid validation remains a distinct later acceptance gate.
+
+## Controlled focused validation — run 51022018736
+
+The approved change was committed and pushed as `baf2c8301aaed2d9a4b8b277f0f45141a74e3be3`. The single `.dev` workflow run targeted `coordinate-impl-GridDimensions-is_valid` and `coordinate-flat_index`, cold and repeated. The run completed failed in 2m25s. No full Grid validation or runtime tests ran.
+
+| Selector | Cold (exit) | Repeated (exit) | Checker outcome |
+|---|---:|---:|---|
+| `coordinate-impl-GridDimensions-is_valid` | 85.255s (1) | 0.739s (1) | Overall trial failed at a `flat_index` proof field; no diagnostic points at the `is_valid` `returns` field. Its proof is therefore **not independently established as accepted** by this run. |
+| `coordinate-flat_index` | 1.487s (1) | 0.665s (1) | Seven fields had no diagnostics; `returns-then-not-is_in_bounds-clause-unnamed-5` was rejected with the goal below. |
+
+Both calls for both selectors emitted the same diagnostic:
+
+```text
+error: change the statement, or bring in a hypothesis that rules out the values shown — `grind`: the goal does not follow.
+  --> tests/rattlelab/grid/proofs/Lib.antt:32:61
+   |
+32 |   returns-then-not-is_in_bounds-clause-unnamed-5 = λ known. grind;
+   |                                                             ^^^^^
+      The hypotheses hold, and the goal fails, where it asks for `option-Option-make-None {𝓁} ℕ ≡ some (known.args.coordinate.row * known.args.dimensions.width + known.args.coordinate.col)`
+      at `known.args.dimensions.width` = `1`, `known.args.coordinate.row` = `0`, `known.args.coordinate.col` = `0`, `known.args.dimensions.height` = `1`, `known.is_valid.result` = `true`
+      (to paste this, add: from Rattle.core.contracts use option-Option-make-None; from RattleGenerated.Prelude use true; from std.Option use some)
+
+found 1 error
+```
+
+The full `known` hypothesis list is still omitted. The concrete value `is_valid.result=true` shows the strengthened dimension contract removed the prior false-result counterexample. With valid `1×1` dimensions and an in-bounds `(0,0)` coordinate, the function can still return `None` in the checker’s model only through the remaining `is_in_bounds` guard being false. The current contract for `Coordinate::is_in_bounds` states only `result == true → InBounds` and permits false for an in-bounds coordinate. This is now a concrete contract-completeness issue indicated by the failing proof context and control flow. The likely next correction is the corresponding biconditional, but it is not applied in this phase and needs its own review/approval.
+
+The compiler did not report an error against `GridDimensions::is_valid`'s proof field, but because both `.dev` commands exit 1 on the flat-index error, this run does not independently establish acceptance of the strengthened `is_valid` contract. The flat-index result remains rejected as above. No source was changed after this run.
+
+Compiler preservation checks passed: archive SHA-256 `40da9c548be6b7dec888875ae3464b4a00590616942bba2642551685bffb39cc`; compiler SHA-256 before and after every trial `f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0`. Dependency preparation exited 0 in 31.440s. Runner resource samples: 4 vCPU, peak CPU 99.65%, peak memory 5,156,864,000 bytes, minimum available RAM 11,603,456,000 bytes, swap 3 GiB with zero sampled use, minimum available disk 85,978,468,352 bytes. Sanitized artifacts are preserved in ignored `research/artifacts/grid-dev-51022018736/`.
+
+The `.dev` run did not establish full theorem acceptance or any Grid property. It did not change the Grid constructor, Grid ghost invariant, semantic predicates, runtime tests, or full Grid workflow. The Phase 03.2.1.10 contract change is not yet compiler-verified; no retry was made.

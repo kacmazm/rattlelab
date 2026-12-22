@@ -91,17 +91,17 @@ export function BuildProvenancePage() {
 
       <Panel className="stage-panel" labelledBy="grid-contract-dev-title">
         <div className="panel-heading">
-          <div><p className="eyebrow">RattleLab source · commit 9de4030</p><h2 id="grid-contract-dev-title">Coordinate contract proof trial</h2></div>
-          <StatusBadge tone="not-evaluated">7 accepted · 1 rejected</StatusBadge>
+          <div><p className="eyebrow">RattleLab source · commit baf2c83</p><h2 id="grid-contract-dev-title">Dimension and coordinate proof trial</h2></div>
+          <StatusBadge tone="not-evaluated">Trial failed</StatusBadge>
         </div>
-        <p><a href="https://github.com/kacmazm/rattlelab/actions/runs/51016105255" target="_blank" rel="noreferrer">Run 51016105255 <ArrowUpRight size={12} /></a> targeted only <code>coordinate-flat_index</code>. Vault retrieval and archive/compiler hashes passed. Seven newly added proof fields were accepted by the focused `.dev` trial; <code>returns-then-not-is_in_bounds-clause-unnamed-5</code> failed on a concrete None-versus-Some goal.</p>
+        <p><a href="https://github.com/kacmazm/rattlelab/actions/runs/51022018736" target="_blank" rel="noreferrer">Run 51022018736 <ArrowUpRight size={12} /></a> targeted <code>coordinate-impl-GridDimensions-is_valid</code> and <code>coordinate-flat_index</code>. Vault retrieval and archive/compiler hashes passed. All four trial calls exited 1 with one diagnostic in <code>coordinate-flat_index</code>; the new counterexample has <code>is_valid.result=true</code>.</p>
         <ol className="stage-list">
           <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Compiler integrity</span><span className="stage-detail mono">Archive and compiler matched; compiler remained {compilerHash}</span></li>
-          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Dependency preparation</span><span className="stage-detail">43.516s · pinned upstream · Bazel 9.3.1</span></li>
-          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Cold / repeated trial</span><span className="stage-detail">92.642s / 0.778s · both exit code 1</span></li>
-          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Proof fields</span><span className="stage-detail">Seven accepted in `.dev`; one rejected with None ≡ Some(row × width + col), width=1, row=0, col=0, height=1, is_valid.result=false</span></li>
+          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Dependency preparation</span><span className="stage-detail">31.440s · pinned upstream · Bazel 9.3.1</span></li>
+          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">is_valid cold / repeated</span><span className="stage-detail">85.255s / 0.739s · exit code 1 / 1 · no direct is_valid error; acceptance not established</span></li>
+          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">flat_index cold / repeated</span><span className="stage-detail">1.487s / 0.665s · exit code 1 / 1 · one `None ≡ Some(row × width + col)` error at width=1, row=0, col=0, height=1, is_valid.result=true</span></li>
         </ol>
-        <p className="provenance-disclaimer">The `.dev` trial is not full formal verification. Its diagnostic does not print the complete `known` hypothesis list, so the failed field needs further source analysis. No runtime tests or full Grid validation ran, and the expanded_row lemma remains unverified. See the <a href="/docs/phase-03/phase-03.2.1.8-report.md">Phase 03.2.1.8 report</a>.</p>
+        <p className="provenance-disclaimer">The failing field is consistent with `is_in_bounds` returning false for the valid coordinate: its contract currently provides only `result=true → InBounds`. The compiler did not print that result or the full `known` context, so this is a supported root-cause inference, not direct context output. No runtime tests or full Grid validation ran. See the <a href="/docs/phase-03/phase-03.2.1.10-report.md">Phase 03.2.1.10 report</a>.</p>
       </Panel>
 
       <div className="provenance-grid">
