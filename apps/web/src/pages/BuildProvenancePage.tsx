@@ -183,6 +183,22 @@ export function BuildProvenancePage() {
         <p className="provenance-disclaimer">The full Grid theorem target passed. Runtime acceptance is incomplete; the available failure output does not identify the assertion or operation that failed. The 1×1 case, boundary/invalid-input cases, invalid-mutation preservation case, and maximum-grid/final-cell insertion-removal case passed. See the <a href="/docs/phase-03/phase-03.2.1.12-report.md">Grid phase report</a> for exact results and resource data.</p>
       </Panel>
 
+      <Panel className="stage-panel" labelledBy="neighbor-validation-title">
+        <div className="panel-heading">
+          <div><p className="eyebrow">RattleLab source · commit 84fce56</p><h2 id="neighbor-validation-title">Safe neighbor development trial</h2></div>
+          <StatusBadge tone="not-evaluated">Source check failed</StatusBadge>
+        </div>
+        <p><a href="https://github.com/kacmazm/rattlelab/actions/runs/51136816184" target="_blank" rel="noreferrer">Run 51136816184 <ArrowUpRight size={12} /></a> staged the neighbor implementation against the pinned compiler and ran the configured selector <code>grid-impl-Grid-walkable_neighbors</code>. The selector was not confirmed to match because Rattle stopped before AnTT proof selection.</p>
+        <ol className="stage-list">
+          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Compiler integrity</span><span className="stage-detail mono">Archive matched · compiler unchanged before and after · {compilerHash}</span></li>
+          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Pinned dependencies</span><span className="stage-detail">Upstream {upstreamCommit} · Bazel 9.3.1 · dependency preparation 46.749s</span></li>
+          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Source diagnostics</span><span className="stage-detail mono">Five “a field here is private” errors at neighbor.rt lines 119, 130, 144, 158 and 172.</span></li>
+          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Proof and runtime evidence</span><span className="stage-detail">AnTT obligations not evaluated · runtime tests not run · full validation not run</span></li>
+          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Focused invocation</span><span className="stage-detail">Configured selector · exit 1 · 127.395s · one workflow dispatch</span></li>
+        </ol>
+        <p className="provenance-disclaimer">The diagnostics point to private <code>Grid.dimensions</code> access from the separate neighbor module. The existing public <code>dimensions()</code> accessor is a candidate correction, but no source correction or retry has been made. This run provides no neighbor proof acceptance claim.</p>
+      </Panel>
+
       <div className="provenance-grid">
         <Panel className="provenance-card" labelledBy="source-provenance-title">
           <div className="panel-heading">
