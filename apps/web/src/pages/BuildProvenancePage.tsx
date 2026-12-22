@@ -196,7 +196,7 @@ export function BuildProvenancePage() {
           <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Proof and runtime evidence</span><span className="stage-detail">AnTT obligations not evaluated · runtime tests not run · full validation not run</span></li>
           <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Focused invocation</span><span className="stage-detail">Configured selector · exit 1 · 127.395s · one workflow dispatch</span></li>
         </ol>
-        <p className="provenance-disclaimer">The diagnostics point to private <code>Grid.dimensions</code> access from the separate neighbor module. The existing public <code>dimensions()</code> accessor is a candidate correction, but no source correction or retry has been made. This run provides no neighbor proof acceptance claim.</p>
+        <p className="provenance-disclaimer">The diagnostics point to private <code>Grid.dimensions</code> access from the separate neighbor module. After this run, the source was corrected to call the existing public <code>dimensions()</code> accessor at all five sites. That correction is not yet compiler verified; no retry has been dispatched. This run provides no neighbor proof acceptance claim.</p>
       </Panel>
 
       <div className="provenance-grid">

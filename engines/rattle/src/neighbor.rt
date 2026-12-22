@@ -116,7 +116,7 @@ impl Grid {
         // Reject invalid or blocked origins before attempting directional
         // arithmetic. Shared `&self` access is read-only; Grid has no interior
         // mutability and this method never obtains a mutable reference.
-        if !origin.is_in_bounds(self.dimensions) {
+        if !origin.is_in_bounds(self.dimensions()) {
             return [None; 4];
         }
         if self.is_obstacle(origin) != Some(false) {
@@ -127,7 +127,7 @@ impl Grid {
             None => None,
             Some(row) => {
                 let candidate = Coordinate::new(row, origin.col);
-                if candidate.is_in_bounds(self.dimensions)
+                if candidate.is_in_bounds(self.dimensions())
                     && self.is_obstacle(candidate) == Some(false)
                 {
                     Some(candidate)
@@ -141,7 +141,7 @@ impl Grid {
             None => None,
             Some(col) => {
                 let candidate = Coordinate::new(origin.row, col);
-                if candidate.is_in_bounds(self.dimensions)
+                if candidate.is_in_bounds(self.dimensions())
                     && self.is_obstacle(candidate) == Some(false)
                 {
                     Some(candidate)
@@ -155,7 +155,7 @@ impl Grid {
             None => None,
             Some(row) => {
                 let candidate = Coordinate::new(row, origin.col);
-                if candidate.is_in_bounds(self.dimensions)
+                if candidate.is_in_bounds(self.dimensions())
                     && self.is_obstacle(candidate) == Some(false)
                 {
                     Some(candidate)
@@ -169,7 +169,7 @@ impl Grid {
             None => None,
             Some(col) => {
                 let candidate = Coordinate::new(origin.row, col);
-                if candidate.is_in_bounds(self.dimensions)
+                if candidate.is_in_bounds(self.dimensions())
                     && self.is_obstacle(candidate) == Some(false)
                 {
                     Some(candidate)
