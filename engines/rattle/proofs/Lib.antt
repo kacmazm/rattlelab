@@ -7,6 +7,7 @@ mod proofs ⦃this_target : ThisTarget⦄ where
 from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌, ◌<◌, ◌≤◌, ◌^◌
 from native.Nat use add-mul, mul-le-mul_left, mul-le-mul_right, mul_comm, one-mul
 from RattleLanguage.Target use Target, address_space
+from std.Option use none-ne-some
 from std.Path use ap, ◌∙◌, ◌≡◌
 
 use Rattle.grid.crate.needs as needs
@@ -74,15 +75,15 @@ grid-impl-Grid-new = record {
 
 pub grid-impl-Grid-is_obstacle {𝓁} : needs.grid-impl-Grid-is_obstacle-needs {𝓁}
 grid-impl-Grid-is_obstacle = record {
-  -- The previous generated-needs diagnostic named these fields but omitted
-  -- their goal types and known projections. Keep diagnostic holes until the
-  -- focused compiler output exposes those exact obligations.
-  returns-in-None = λ known. ?;
-  returns-in-None-clause-unnamed-2 = λ known. ?;
-  cast-index = λ known. ?;
-  returns-then-index-len = λ known. ?;
-  returns-then-index-len-clause-unnamed-2 = λ known. ?;
-  in_bounds-value = λ known. ?;
+  returns-in-None = λ known blocked result_is_some.
+    absurd (none-ne-some blocked result_is_some);
+  returns-in-None-clause-unnamed-2 = λ known invalid_bounds. refl;
+  cast-index = λ known.
+    grind (grid-target-address-space-lower-bound known.target);
+  returns-then-index-len = λ known blocked result_is_some.
+    absurd (none-ne-some blocked result_is_some);
+  returns-then-index-len-clause-unnamed-2 = λ known invalid_bounds. refl;
+  in_bounds-value = λ known. grind;
   returns-in-None-clause-unnamed-3 = λ known. grind;
   returns-then-index-len-clause-unnamed-3 = λ known. grind;
   returns = λ known. grind;
