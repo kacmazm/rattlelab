@@ -353,3 +353,44 @@ Vault retrieval succeeded. Archive SHA-256 matched `40da9c548be6b7dec888875ae346
 Runner samples (30 at 5-second intervals): Ubuntu 24.04.5 x86-64, Intel Xeon 6975P-C, 4 vCPU, AVX2, 3 GiB swap with zero sampled use; peak CPU 99.8% / 3.99 vCPU equivalents; peak memory used 4,845,228,032 bytes; minimum RAM available 11,915,087,872 bytes; minimum free disk 85,978,714,112 bytes. No resource failure occurred. Sanitized evidence is retained outside Git under `research/artifacts/grid-dev-51053931884/`.
 
 Frontend checks after the Provenance update passed in `apps/web`: `npm run typecheck`, `npm run lint`, `npm test` (2 test files, 16 tests), and `npm run build`. No additional Rattle workflow was run.
+
+## Phase 03.2.1.14 — `Grid::set_obstacle` generated-needs trial — run 51055939786
+
+The historical full context from run `51005340168` was inspected before the proof record was added. It exposed the intended branch flow and two source-level contract goals, but that run predates the latest Coordinate and successful lookup proof state. The current proof record was therefore limited to the two historically reported fields (`returns` and `returns-clause-unnamed-4`) with `grind`; no contracts, runtime code, constructor/lookup proofs, predicates, or tests were changed. The `.dev` workflow was minimally retargeted to run only `grid-impl-Grid-set_obstacle` cold and repeated.
+
+Commit `fffbcdb` was pushed and exactly one focused workflow ran: [51055939786](https://github.com/kacmazm/rattlelab/actions/runs/51055939786). Vault retrieval, pinned source, Bazel 9.3.1, archive/compiler checks, sanitization, and artifact upload passed. The `.dev` calls both exited 1 (cold 95.189s; repeated 0.774s); dependency preparation exited 0 in 32.523s. The selected target matched, but AnTT stopped because the current generated proof record is incomplete. Neither supplied proof term was evaluated.
+
+### Current complete generated-needs field list
+
+The exact sanitized diagnostic was:
+
+```text
+error: missing field(s) of `needs.grid-impl-Grid-set_obstacle-needs`:
+returns-in-None, returns-in-None-clause-unnamed-2, returns-in-None-clause-unnamed-3,
+returns-in-None-clause-unnamed-4, returns-in-None-clause-unnamed-5, cast-index,
+returns-then-index-len, returns-then-index-len-clause-unnamed-2,
+returns-then-index-len-clause-unnamed-3, returns-then-index-len-clause-unnamed-4,
+returns-then-index-len-clause-unnamed-5, in_bounds-value, invariant_of-self,
+returns-clause-unnamed-2, returns-clause-unnamed-3, returns-clause-unnamed-5
+```
+
+This gives 18 required fields total: the two supplied fields `returns` and `returns-clause-unnamed-4`, plus these 16 missing fields. Since the record check stopped at missing fields, this diagnostic provides **no expected types or known contexts** for the 16 missing fields, and it did not accept/reject the two supplied `grind` terms. Do not infer their mathematical goals from their names. In particular, the new `invariant_of-self` requirement confirms the mutation path has a separately generated invariant-preservation obligation; it has not been evaluated.
+
+The prior run `51005340168` printed the ordinary default-tactic goals and detailed source context: invalid coordinates imply false, and `true` implies `CellUpdated`; it also showed the `flat_index` success bound/range, branch exclusions, `IndexMut`-related `deref_mut` old/new `has_elements`, `end-value` (`slice.new = set slice.old index blocked`), and the returned-self model. This is useful upstream-informed context, but it predates current generated field names and is not a substitute for the missing field types from `51055939786`. Pinned basis inspected: `library/core/src/ops/index.rt:17-25` (`IndexMut.index_mut_gives`), `library/alloc/src/vec/bounds.rt:21-26` (Vec IndexMut delegates to slice), `library/core/src/slice/index.rt:204-215` (`fits`/`LendsAt`), `library/core/src/slice.rt:265-275` (checked mutable indexing write-back), `library/core/specs/Sequences/Slice.antt:71-72` (`LendsAt` uses `set`), `library/third_party/rust/alloc/src/vec.rt:439-460` (Vec slice/list model), and `native.List.length-set` / the pinned `at_set_same` and `at_set_other` proofs in `library/core/specs/Lemmas/Unsafe/Elements.antt:43-55`.
+
+### Proof outcome and limitations
+
+| Item | Result |
+|---|---|
+| `returns` | Not evaluated: whole generated record rejected before field checking because 16 fields were missing. |
+| `returns-clause-unnamed-4` | Not evaluated for the same reason. |
+| 16 newly reported needs fields | Missing; expected types/contexts not printed; not evaluated. |
+| Selected `.dev` | Failed, exit 1; not an acceptance. |
+| Runtime tests / full Grid build | Not run. |
+| Mutation properties and ghost invariant | Unverified. |
+
+Compiler SHA-256 before/after both calls and final collection remained `f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0`; vault archive SHA-256 matched `40da9c548be6b7dec888875ae3464b4a00590616942bba2642551685bffb39cc`. Upstream commit `3237c1496bb7566637d2bacf51c67d8c984d4e56`. Runner: Ubuntu 24.04.5 x86-64, 4 vCPU, AVX2, 3 GiB swap with zero sampled use; 29 samples, peak CPU 99.7% / 3.99 vCPU equivalents, peak memory used 4,774,162,432 bytes, minimum available RAM 11,690,110,976 bytes, minimum free disk 89,424,932,864 bytes. No resource failure is indicated. Sanitized artifact is ignored at `research/artifacts/grid-dev-51055939786/`.
+
+Local pre-run checks: `git diff --check`, Ruby YAML parse, Bash syntax check for embedded workflow scripts, and all `scripts/test-grid-evidence.sh` positive/negative cases passed. These do not verify Rattle proofs. No automatic retry or BFS/full Grid validation followed. A future iteration needs the 16 exact expected types/contexts (for example, an approved diagnostic-hole pass) before proof terms can be responsibly supplied; this report does not authorize another run.
+
+After the run record and Build Provenance panel were updated, frontend checks in `apps/web` passed: `npm run typecheck`, `npm run lint`, `npm test` (2 files, 16 tests), and `npm run build`. No further Rattle run occurred.

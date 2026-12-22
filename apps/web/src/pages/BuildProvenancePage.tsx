@@ -152,6 +152,21 @@ export function BuildProvenancePage() {
         <p className="provenance-disclaimer">This is a selected incremental `.dev` acceptance only. Upstream's output says only a full build checks the rest and gives a verdict. No runtime tests ran. Runner peak used memory was 4.51 GiB and minimum free disk was 85.98 GiB. The prior failed import trial is <a href="https://github.com/kacmazm/rattlelab/actions/runs/51050208047" target="_blank" rel="noreferrer">run 51050208047</a>; details are in the <a href="/docs/phase-03/phase-03.2.1.12-report.md">Grid phase report</a>.</p>
       </Panel>
 
+      <Panel className="stage-panel" labelledBy="grid-obstacle-mutation-dev-title">
+        <div className="panel-heading">
+          <div><p className="eyebrow">RattleLab source · commit fffbcdb</p><h2 id="grid-obstacle-mutation-dev-title">Grid obstacle mutation proof trial</h2></div>
+          <StatusBadge tone="not-evaluated">16 needs fields missing</StatusBadge>
+        </div>
+        <p><a href="https://github.com/kacmazm/rattlelab/actions/runs/51055939786" target="_blank" rel="noreferrer">Run 51055939786 <ArrowUpRight size={12} /></a> selected <code>grid-impl-Grid-set_obstacle</code>. The compiler exposed the current complete needs field-name list but stopped before evaluating the two submitted proof terms.</p>
+        <ol className="stage-list">
+          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Compiler and vault integrity</span><span className="stage-detail mono">Archive and compiler SHA-256 matched; compiler unchanged before and after</span></li>
+          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Dependency preparation</span><span className="stage-detail">Pinned upstream · Bazel 9.3.1 · 32.523s</span></li>
+          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Mutation `.dev` trial</span><span className="stage-detail">95.189s cold / 0.774s repeated · exit code 1 / 1</span></li>
+          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Generated needs record</span><span className="stage-detail mono">16 missing fields, including invariant_of-self, bounds/Option branches, cast-index, and in_bounds-value</span></li>
+        </ol>
+        <p className="provenance-disclaimer">Neither submitted field was evaluated; no mutation property is verified by this run. The complete missing-field names, compiler output, and runner measurements are recorded in the <a href="/docs/phase-03/phase-03.2.1.12-report.md">Grid phase report</a>. No runtime tests or full Grid theorem build ran.</p>
+      </Panel>
+
       <div className="provenance-grid">
         <Panel className="provenance-card" labelledBy="source-provenance-title">
           <div className="panel-heading">
