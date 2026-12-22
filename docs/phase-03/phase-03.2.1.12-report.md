@@ -4,7 +4,7 @@
 
 Reviewed `AGENTS.md`, `docs/rattle-development-guide.md`, the Phase 03.2.1.11 contract audit, the exact sanitized evidence for successful focused `.dev` run [51026088057](https://github.com/kacmazm/rattlelab/actions/runs/51026088057), the current Grid source/spec/proof, and relevant constructor, Option, Vec and invariant examples in pinned upstream commit `3237c1496bb7566637d2bacf51c67d8c984d4e56`.
 
-`Grid::new`'s contract and proof entry were changed locally. The existing manually triggered `.dev` workflow was narrowed to cold and repeated trials for the single `grid-impl-Grid-new` selector. Runtime code, `is_obstacle`, `set_obstacle`, all five semantic predicates, runtime tests, and the full Grid validation workflow remain unchanged. No compiler bootstrap or workflow dispatch was performed.
+`Grid::new`'s contract and proof entry were changed locally. The existing manually triggered `.dev` workflow was narrowed to cold and repeated trials for the single `grid-impl-Grid-new` selector. Runtime code, `is_obstacle`, `set_obstacle`, all five semantic predicates, runtime tests, and the full Grid validation workflow remain unchanged. The approved `.dev` dispatch and its result are recorded below; no compiler bootstrap occurred.
 
 ## Prior validation evidence
 
@@ -71,25 +71,62 @@ The final proof should not simply reuse `grind` without inspecting the hole cont
 - Ghost invariant lifecycle: pinned `docs/GUIDE.md:110-143` states that constructors establish an invariant, mutations preserve it, and users of a valid value may assume it.
 - Rattle's heap caveat: pinned `docs/GUIDE.md:106` explains that ordinary contracts do not rule out running out of heap; the special limit mechanism is separate. Thus the semantic `valid dimensions → Some Grid` conclusion applies when the function returns. This contract does not promise that physical allocation can never exhaust memory; existing allocation behavior is unchanged.
 
-## Focused validation plan
+## Controlled focused validation — run 51029460195
 
-After review and approval, stage only `engines/rattle/` into the pinned upstream test package and run the `.dev` target with the single selector:
+Commit `e78504c8f302faff1c50789df9f869e76203497e` was pushed and exactly one manual run was dispatched: [run 51029460195](https://github.com/kacmazm/rattlelab/actions/runs/51029460195). The job completed with failure in 2m24s. The `.dev` workflow used the pinned upstream commit `3237c1496bb7566637d2bacf51c67d8c984d4e56` and Bazel 9.3.1.
+
+The private vault retrieval, archive/compiler hash checks, pinned upstream checkout, source staging, and dependency preparation all passed. Archive SHA-256 was `40da9c548be6b7dec888875ae3464b4a00590616942bba2642551685bffb39cc`. Compiler SHA-256 before and after both trial calls and at final collection was `f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0`.
+
+The target `//tests/rattlelab/grid:grid.dev` was run twice with `--only grid-impl-Grid-new`; both calls matched the selected needs declaration and exited 1:
+
+| Trial | Duration | Exit | Result |
+|---|---:|---:|---|
+| Cold | 94.771s | 1 | AnTT record incomplete |
+| Repeated | 0.755s | 1 | Same diagnostic |
+
+Exact diagnostic in both logs:
+
+```text
+error: missing field(s) of `needs.grid-impl-Grid-new-needs`:
+returns-then-not-is_valid, cast-width, cast-height, overflow_mul-cell_count, vec!cast-result
+  --> tests/rattlelab/grid/proofs/Lib.antt:40:22
+40 | grid-impl-Grid-new = record {
+   |                      ^^^^^^^^
+found 1 error
+```
+
+The generated needs diagnostic supplied **field names only**. It did not emit the expected mathematical type, `known` context, or proof goal for any of the five missing fields. It also did not print such information for the explicitly present `invariant_of-result` and `returns` entries, whose values remain `?` holes. Therefore those two holes are **not verified**, and the constructor obligation set was not fully exposed. The missing field names suggest validity-branch, cast, multiplication-overflow, and Vec cast obligations, but that grouping is only a name-based interpretation; exact semantics must not be inferred from suffixes. Their status is **reported missing; expected types/contexts not emitted**. No constructor proof obligation is accepted by this run.
+
+`grid.dev` itself built successfully (25 actions on the cold invocation; one internal action repeated), then the selected `.dev` process failed on the incomplete needs record. This is not a theorem pass. Runtime tests were not invoked. No full Grid build or runtime validation ran.
+
+Dependency preparation: 23.000s. Runner resource sampler: 27 samples, 4 vCPUs, peak CPU 99.85% (3.99 vCPU equivalents), peak memory used 5,097,205,760 bytes, minimum available RAM 11,367,071,744 bytes, 3 GiB swap with zero sampled use, minimum available disk 89,422,331,904 bytes. These readings do not indicate a resource failure. Sanitized evidence was downloaded to ignored `research/artifacts/grid-dev-51029460195/`.
+
+### Resulting constructor obligation status
+
+| Proof record field | Result |
+|---|---|
+| `invariant_of-result` | Present as `?`; expected type/context not emitted; not verified |
+| `returns` | Present as `?`; expected type/context not emitted; not verified |
+| `returns-then-not-is_valid` | Reported missing; type/context not emitted |
+| `cast-width` | Reported missing; type/context not emitted |
+| `cast-height` | Reported missing; type/context not emitted |
+| `overflow_mul-cell_count` | Reported missing; type/context not emitted |
+| `vec!cast-result` | Reported missing; type/context not emitted |
+
+The required follow-up is to complete the generated record field set using a future authorized diagnostic/proof iteration that exposes each expected type and `known` context. Do not label a placeholder or a missing-field report as proof success. No retry was started.
+
+## Local checks and final status
 
 ```bash
 bazel run //tests/rattlelab/grid:grid.dev -- --only grid-impl-Grid-new
 ```
 
-Use the verified compiler from the private vault and preserve the existing archive/compiler SHA-256 checks. Capture complete stdout, stderr, BEP, generated needs files, resource samples, exact expected types, and all `known` projections. Verify the selector name from successful compiler stdout. The proof holes should cause the checker to print the precise missing constructor proof types; do not treat the expected nonzero hole result as a proof pass. The next source change should replace holes only after those contexts are understood. Cold/repeated timing may be collected within that same approved workflow, but no persistent proof cache should be used. A clean full Grid build and runtime test remain the later acceptance gate.
-
-## Local checks and status
-
 - `git diff --check`: passed.
 - The focused `.dev` workflow YAML parsed successfully with Ruby Psych, and the local evidence test shell script passed `bash -n`.
 - `bash scripts/test-grid-evidence.sh`: passed all positive and negative evidence-validator regression cases, including `SUCCESS`, numeric `0`, failed/missing theorem evidence, changed compiler hash, contradictory/malformed/missing BEP, and runtime test evidence. This checks the local evidence validator only.
-- Rattle/AnTT compiler: not run for this phase.
-- Constructor contract: locally prepared, compiler-unverified.
-- Constructor proof fields: deliberately incomplete diagnostic holes; no accepted proof terms.
-- Grid invariant establishment: encoded in the `Some` branch and constructor proof entry, not yet mechanically verified.
+- Rattle/AnTT `.dev` diagnostic run occurred, but it did not accept the constructor proof; no full theorem verification occurred.
+- Constructor contract: emitted as part of the selected declaration and not reported as a syntax/type error, but the `.dev` run failed before proof completion; do not treat it as verified.
+- Constructor proof fields and Grid invariant establishment: not mechanically verified.
 - Runtime tests, other Grid methods, full Grid validation workflow, and upstream checkout: unchanged.
-- The `.dev` workflow now contains only cold and repeated `grid-impl-Grid-new` trials. It has not been dispatched.
-- No compiler bootstrap, workflow dispatch, or BFS implementation was performed.
+- The `.dev` workflow remains narrowed to cold and repeated `grid-impl-Grid-new` trials. No automatic retry or BFS implementation occurred.
+- The complete sanitized run evidence is retained locally outside Git.

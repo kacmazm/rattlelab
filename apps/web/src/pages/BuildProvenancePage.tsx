@@ -120,6 +120,21 @@ export function BuildProvenancePage() {
         <p className="provenance-disclaimer">These are selected incremental <code>.dev</code> trial results. The output explicitly says only a full build checks the rest and gives a verdict. No Grid runtime tests or full Grid validation ran. See the <a href="/docs/phase-03/phase-03.2.1.11-report.md">Phase 03.2.1.11 report</a>.</p>
       </Panel>
 
+      <Panel className="stage-panel" labelledBy="grid-constructor-dev-title">
+        <div className="panel-heading">
+          <div><p className="eyebrow">RattleLab source · commit e78504c</p><h2 id="grid-constructor-dev-title">Grid constructor proof trial</h2></div>
+          <StatusBadge tone="not-evaluated">Needs record incomplete</StatusBadge>
+        </div>
+        <p><a href="https://github.com/kacmazm/rattlelab/actions/runs/51029460195" target="_blank" rel="noreferrer">Run 51029460195 <ArrowUpRight size={12} /></a> targeted <code>grid-impl-Grid-new</code> only. The Bazel <code>.dev</code> target built, but both cold and repeated proof trials exited 1 because the AnTT record lacks five generated fields. These diagnostics are not constructor proof success.</p>
+        <ol className="stage-list">
+          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Compiler and source integrity</span><span className="stage-detail mono">Vault archive matched · compiler {compilerHash} unchanged before and after</span></li>
+          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Dependency preparation</span><span className="stage-detail">Pinned upstream · Bazel 9.3.1 · 23.000s · cold target built in 25 actions</span></li>
+          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Constructor .dev trial</span><span className="stage-detail">94.771s cold / 0.755s repeated · exit code 1 / 1</span></li>
+          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Generated needs fields</span><span className="stage-detail mono">returns-then-not-is_valid · cast-width · cast-height · overflow_mul-cell_count · vec!cast-result</span></li>
+        </ol>
+        <p className="provenance-disclaimer">The diagnostic lists field names only. It does not expose expected mathematical types or <code>known</code> contexts for those fields, nor resolve the explicit <code>invariant_of-result</code> and <code>returns</code> holes. No constructor property is marked verified; runtime tests and the full Grid build did not run. See the <a href="/docs/phase-03/phase-03.2.1.12-report.md">Phase 03.2.1.12 report</a>.</p>
+      </Panel>
+
       <div className="provenance-grid">
         <Panel className="provenance-card" labelledBy="source-provenance-title">
           <div className="panel-heading">
