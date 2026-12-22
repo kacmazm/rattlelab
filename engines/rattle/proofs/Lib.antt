@@ -74,6 +74,15 @@ grid-impl-Grid-new = record {
 
 pub grid-impl-Grid-is_obstacle {𝓁} : needs.grid-impl-Grid-is_obstacle-needs {𝓁}
 grid-impl-Grid-is_obstacle = record {
+  -- The previous generated-needs diagnostic named these fields but omitted
+  -- their goal types and known projections. Keep diagnostic holes until the
+  -- focused compiler output exposes those exact obligations.
+  returns-in-None = λ known. ?;
+  returns-in-None-clause-unnamed-2 = λ known. ?;
+  cast-index = λ known. ?;
+  returns-then-index-len = λ known. ?;
+  returns-then-index-len-clause-unnamed-2 = λ known. ?;
+  in_bounds-value = λ known. ?;
   returns-in-None-clause-unnamed-3 = λ known. grind;
   returns-then-index-len-clause-unnamed-3 = λ known. grind;
   returns = λ known. grind;
