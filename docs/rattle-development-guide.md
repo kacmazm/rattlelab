@@ -88,6 +88,22 @@ These were infrastructure or evidence issues, not Rattle language results:
 
 ## Working conventions and examples
 
+### Contract-first development rules
+
+- Before implementing a caller, write down each callee's complete input domain, every return branch, and the facts the caller must be able to reuse. A caller is checked against callee contracts, not an informal reading of the callee body (`docs/GUIDE.md:63-71, 86-106`).
+- For a boolean implementation that exactly computes a mathematical predicate, prefer a bidirectional contract `(result ≡ true) ↔ Predicate ...` when callers need both directions. Pinned examples include `library/heap/src/alloc.rt:324-329` and `library/heap/src/size.rt:72-75`. Check that the implementation matches both directions; do not add an iff merely to make a caller proof pass.
+- For `Option` functions, audit the success branch and every `None` branch separately. State the exact successful value and the conditions for each branch. Preserve the distinction between “success implies valid” and “valid implies success”; they are different facts.
+- Treat struct ghost invariants as lifecycle obligations: establish them at every construction site and preserve them at every mutation site. Do not replace them with unproved caller preconditions. Pinned invariant guidance is in `docs/GUIDE.md:110-143`.
+- First use `grind` only when the generated context contains the required facts. For a failure, record the exact goal, known hypotheses, branch, and counterexample. Use explicit `rw`/`ap`/lemma composition when a proof depends on named facts or nonlinear arithmetic; cite the exact pinned lemma and type. Do not infer that a quiet field was accepted when another error aborts the selected checker.
+- To inspect an obligation, use the pinned guide's `?` proof hole and the narrowest `bazel run //PACKAGE:TARGET.dev -- --only PREFIX` selector (`docs/GUIDE.md:30-33, 145-165`). Retain the complete build log and generated needs artifacts. The current RattleLab diagnostic wrapper can print a failing goal and counterexample while omitting the complete `known` record; treat omitted context as unknown and do not fabricate hypotheses. A normal clean build remains the final acceptance gate.
+- Record contract dependencies as a graph before a Grid/BFS proof run. If a caller needs a converse, exact return value, or invariant fact, expose that fact in the callee contract and validate the new generated needs fields before relying on it.
+
+### Latest contract audit — Phase 03.2.1.11 (local, unverified)
+
+- Run `51022018736` reported a concrete counterexample for `flat_index`: valid dimensions `1×1`, coordinate `(0,0)`, `is_valid.result=true`, but the guarded implementation's expected `Some(row * width + col)` result could still be modeled as `None`. The remaining guard is `is_in_bounds`; its contract only guaranteed `true → InBounds`. Its body computes exactly `row < height × col < width`.
+- Updated `Coordinate::is_in_bounds` to the pinned, established iff form `(result ≡ true) ↔ specs.InBounds ...`. This is a local source correction based on the reported gap and exact implementation/predicate correspondence. It has **not** been compiled or theorem checked; no new proof acceptance is claimed. The existing generated needs proof term is unchanged pending the next approved `.dev` trial.
+- The audit report is `docs/phase-03/phase-03.2.1.11-report.md`. It contains a full function-by-function contract matrix, dependency graph, upstream examples, and proposals for unresolved Grid semantics. No other contract was changed.
+
 ### Source syntax and module paths
 
 - Rattle source is `.rt`; mathematical specs and proof answers are `.antt`. Do not mechanically translate Rust syntax.
