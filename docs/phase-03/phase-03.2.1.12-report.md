@@ -118,15 +118,79 @@ The required follow-up is to complete the generated record field set using a fut
 ## Local checks and final status
 
 ```bash
-bazel run //tests/rattlelab/grid:grid.dev -- --only grid-impl-Grid-new
+git diff --check
+ruby -e 'require "yaml"; YAML.load_file(".github/workflows/rattlelab-grid-dev.yml")'
+bash scripts/test-grid-evidence.sh
+npm run typecheck
+npm run lint
+npm test
 ```
 
 - `git diff --check`: passed.
 - The focused `.dev` workflow YAML parsed successfully with Ruby Psych, and the local evidence test shell script passed `bash -n`.
 - `bash scripts/test-grid-evidence.sh`: passed all positive and negative evidence-validator regression cases, including `SUCCESS`, numeric `0`, failed/missing theorem evidence, changed compiler hash, contradictory/malformed/missing BEP, and runtime test evidence. This checks the local evidence validator only.
+- Frontend checks after the Build Provenance update: `npm run typecheck` passed, `npm run lint` passed, and `npm test` passed (2 files, 16 tests).
 - Rattle/AnTT `.dev` diagnostic run occurred, but it did not accept the constructor proof; no full theorem verification occurred.
 - Constructor contract: emitted as part of the selected declaration and not reported as a syntax/type error, but the `.dev` run failed before proof completion; do not treat it as verified.
 - Constructor proof fields and Grid invariant establishment: not mechanically verified.
 - Runtime tests, other Grid methods, full Grid validation workflow, and upstream checkout: unchanged.
 - The `.dev` workflow remains narrowed to cold and repeated `grid-impl-Grid-new` trials. No automatic retry or BFS implementation occurred.
 - The complete sanitized run evidence is retained locally outside Git.
+
+## Constructor proof completion trial — run 51031061832
+
+Following the missing-field result, four fields with pinned precedent were filled using `grind`: `returns-then-not-is_valid`, `cast-width`, `cast-height`, and `overflow_mul-cell_count`. `invariant_of-result`, `returns`, and `vec!cast-result` remain diagnostic holes because their exact goals/contexts had not been available. Commit `1f827990490afebf210938e2758fde5df14f8f66` was pushed and exactly one focused workflow ran: [run 51031061832](https://github.com/kacmazm/rattlelab/actions/runs/51031061832). No retry occurred.
+
+Vault retrieval, archive/compiler hashes, pinned upstream and dependency preparation passed. Archive SHA-256 matched `40da9c548be6b7dec888875ae3464b4a00590616942bba2642551685bffb39cc`; compiler SHA-256 was unchanged at `f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0`. Bazel 9.3.1 dependency fetch took 39.169s. Both calls targeted only `grid-impl-Grid-new` and exited 1: cold 100.583s; repeated 0.858s. The `.dev` target built in 25 cold actions, then reported three hole goals. Runtime tests and the full Grid build did not run.
+
+### Exact emitted hole goals and available context
+
+The cold and repeated logs emitted the same three errors:
+
+```text
+error: this hole needs `((0 < known.args.dimensions.width × known.args.dimensions.width ≤ 256)
+× (0 < known.args.dimensions.height × known.args.dimensions.height ≤ 256))
+× StorageLengthMatches known.args.dimensions.width known.args.dimensions.height
+    known.vec!from_zero.result`
+at proofs/Lib.antt:41:51; known : needs.grid-impl-Grid-new-known-6 {𝓁}
+
+error: this hole needs `((0 < known.args.dimensions.width × known.args.dimensions.width ≤ 256)
+× (0 < known.args.dimensions.height × known.args.dimensions.height ≤ 256))
+× known.args.dimensions ≡ known.args.dimensions
+× StorageLengthMatches known.args.dimensions.width known.args.dimensions.height
+    known.vec!from_zero.result
+× AllWalkable known.vec!from_zero.result`
+at proofs/Lib.antt:42:22; known : needs.grid-impl-Grid-new-known-6 {𝓁}
+
+error: this hole needs `known.cell_count.result < address_space known.target`
+(unfolded: suc known.cell_count.result ≤ 256 ^ word_bytes known.target;
+`word_bytes known.target` is stuck on `known.target.pointer_size`)
+at proofs/Lib.antt:47:30; known : needs.grid-impl-Grid-new-known-5 {𝓁}
+```
+
+These are the expected types printed at the holes. The compiler showed the typed `known` binder and the projections present in each target, but did not expand the full generated record context or list every available projection. Do not claim more context than the diagnostic printed.
+
+### Field outcomes
+
+| Field | Outcome from this `.dev` trial |
+|---|---|
+| `returns-then-not-is_valid` | `grind` produced no diagnostic; accepted for this selected incremental proof trial |
+| `cast-width` | `grind` produced no diagnostic; accepted for this selected incremental proof trial |
+| `cast-height` | `grind` produced no diagnostic; accepted for this selected incremental proof trial |
+| `overflow_mul-cell_count` | `grind` produced no diagnostic; accepted for this selected incremental proof trial |
+| `invariant_of-result` | Unresolved hole. Goal requires `DimensionsValid` and `StorageLengthMatches ... known.vec!from_zero.result`; no proof accepted |
+| `returns` | Unresolved hole. Goal requires `DimensionsValid`, dimension equality, storage length, and `AllWalkable`; no proof accepted |
+| `vec!cast-result` | Unresolved hole. Goal is `cell_count < address_space target`; unfolded word-size bound is stuck on target pointer size |
+
+The `grind` outcomes above mean only that those four selected proof terms caused no `.dev` diagnostic. The workflow still exited 1; there is no full theorem acceptance. The constructor invariant and postconditions remain unproved.
+
+The key remaining platform obligation is explicit in `vec!cast-result`: the generated context treats target pointer size as stuck, so it has not established that `cell_count` fits `usize`. Do not assume the runner's x86-64 architecture is automatically present in this proof context. A future fix must use an upstream-supported target fact or a target-independent implementation/proof. The invariant/returns goals require connecting the `vec!from_zero.result` model to the exact replicated-false Vec semantics and using the valid-dimension facts; the logs do not print the expanded known-record fields needed to choose proof terms.
+
+Runner samples: 32; 4 vCPUs; peak CPU 99.7% (3.99 vCPU equivalents); peak memory used 4,729,159,680 bytes; minimum available RAM 12,031,160,320 bytes; 3 GiB swap with zero sampled use; minimum free disk 85,978,279,936 bytes. Sanitized evidence is retained outside Git under `research/artifacts/grid-dev-51031061832/`. No source change or retry followed this run.
+
+## Final status
+
+- Four generated fields (`returns-then-not-is_valid`, `cast-width`, `cast-height`, `overflow_mul-cell_count`) had no error in the focused `.dev` trial.
+- Three obligations remain unresolved: `invariant_of-result`, `returns`, and `vec!cast-result`.
+- No constructor property or ghost invariant is reported as fully verified. No runtime tests ran. No BFS or other Grid method work began.
+- Build Provenance and this guide record the run. A separate approved iteration is required before further proof edits or validation.
