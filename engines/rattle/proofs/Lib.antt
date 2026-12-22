@@ -26,6 +26,14 @@ coordinate-flat_index = record {
   cast-width = λ known. grind;
   overflow_mul-result = λ known. grind;
   overflow_add-result = λ known. grind;
+  returns-then-not-is_in_bounds-clause-unnamed-2 = λ known. grind;
+  returns-then-not-is_in_bounds-clause-unnamed-3 = λ known. grind;
+  returns-then-not-is_in_bounds-clause-unnamed-4 = λ known. grind;
+  returns-then-not-is_in_bounds-clause-unnamed-5 = λ known. grind;
+  returns-clause-unnamed-2 = λ known. grind;
+  returns-clause-unnamed-3 = λ known. grind;
+  returns-clause-unnamed-4 = λ known. grind;
+  returns-clause-unnamed-5 = λ known. grind;
 }
 
 -- Arithmetic core for row-major grid storage. This lemma is intentionally

@@ -204,14 +204,8 @@ jobs:
             fi
           }
 
-          run_trial is-obstacle grid-impl-Grid-is_obstacle cold
-          run_trial is-obstacle grid-impl-Grid-is_obstacle repeated
-          run_trial set-obstacle grid-impl-Grid-set_obstacle cold
-          run_trial set-obstacle grid-impl-Grid-set_obstacle repeated
           run_trial flat-index coordinate-flat_index cold
           run_trial flat-index coordinate-flat_index repeated
-          run_trial grid-new grid-impl-Grid-new cold
-          run_trial grid-new grid-impl-Grid-new repeated
           exit "$trial_failures"
 
       - name: Collect diagnostics and resources

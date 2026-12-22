@@ -107,6 +107,12 @@ The Phase 03.2.1.7 `expanded_row` correction is retained. It composes pinned `ad
 - Runner: 4 vCPU; 31 resource samples at 5-second intervals; peak CPU 99.5% (3.98 vCPU equivalents); peak memory 5,010,567,168 bytes; minimum available memory 11,453,702,144 bytes; swap 3 GiB total and zero peak use; minimum available disk 89,401,217,024 bytes. Setup plus execution measured 155 seconds; job duration was 2m47s.
 - No Rattle theorem verdict or runtime tests were produced. The workflow uploaded sanitized diagnostics and all trial/BEP records.
 
+## Local follow-up: complete only the `flat_index` proof record
+
+The eight missing field names above were copied verbatim into `coordinate-flat_index`'s proof record. Each field currently uses `λ known. grind`, matching the exact shape of the six fields accepted for the original Coordinate revision in runs `50808617775`/`50815348646`. No meaning was assigned to a field based on its suffix, and no contract, function body, Grid proof, invariant, or test was changed in this follow-up.
+
+This is a **local, unverified proof attempt**. The prior accepted run proves only that `grind` discharged the six then-generated fields under the earlier contract. It does not prove these eight new goals. Their exact expected types and `known` contexts were not present in run `51011141190`, so it is not possible to justify stronger field-specific proof terms from that output alone. The next focused compiler diagnostic must establish whether these `grind` terms type-check and, if not, expose the actual goal contexts. No workflow was started for this local change.
+
 ### Mathematical context not emitted
 
 The compiler reported no exact expected goal types or hypotheses for the eight new fields. It only reported the `needs` record name and missing field identifiers above. Likewise, the `Grid::new` invariant field and `set_obstacle` preservation field contexts were not reached. The previous seven Grid goals had exact contexts in run 51005340168 (documented in Phase 03.2.1.7), but those contexts predate the new contracts and invariant and must not be reused as if current.

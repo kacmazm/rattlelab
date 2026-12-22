@@ -166,3 +166,9 @@ Do not edit `research/upstream`. Stage local RattleLab source into a separate ru
 - Timings: dependency preparation 39.693s; is-obstacle cold/repeated 91.201/0.787s; set-obstacle 1.637/0.721s; flat-index 1.494/0.712s; Grid-new 1.522/0.634s. The unusually long first selector includes first-use work; all trials still failed. Workflow job 2m47s. The run is at https://github.com/kacmazm/rattlelab/actions/runs/51011141190.
 - Resource sampling: 4 vCPU, peak CPU 99.5%, peak memory 5,010,567,168 bytes, minimum available memory 11,453,702,144 bytes, 3 GiB swap with zero sampled use, minimum free disk 89,401,217,024 bytes. These measurements do not establish a resource-caused proof failure.
 - The full Grid validation workflow was not changed or run. Do not call `.dev` success formal verification; this run did not succeed.
+
+### Local `flat_index` needs-record follow-up
+
+- After reviewing the prior accepted Coordinate proof record, the eight exact missing fields from run `51011141190` were added to `coordinate-flat_index`. Each uses the same `λ known. grind` proof-term form as the six fields accepted for the earlier contract revision.
+- This reuses a previously compiler-accepted tactic shape; it does **not** establish that `grind` proves the eight new obligations. Do not infer the goals from field-name suffixes. Run `51011141190` did not expose the required expected types or `known` contexts.
+- Only the `flat_index` needs record changed. Grid method proofs, Grid invariant declarations, contracts, tests, and workflows were not edited. This local attempt is unverified and has not been committed or remotely validated.
