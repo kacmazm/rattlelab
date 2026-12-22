@@ -1,10 +1,10 @@
 # Phase 03.2.1.3 — Grid Contract Corrections
 
-## Scope and validation boundary
+## Initial local correction
 
 This report addresses the nine contract diagnostics from [Grid validation run 50895161964](https://github.com/kacmazm/rattlelab/actions/runs/50895161964). The local Grid contract source was corrected using the pinned Rattle checkout at `3237c1496bb7566637d2bacf51c67d8c984d4e56`.
 
-No compiler or theorem checker was run for these edits. The corrected contracts remain unverified until a separately approved remote validation. The coordinate implementation was not changed. Runtime statements and tests were not changed.
+The initial edits were local proposals based on upstream model conventions. The coordinate implementation and Grid runtime statements/tests were not changed. The controlled run below then supplied compiler evidence that identified an additional old/new reference-state error; no source correction or retry was made after that run.
 
 ## Diagnostic-by-diagnostic analysis
 
@@ -44,4 +44,52 @@ The source implementation still performs the explicit index-vs-vector-length che
 
 ## Current status
 
-The nine contract-scope/model-expression diagnostics have local source corrections grounded in pinned upstream conventions. Their resolution and all Grid safety/semantic obligations remain **pending compiler validation**. No commit, push, workflow dispatch, compiler bootstrap, or BFS implementation was performed.
+The initial nine contract-scope/model-expression diagnostics no longer appear in the controlled run, but the contracts are still rejected because their Grid field access omitted the RefValue/MutValue state projection. All five Grid safety/semantic predicates remain **not evaluated**. The newest compiler diagnostics, run details and upstream evidence are recorded below. No compiler bootstrap, automatic retry, or BFS implementation was performed.
+
+## Controlled validation — run 50899351893
+
+- Run: [50899351893](https://github.com/kacmazm/rattlelab/actions/runs/50899351893)
+- Source commit: `2715012ab035048c393fa85260f5c8588d97aaee`
+- Upstream: `3237c1496bb7566637d2bacf51c67d8c984d4e56`; Bazel 9.3.1.
+- Outcome: job failed after 11m25s. The Grid build command ran for 614.239s (Bazel reported 614.069s elapsed; critical path 608.40s). Dependency preparation succeeded in 34.419s.
+- Private vault retrieval and archive/compiler SHA-256 checks passed. Archive: `40da9c548be6b7dec888875ae3464b4a00590616942bba2642551685bffb39cc`. Compiler before and after: `f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0`.
+- Runner: Linux x86-64, Ubuntu 24.04 hosted runner, 4 vCPUs, AVX2. Resource sampler: 133 samples at five-second intervals; peak CPU 100% (4 vCPU-equivalents), peak used RAM 10,350,440,448 bytes, minimum available RAM 6,409,879,552 bytes, 3 GiB swap with 65,536 bytes peak use, minimum available disk 80,619,102,208 bytes. These measurements do not indicate that resource pressure caused the source diagnostics.
+- The validator regression step passed. Sanitization and artifact upload passed; artifact `rattlelab-grid-50899351893` (ID `17479819850`, 82,105 bytes) is preserved under ignored `research/artifacts/grid-validation-50899351893/`.
+- Runtime target `//tests/rattlelab/grid:grid_test` was skipped because the proof-bearing build failed.
+
+### Exact compiler diagnostics
+
+Both the Grid contract action and test theorem action printed the same five diagnostics:
+
+```text
+error: record `RattleOwnership.References.RefValue` has no field `dimensions` — the fields that can be named here are `now`
+  --> tests/rattlelab/grid/src/grid.rt:45:111
+
+error: record `RattleOwnership.References.RefValue` has no field `dimensions` — the fields that can be named here are `now`
+  --> tests/rattlelab/grid/src/grid.rt:46:71
+
+error: record `RattleOwnership.References.RefValue` has no field `dimensions` — the fields that can be named here are `now`
+  --> tests/rattlelab/grid/src/grid.rt:48:62
+
+error: record `RattleOwnership.References.MutValue` has no field `dimensions` — the fields that can be named here are `old`, `new`
+  --> tests/rattlelab/grid/src/grid.rt:69:71
+
+error: record `RattleOwnership.References.MutValue` has no field `dimensions` — the fields that can be named here are `old`, `new`
+  --> tests/rattlelab/grid/src/grid.rt:75:39
+```
+
+These are field-projection/type errors, not rejected arithmetic or semantic proof goals. An immutable reference contract's `self` has a `RefValue` state record; its current value is reached through `self.now`. A mutable reference contract's `self` has a `MutValue` record; its pre-state and post-state are `self.old` and `self.new`. Upstream examples include `library/core/tests/keyed_once/src/lib.rt:68,77` (`self.now.bytes...`), `library/std/src/collections/focus.rt:92` (`self.now.key`), and `library/std/src/collections/hash_map/slots.rt:129,141` (`self.old...`, `self.new...`).
+
+The evidence-supported next expression shape is `self.now.dimensions.width/height` in `is_obstacle`, and `self.old.dimensions.width/height` (or `self.new...` where a post-state is intended) in `set_obstacle`. This is an **unverified proposed correction**. No source edit was made after the run.
+
+| Property / stage | Result |
+|---|---|
+| The earlier nine name/type/model diagnostics | Not repeated in this run; this alone is not contract success. |
+| Five new RefValue/MutValue projection errors | Rejected during contract checking. |
+| `StorageLengthMatches`, `AllWalkable`, `CellReadMatches`, `CellUpdated`, `StorageUnchanged` | Not evaluated as accepted Grid properties. |
+| Generated Grid `needs` proof fields | Not evaluated; contract elaboration failed first. |
+| Grid runtime tests | Not evaluated; test step skipped. |
+| Vault archive/compiler hashes | Verified and unchanged. |
+| Evidence validator regression suite | Passed. |
+
+No automatic retry was started. The next source correction requires review/approval before another run.

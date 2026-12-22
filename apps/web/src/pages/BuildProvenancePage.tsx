@@ -76,17 +76,17 @@ export function BuildProvenancePage() {
 
       <Panel className="stage-panel" labelledBy="grid-validation-title">
         <div className="panel-heading">
-          <div><p className="eyebrow">RattleLab source · commit f226b8d</p><h2 id="grid-validation-title">Grid foundation</h2></div>
+          <div><p className="eyebrow">RattleLab source · commit 2715012</p><h2 id="grid-validation-title">Grid foundation</h2></div>
           <StatusBadge tone="not-evaluated">Proofs not evaluated</StatusBadge>
         </div>
-        <p><a href="https://github.com/kacmazm/rattlelab/actions/runs/50895161964" target="_blank" rel="noreferrer">Run 50895161964 <ArrowUpRight size={12} /></a> reused the vault compiler and verified archive and compiler hashes. The `std.Path` equality import was accepted and the prior six ownership/drop diagnostics did not recur. The build failed on nine Grid contract scope, type, and model projection errors; runtime tests were skipped. Earlier Grid runs <a href="https://github.com/kacmazm/rattlelab/actions/runs/50890791748" target="_blank" rel="noreferrer">50890791748</a> and <a href="https://github.com/kacmazm/rattlelab/actions/runs/50886546699" target="_blank" rel="noreferrer">50886546699</a> remain historical evidence.</p>
+        <p><a href="https://github.com/kacmazm/rattlelab/actions/runs/50899351893" target="_blank" rel="noreferrer">Run 50899351893 <ArrowUpRight size={12} /></a> reused the vault compiler and verified archive and compiler hashes. The nine previous diagnostics did not recur, but contract checking failed on five RefValue/MutValue projections of <code>self.dimensions</code>. The state projections have since been corrected locally; Grid proof obligations remain unevaluated until a new validation. Runtime tests were skipped. Run <a href="https://github.com/kacmazm/rattlelab/actions/runs/50895161964" target="_blank" rel="noreferrer">50895161964</a> remains historical evidence.</p>
         <ol className="stage-list">
           <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Compiler integrity</span><span className="stage-detail mono">Archive and compiler hashes matched · compiler unchanged before/after · {compilerHash}</span></li>
-          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Runner and dependencies</span><span className="stage-detail">Ubuntu 24.04.5 · Intel Xeon 6973P-C · 4 vCPU · AVX2 · Bazel 9.3.1 · fetch 27.865s</span></li>
-          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Grid source build</span><span className="stage-detail">Failed after 479.364s: `Grid`/`bool` scope, coordinate model, and Vec model projection errors in `grid.rt`</span></li>
+          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Runner and dependencies</span><span className="stage-detail">Ubuntu 24.04 · x86-64 · 4 vCPU · AVX2 · Bazel 9.3.1 · fetch 34.419s</span></li>
+          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Grid source build</span><span className="stage-detail">Failed after 614.239s: five `RefValue`/`MutValue` diagnostics require `self.now` or `self.old/new` projections</span></li>
           <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Proofs and runtime</span><span className="stage-detail">All five Grid predicates and generated needs not evaluated; runtime tests skipped</span></li>
         </ol>
-        <p className="provenance-disclaimer">No Grid safety or semantic property is marked verified. The runner sampled 9.68 GiB peak memory use, 4-vCPU-equivalent peak CPU busy and 75.1 GiB minimum available disk; resource pressure is not established as the failure cause. See the <a href="/docs/phase-03/phase-03.2.1.2-report.md">Phase 03.2.1.2 report</a>.</p>
+        <p className="provenance-disclaimer">No Grid safety or semantic property is marked verified. The runner sampled 9.64 GiB peak memory use, 4-vCPU-equivalent peak CPU busy and 75.1 GiB minimum available disk; resource pressure is not established as the failure cause. See the <a href="/docs/phase-03/phase-03.2.1.3-report.md">Phase 03.2.1.3 report</a>.</p>
       </Panel>
 
       <div className="provenance-grid">
