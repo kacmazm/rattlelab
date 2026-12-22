@@ -194,3 +194,30 @@ Runner samples: 32; 4 vCPUs; peak CPU 99.7% (3.99 vCPU equivalents); peak memory
 - Three obligations remain unresolved: `invariant_of-result`, `returns`, and `vec!cast-result`.
 - No constructor property or ghost invariant is reported as fully verified. No runtime tests ran. No BFS or other Grid method work began.
 - Build Provenance and this guide record the run. A separate approved iteration is required before further proof edits or validation.
+
+## Constructor final proof resolution trial — run 51034609839
+
+After reviewing the exact goals from `51031061832`, proof commit `3a78e5e0d884da2a22f294cca7ebdfe6826c1d59` added two helper lemmas and filled the three remaining constructor proof fields. No contracts, runtime code, tests, Grid read/mutation proofs, Coordinate proof terms, validation workflows, or bootstrap files changed. The only source-file change was `engines/rattle/proofs/Lib.antt`.
+
+### Proof terms and pinned upstream support
+
+1. **Target address-space lower bound:** added
+   `grid-target-address-space-lower-bound : (target : Target) → 2 ^ 32 ≤ address_space target`, with `grind_qf`. This is generic over the abstract target. It follows the exact pinned upstream pattern `examples/zlib/lemmas/specs/Ops.antt:14,19`, where `word_range` proves both `2 ^ 32 ≤ address_space t` and `address_space t ≤ 2 ^ 64` using `grind_qf`. `vec!cast-result` supplies `grind (grid-target-address-space-lower-bound known.target)`; no x86-64 premise is introduced.
+2. **Maximum cell count:** added `grid-cell-count-at-most-65536`, using the two dimension upper bounds and multiplication monotonicity (`mul-le-mul_right height width_bound`, then `mul-le-mul_left 256 height_bound`) composed with `omega`. The monotonicity pattern is used by pinned upstream `examples/chunks/proofs/Halves.antt:18` and `library/std/proofs/Collections/Ordered/Sizes.antt:403`. This gives the arithmetic fact `width × height ≤ 256 × 256 = 65,536` without fixing the target architecture.
+3. **Invariant and return:** `invariant_of-result` and `returns` now pass the dimensions upper bounds and the cell-count lemma to `grind`. Their targets remain exactly the prior generated goals: valid dimensions, dimensions equality, storage length, and all-walkable storage. Vec repeated-literal/replication semantics are grounded in pinned `library/alloc/src/vec.rt:783-790`, `library/alloc/src/vec/literal.rt:12-23,38`, and `library/core/proofs/Sequences/Slice/Filling.antt:10,25`. The `.dev` run is the first evidence for these submitted terms; it is not a full constructor theorem verdict.
+
+### Controlled validation — run 51034609839
+
+Commit `3a78e5e0d884da2a22f294cca7ebdfe6826c1d59` was pushed to `main`; exactly one `RattleLab Grid Constructor Development Trial` was dispatched: [run 51034609839](https://github.com/kacmazm/rattlelab/actions/runs/51034609839). It completed successfully in 2m40s. The selected target was `//tests/rattlelab/grid:grid.dev`, and both cold and repeated calls used `--only grid-impl-Grid-new`; both exited 0 and stdout stated: `grid passes its trial, given --only grid-impl-Grid-new. Only a build checks the rest, and gives a verdict.`
+
+| Trial | Elapsed | Exit | Interpretation |
+|---|---:|---:|---|
+| Cold | 94.756s | 0 | Selected constructor `.dev` trial passed |
+| Repeated | 0.782s | 0 | Selected constructor `.dev` trial passed in the same runner session |
+| Bazel dependency fetch | 35.281s | 0 | Dependencies prepared |
+
+Vault asset retrieval and integrity checks passed. Archive SHA-256 matched `40da9c548be6b7dec888875ae3464b4a00590616942bba2642551685bffb39cc`. Compiler SHA-256 before and after both calls and at final collection was `f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0`. Pinned upstream commit was `3237c1496bb7566637d2bacf51c67d8c984d4e56`; Bazel was 9.3.1. Runner: Ubuntu 24.04.5, x86-64, Intel Xeon 6975P-C, 4 vCPUs, AVX2. The sampler recorded 29 samples, 4.983 GiB peak memory used, 11.481 GiB minimum available RAM, 3 GiB swap with zero use, and 83.68 GiB minimum free disk. No resource constraint was implicated.
+
+The `.dev` success means the selected `grid-impl-Grid-new` trial returned success with the submitted proof terms and no hole diagnostics. It does **not** provide the full Bazel build verdict that upstream's own message says is needed to check the rest. No runtime tests ran. Therefore mark the three former goals (`invariant_of-result`, `returns`, and `vec!cast-result`) as **selected `.dev` trial passed**, not as fully theorem-verified. The four previously supplied fields also remained in the selected record without diagnostics. Full Grid build, complete theorem acceptance, invariant verification in the final build, and runtime tests remain unverified. No retry was started.
+
+Sanitized evidence is retained outside Git at `research/artifacts/grid-dev-51034609839/`. The only reported annotation was GitHub's Node.js 20 deprecation notice for pinned checkout/upload actions; it did not fail the job.

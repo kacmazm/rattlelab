@@ -122,18 +122,18 @@ export function BuildProvenancePage() {
 
       <Panel className="stage-panel" labelledBy="grid-constructor-dev-title">
         <div className="panel-heading">
-          <div><p className="eyebrow">RattleLab source · commit 1f82799</p><h2 id="grid-constructor-dev-title">Grid constructor proof trial</h2></div>
-          <StatusBadge tone="not-evaluated">3 proof holes open</StatusBadge>
+          <div><p className="eyebrow">RattleLab source · commit 3a78e5e</p><h2 id="grid-constructor-dev-title">Grid constructor proof trial</h2></div>
+          <StatusBadge tone="historical">Selected .dev passed</StatusBadge>
         </div>
-        <p><a href="https://github.com/kacmazm/rattlelab/actions/runs/51031061832" target="_blank" rel="noreferrer">Run 51031061832 <ArrowUpRight size={12} /></a> targeted <code>grid-impl-Grid-new</code> only. The Bazel <code>.dev</code> target built. Four supplied <code>grind</code> fields had no diagnostic, while both hole calls exited 1 with three unresolved goals. This is not full constructor verification.</p>
+        <p><a href="https://github.com/kacmazm/rattlelab/actions/runs/51034609839" target="_blank" rel="noreferrer">Run 51034609839 <ArrowUpRight size={12} /></a> targeted <code>grid-impl-Grid-new</code> only. The cold and repeated selected <code>.dev</code> trials both exited 0 and reported that the Grid constructor passed its trial. The three prior holes were replaced by explicit terms for invariant/return semantics, a generic Target address-space bound and the maximum cell count.</p>
         <ol className="stage-list">
           <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Compiler and source integrity</span><span className="stage-detail mono">Vault archive matched · compiler {compilerHash} unchanged before and after</span></li>
-          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Dependency preparation</span><span className="stage-detail">Pinned upstream · Bazel 9.3.1 · 39.169s · cold target built in 25 actions</span></li>
-          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Constructor .dev trial</span><span className="stage-detail">100.583s cold / 0.858s repeated · exit code 1 / 1</span></li>
-          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">No diagnostic from supplied terms</span><span className="stage-detail mono">returns-then-not-is_valid · cast-width · cast-height · overflow_mul-cell_count</span></li>
-          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Unresolved holes</span><span className="stage-detail mono">invariant_of-result · returns · vec!cast-result</span></li>
+          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Dependency preparation</span><span className="stage-detail">Pinned upstream · Bazel 9.3.1 · 35.281s</span></li>
+          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Constructor .dev trial</span><span className="stage-detail">94.756s cold / 0.782s repeated · exit code 0 / 0</span></li>
+          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Address-space proof support</span><span className="stage-detail">Generic Target lower bound from the pinned upstream word_range pattern; no architecture assumption</span></li>
+          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Grid bound</span><span className="stage-detail mono">width × height ≤ 65,536 from both dimensions being at most 256</span></li>
         </ol>
-        <p className="provenance-disclaimer">The two selected hole calls emitted goals for invariant establishment and return semantics; <code>vec!cast-result</code> requires <code>cell_count &lt; address_space target</code>, but the target pointer size is stuck in this proof context. The goal text and available context are recorded in the <a href="/docs/phase-03/phase-03.2.1.12-report.md">Phase 03.2.1.12 report</a>. Runtime tests and full Grid validation did not run.</p>
+        <p className="provenance-disclaimer">This is a selected incremental <code>.dev</code> trial. Its output says only a full build checks the rest and gives a verdict. Do not mark the constructor theorem or Grid invariant fully verified yet. Runtime tests and the full Grid validation did not run. Runner peak used memory was 4.64 GiB and minimum free disk was 83.68 GiB. See the <a href="/docs/phase-03/phase-03.2.1.12-report.md">Phase 03.2.1.12 report</a>.</p>
       </Panel>
 
       <div className="provenance-grid">
