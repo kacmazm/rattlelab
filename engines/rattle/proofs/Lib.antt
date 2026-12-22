@@ -8,7 +8,7 @@ from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌, ◌<◌, ◌≤◌
 from native.Nat use add-mul, mul-le-mul_right, mul_comm
 from std.Path use ◌≡◌
 
-use Rattle.coordinate.crate.needs as needs
+use Rattle.grid.crate.needs as needs
 pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
 
 pub coordinate-impl-Coordinate-is_in_bounds {𝓁} : needs.coordinate-impl-Coordinate-is_in_bounds-needs {𝓁}
