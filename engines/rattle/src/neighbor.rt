@@ -13,7 +13,7 @@ impl Grid {
             → result ≡ [ None, None, None, None ]
         }
         ensures {
-            (neighbor : Coordinate) → specs.SlotMatches result 0 (Some neighbor)
+            (neighbor : types.coordinate-Coordinate) → specs.SlotMatches result 0 (Some neighbor)
             → specs.WalkableAt self.now.dimensions.width self.now.dimensions.height
                 self.now.occupied origin.row origin.col
             × specs.WalkableAt self.now.dimensions.width self.now.dimensions.height
@@ -22,7 +22,7 @@ impl Grid {
             × neighbor.col ≡ origin.col
         }
         ensures {
-            (neighbor : Coordinate) → specs.SlotMatches result 1 (Some neighbor)
+            (neighbor : types.coordinate-Coordinate) → specs.SlotMatches result 1 (Some neighbor)
             → specs.WalkableAt self.now.dimensions.width self.now.dimensions.height
                 self.now.occupied origin.row origin.col
             × specs.WalkableAt self.now.dimensions.width self.now.dimensions.height
@@ -31,7 +31,7 @@ impl Grid {
             × neighbor.col ≡ origin.col + 1
         }
         ensures {
-            (neighbor : Coordinate) → specs.SlotMatches result 2 (Some neighbor)
+            (neighbor : types.coordinate-Coordinate) → specs.SlotMatches result 2 (Some neighbor)
             → specs.WalkableAt self.now.dimensions.width self.now.dimensions.height
                 self.now.occupied origin.row origin.col
             × specs.WalkableAt self.now.dimensions.width self.now.dimensions.height
@@ -40,7 +40,7 @@ impl Grid {
             × neighbor.col ≡ origin.col
         }
         ensures {
-            (neighbor : Coordinate) → specs.SlotMatches result 3 (Some neighbor)
+            (neighbor : types.coordinate-Coordinate) → specs.SlotMatches result 3 (Some neighbor)
             → specs.WalkableAt self.now.dimensions.width self.now.dimensions.height
                 self.now.occupied origin.row origin.col
             × specs.WalkableAt self.now.dimensions.width self.now.dimensions.height
@@ -49,7 +49,7 @@ impl Grid {
             × neighbor.col + 1 ≡ origin.col
         }
         ensures {
-            (candidate : Coordinate) →
+            (candidate : types.coordinate-Coordinate) →
             specs.WalkableAt self.now.dimensions.width self.now.dimensions.height
                 self.now.occupied origin.row origin.col
             → specs.WalkableAt self.now.dimensions.width self.now.dimensions.height
@@ -59,7 +59,7 @@ impl Grid {
             → specs.SlotMatches result 0 (Some candidate)
         }
         ensures {
-            (candidate : Coordinate) →
+            (candidate : types.coordinate-Coordinate) →
             specs.WalkableAt self.now.dimensions.width self.now.dimensions.height
                 self.now.occupied origin.row origin.col
             → specs.WalkableAt self.now.dimensions.width self.now.dimensions.height
@@ -69,7 +69,7 @@ impl Grid {
             → specs.SlotMatches result 1 (Some candidate)
         }
         ensures {
-            (candidate : Coordinate) →
+            (candidate : types.coordinate-Coordinate) →
             specs.WalkableAt self.now.dimensions.width self.now.dimensions.height
                 self.now.occupied origin.row origin.col
             → specs.WalkableAt self.now.dimensions.width self.now.dimensions.height
@@ -79,7 +79,7 @@ impl Grid {
             → specs.SlotMatches result 2 (Some candidate)
         }
         ensures {
-            (candidate : Coordinate) →
+            (candidate : types.coordinate-Coordinate) →
             specs.WalkableAt self.now.dimensions.width self.now.dimensions.height
                 self.now.occupied origin.row origin.col
             → specs.WalkableAt self.now.dimensions.width self.now.dimensions.height
@@ -89,27 +89,27 @@ impl Grid {
             → specs.SlotMatches result 3 (Some candidate)
         }
         ensures {
-            (up right : Coordinate) → specs.SlotMatches result 0 (Some up)
+            (up right : types.coordinate-Coordinate) → specs.SlotMatches result 0 (Some up)
             → specs.SlotMatches result 1 (Some right) → ¬ (up ≡ right)
         }
         ensures {
-            (up down : Coordinate) → specs.SlotMatches result 0 (Some up)
+            (up down : types.coordinate-Coordinate) → specs.SlotMatches result 0 (Some up)
             → specs.SlotMatches result 2 (Some down) → ¬ (up ≡ down)
         }
         ensures {
-            (up left : Coordinate) → specs.SlotMatches result 0 (Some up)
+            (up left : types.coordinate-Coordinate) → specs.SlotMatches result 0 (Some up)
             → specs.SlotMatches result 3 (Some left) → ¬ (up ≡ left)
         }
         ensures {
-            (right down : Coordinate) → specs.SlotMatches result 1 (Some right)
+            (right down : types.coordinate-Coordinate) → specs.SlotMatches result 1 (Some right)
             → specs.SlotMatches result 2 (Some down) → ¬ (right ≡ down)
         }
         ensures {
-            (right left : Coordinate) → specs.SlotMatches result 1 (Some right)
+            (right left : types.coordinate-Coordinate) → specs.SlotMatches result 1 (Some right)
             → specs.SlotMatches result 3 (Some left) → ¬ (right ≡ left)
         }
         ensures {
-            (down left : Coordinate) → specs.SlotMatches result 2 (Some down)
+            (down left : types.coordinate-Coordinate) → specs.SlotMatches result 2 (Some down)
             → specs.SlotMatches result 3 (Some left) → ¬ (down ≡ left)
         }
     {
