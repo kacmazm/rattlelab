@@ -117,3 +117,32 @@ The public `bruce3401/llm.rattle` repository is secondary evidence only; its REA
 ## Recommended next validation
 
 The approved workflow checks `coordinate-impl-GridDimensions-is_valid`, `coordinate-impl-Coordinate-is_in_bounds`, and `coordinate-flat_index`, cold and repeated, preserving compiler hash checks and exact diagnostics. Confirm the new iff's own proof and the formerly failing field separately. Do not start Grid constructor/is_obstacle/set_obstacle work until this dependency layer is accepted. A successful `.dev` result is still incremental evidence; the full Grid build and runtime tests remain required final gates.
+
+## Controlled focused validation — run 51026088057
+
+The audit correction was committed and pushed as `2d54b8b86d44b826d73c3eac4bac9b0ff407b441`. Exactly one manual `RattleLab Grid Development Trial` run was dispatched. It completed successfully in 2m38s: [run 51026088057](https://github.com/kacmazm/rattlelab/actions/runs/51026088057). The job used Ubuntu 24.04.5 x86-64, pinned upstream `3237c1496bb7566637d2bacf51c67d8c984d4e56`, Bazel 9.3.1, and the verified compiler from the private vault. No bootstrap was invoked.
+
+| Selected function | Cold duration / exit | Repeated duration / exit | Actual `.dev` output |
+|---|---:|---:|---|
+| `GridDimensions::is_valid` | 91.652s / 0 | 0.863s / 0 | “grid passes its trial, given --only coordinate-impl-GridDimensions-is_valid” |
+| `Coordinate::is_in_bounds` | 1.505s / 0 | 0.703s / 0 | “grid passes its trial, given --only coordinate-impl-Coordinate-is_in_bounds” |
+| `flat_index` | 1.528s / 0 | 0.705s / 0 | “grid passes its trial, given --only coordinate-flat_index” |
+
+Each prefix is named in the compiler's successful stdout, confirming that the selectors matched. The formerly open field `returns-then-not-is_in_bounds-clause-unnamed-5` produced no diagnostic during the selected `flat_index` trial; the `flat_index` selector reported trial success. The updated `is_in_bounds` `returns` proof also passed its selected trial. This is evidence for the selected incremental trial only; it is not a full Grid theorem/build verdict. No runtime target was selected or run.
+
+Vault retrieval passed. Archive SHA-256 was `40da9c548be6b7dec888875ae3464b4a00590616942bba2642551685bffb39cc`; compiler SHA-256 before and after all six calls and in the final runner record was `f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0`. Dependency preparation exited 0 in 32.008s. All six BEP records show `overallSuccess=true` and `exitCode.name=SUCCESS`. The `.dev` stdout explicitly says that only a build checks the rest and gives a verdict.
+
+Runner samples: 29 samples at 5-second intervals; 4 vCPUs; AMD EPYC 9V45; AVX2; peak CPU 99.65% (3.99 vCPU equivalents); peak memory used 4,760,141,824 bytes; minimum available RAM 12,000,169,984 bytes; swap total 3 GiB with 0 sampled use; minimum available disk 85,978,759,168 bytes. Full sanitized evidence was downloaded to ignored `research/artifacts/grid-dev-51026088057/`; it remains outside Git.
+
+### Proof-hole diagnostics assessment
+
+No proof hole was needed because all three selected trials passed. The pinned guide documents `?` as a way to ask the checker to print what an unfinished proof needs (`research/upstream/rattle/docs/GUIDE.md:145-165`). The previous error did not print the full `known` record. If a later obligation fails, the evidence-supported next diagnostic is a separate narrowly scoped `.dev` experiment that temporarily replaces only that proof term with `?`, preserving the exact raw output and generated needs information. It must remain diagnostic-only and cannot count as accepted proof. That follow-up would require its own approval; no retry or second run was made here.
+
+### Phase result and boundary
+
+- `GridDimensions::is_valid`: selected `.dev` trial passed (cold and repeated).
+- `Coordinate::is_in_bounds` with the iff contract: selected `.dev` trial passed (cold and repeated).
+- `flat_index`: selected `.dev` trial passed (cold and repeated); the previously open proof field no longer fails in this trial.
+- Full Grid theorem build, Grid constructor/read/mutation proof obligations, and Grid runtime tests: **not run / not established**.
+- Rattle compiler artifact integrity: preserved and matched on every trial.
+- Grid constructor work is the next phase gate and awaits user approval.

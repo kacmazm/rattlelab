@@ -101,7 +101,23 @@ export function BuildProvenancePage() {
           <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">is_valid cold / repeated</span><span className="stage-detail">85.255s / 0.739s · exit code 1 / 1 · no direct is_valid error; acceptance not established</span></li>
           <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">flat_index cold / repeated</span><span className="stage-detail">1.487s / 0.665s · exit code 1 / 1 · one `None ≡ Some(row × width + col)` error at width=1, row=0, col=0, height=1, is_valid.result=true</span></li>
         </ol>
-        <p className="provenance-disclaimer">The failing field is consistent with `is_in_bounds` returning false for the valid coordinate: its contract currently provides only `result=true → InBounds`. The compiler did not print that result or the full `known` context, so this is a supported root-cause inference, not direct context output. No runtime tests or full Grid validation ran. See the <a href="/docs/phase-03/phase-03.2.1.10-report.md">Phase 03.2.1.10 report</a>.</p>
+        <p className="provenance-disclaimer">At this run's source revision, the failing field was consistent with `is_in_bounds` returning false for the valid coordinate: its contract provided only `result=true → InBounds`. The compiler did not print that result or the full `known` context, so this was a supported root-cause inference, not direct context output. No runtime tests or full Grid validation ran. See the <a href="/docs/phase-03/phase-03.2.1.10-report.md">Phase 03.2.1.10 report</a>.</p>
+      </Panel>
+
+      <Panel className="stage-panel" labelledBy="coordinate-contract-dev-title">
+        <div className="panel-heading">
+          <div><p className="eyebrow">RattleLab source · commit 2d54b8b</p><h2 id="coordinate-contract-dev-title">Coordinate contract follow-up</h2></div>
+          <StatusBadge tone="available">Selected .dev passed</StatusBadge>
+        </div>
+        <p><a href="https://github.com/kacmazm/rattlelab/actions/runs/51026088057" target="_blank" rel="noreferrer">Run 51026088057 <ArrowUpRight size={12} /></a> checked <code>GridDimensions::is_valid</code>, <code>Coordinate::is_in_bounds</code>, and <code>flat_index</code> with cold and repeated selectors. All six calls exited 0, and compiler stdout confirmed each requested prefix.</p>
+        <ol className="stage-list">
+          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Compiler integrity</span><span className="stage-detail mono">Private vault retrieval passed · archive verified · compiler {compilerHash} unchanged</span></li>
+          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Dependency preparation</span><span className="stage-detail">Pinned upstream · Bazel 9.3.1 · 32.008s</span></li>
+          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">is_valid</span><span className="stage-detail">91.652s cold / 0.863s repeated · both exit 0</span></li>
+          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">is_in_bounds iff</span><span className="stage-detail">1.505s cold / 0.703s repeated · both exit 0</span></li>
+          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">flat_index</span><span className="stage-detail">1.528s cold / 0.705s repeated · both exit 0 · prior open field emitted no diagnostic</span></li>
+        </ol>
+        <p className="provenance-disclaimer">These are selected incremental <code>.dev</code> trial results. The output explicitly says only a full build checks the rest and gives a verdict. No Grid runtime tests or full Grid validation ran. See the <a href="/docs/phase-03/phase-03.2.1.11-report.md">Phase 03.2.1.11 report</a>.</p>
       </Panel>
 
       <div className="provenance-grid">
