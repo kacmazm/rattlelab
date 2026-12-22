@@ -34,3 +34,16 @@ CellUpdated before after index value = after ≡ set before index value
 
 abbrev pub StorageUnchanged : List Bool → List Bool → Type 0
 StorageUnchanged before after = after ≡ before
+
+-- A coordinate is walkable exactly when it is in the grid and its row-major
+-- occupancy entry is present and false. Neighbor contracts use this predicate
+-- for both the origin and candidate cells.
+abbrev pub WalkableAt (width height : ℕ) (cells : List Bool) (row col : ℕ) : Type 0
+WalkableAt width height cells row col =
+    InBounds row col width height
+    × CellReadMatches cells (row * width + col) (Some false)
+
+-- A fixed array's logical model is a list. This predicate gives contracts a
+-- typed, bounds-aware way to state the Option stored at one direction slot.
+abbrev pub SlotMatches {A : Type 0} (slots : List (Option A)) (index : ℕ) (value : Option A) : Type 0
+SlotMatches slots index value = get_elem? slots index ≡ Some value

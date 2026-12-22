@@ -1,0 +1,208 @@
+use crate::{Coordinate, Grid, GridDimensions};
+
+#[test]
+fn one_by_one_and_one_dimensional_grids() {
+    let one = match Grid::new(GridDimensions::new(1, 1)) {
+        Some(grid) => grid,
+        None => return,
+    };
+    assert!(one.walkable_neighbors(Coordinate::new(0, 0)) == [None; 4]);
+
+    // Width=5 columns, height=1 row.
+    let one_row = match Grid::new(GridDimensions::new(5, 1)) {
+        Some(grid) => grid,
+        None => return,
+    };
+    assert!(one_row.walkable_neighbors(Coordinate::new(0, 2)) == [
+        None, Some(Coordinate::new(0, 3)), None, Some(Coordinate::new(0, 1)),
+    ]);
+
+    // Width=1 column, height=5 rows.
+    let one_column = match Grid::new(GridDimensions::new(1, 5)) {
+        Some(grid) => grid,
+        None => return,
+    };
+    assert!(one_column.walkable_neighbors(Coordinate::new(2, 0)) == [
+        Some(Coordinate::new(1, 0)), None, Some(Coordinate::new(3, 0)), None,
+    ]);
+}
+
+#[test]
+fn all_four_corners_and_boundaries_have_exact_slots() {
+    let grid = match Grid::new(GridDimensions::new(3, 3)) {
+        Some(grid) => grid,
+        None => return,
+    };
+
+    assert!(grid.walkable_neighbors(Coordinate::new(0, 0)) == [
+        None, Some(Coordinate::new(0, 1)), Some(Coordinate::new(1, 0)), None,
+    ]);
+    assert!(grid.walkable_neighbors(Coordinate::new(0, 2)) == [
+        None, None, Some(Coordinate::new(1, 2)), Some(Coordinate::new(0, 1)),
+    ]);
+    assert!(grid.walkable_neighbors(Coordinate::new(2, 0)) == [
+        Some(Coordinate::new(1, 0)), Some(Coordinate::new(2, 1)), None, None,
+    ]);
+    assert!(grid.walkable_neighbors(Coordinate::new(2, 2)) == [
+        Some(Coordinate::new(1, 2)), None, None, Some(Coordinate::new(2, 1)),
+    ]);
+
+    assert!(grid.walkable_neighbors(Coordinate::new(0, 1)) == [
+        None, Some(Coordinate::new(0, 2)), Some(Coordinate::new(1, 1)), Some(Coordinate::new(0, 0)),
+    ]);
+    assert!(grid.walkable_neighbors(Coordinate::new(1, 2)) == [
+        Some(Coordinate::new(0, 2)), None, Some(Coordinate::new(2, 2)), Some(Coordinate::new(1, 1)),
+    ]);
+    assert!(grid.walkable_neighbors(Coordinate::new(2, 1)) == [
+        Some(Coordinate::new(1, 1)), Some(Coordinate::new(2, 2)), None, Some(Coordinate::new(2, 0)),
+    ]);
+    assert!(grid.walkable_neighbors(Coordinate::new(1, 0)) == [
+        Some(Coordinate::new(0, 0)), Some(Coordinate::new(1, 1)), Some(Coordinate::new(2, 0)), None,
+    ]);
+}
+
+#[test]
+fn rectangular_grids_use_explicit_width_and_height() {
+    let four_columns_three_rows = match Grid::new(GridDimensions::new(4, 3)) {
+        Some(grid) => grid,
+        None => return,
+    };
+    assert!(four_columns_three_rows.walkable_neighbors(Coordinate::new(1, 1)) == [
+        Some(Coordinate::new(0, 1)), Some(Coordinate::new(1, 2)),
+        Some(Coordinate::new(2, 1)), Some(Coordinate::new(1, 0)),
+    ]);
+
+    let three_columns_four_rows = match Grid::new(GridDimensions::new(3, 4)) {
+        Some(grid) => grid,
+        None => return,
+    };
+    assert!(three_columns_four_rows.walkable_neighbors(Coordinate::new(1, 1)) == [
+        Some(Coordinate::new(0, 1)), Some(Coordinate::new(1, 2)),
+        Some(Coordinate::new(2, 1)), Some(Coordinate::new(1, 0)),
+    ]);
+}
+
+#[test]
+fn asymmetric_obstacles_filter_only_the_matching_direction() {
+    let mut grid = match Grid::new(GridDimensions::new(5, 5)) {
+        Some(grid) => grid,
+        None => return,
+    };
+    assert!(grid.set_obstacle(Coordinate::new(0, 3), true));
+    assert!(grid.set_obstacle(Coordinate::new(4, 1), true));
+    assert!(grid.set_obstacle(Coordinate::new(2, 3), true));
+    assert!(grid.walkable_neighbors(Coordinate::new(2, 2)) == [
+        Some(Coordinate::new(1, 2)), None,
+        Some(Coordinate::new(3, 2)), Some(Coordinate::new(2, 1)),
+    ]);
+}
+
+#[test]
+fn every_interior_blocked_direction_combination_is_exact() {
+    let up = Coordinate::new(1, 2);
+    let right = Coordinate::new(2, 3);
+    let down = Coordinate::new(3, 2);
+    let left = Coordinate::new(2, 1);
+
+    // Bits 0..3 independently block Up, Right, Down, and Left. Expected slots
+    // are calculated from the input mask, not from the function result.
+    for mask in 0..16 {
+        let mut grid = match Grid::new(GridDimensions::new(5, 5)) {
+            Some(grid) => grid,
+            None => return,
+        };
+        if mask % 2 == 1 { assert!(grid.set_obstacle(up, true)); }
+        if mask / 2 % 2 == 1 { assert!(grid.set_obstacle(right, true)); }
+        if mask / 4 % 2 == 1 { assert!(grid.set_obstacle(down, true)); }
+        if mask / 8 % 2 == 1 { assert!(grid.set_obstacle(left, true)); }
+
+        let expected = [
+            if mask % 2 == 0 { Some(up) } else { None },
+            if mask / 2 % 2 == 0 { Some(right) } else { None },
+            if mask / 4 % 2 == 0 { Some(down) } else { None },
+            if mask / 8 % 2 == 0 { Some(left) } else { None },
+        ];
+        assert!(grid.walkable_neighbors(Coordinate::new(2, 2)) == expected);
+    }
+}
+
+#[test]
+fn blocked_and_invalid_origins_return_four_none_slots() {
+    let mut grid = match Grid::new(GridDimensions::new(5, 5)) {
+        Some(grid) => grid,
+        None => return,
+    };
+    assert!(grid.is_obstacle(Coordinate::new(1, 2)) == Some(false));
+    assert!(grid.is_obstacle(Coordinate::new(2, 3)) == Some(false));
+    assert!(grid.is_obstacle(Coordinate::new(3, 2)) == Some(false));
+    assert!(grid.is_obstacle(Coordinate::new(2, 1)) == Some(false));
+    assert!(grid.set_obstacle(Coordinate::new(2, 2), true));
+    assert!(grid.walkable_neighbors(Coordinate::new(2, 2)) == [None; 4]);
+
+    assert!(grid.walkable_neighbors(Coordinate::new(5, 2)) == [None; 4]);
+    assert!(grid.walkable_neighbors(Coordinate::new(2, 5)) == [None; 4]);
+    assert!(grid.walkable_neighbors(Coordinate::new(256, 2)) == [None; 4]);
+    assert!(grid.walkable_neighbors(Coordinate::new(2, 256)) == [None; 4]);
+    assert!(grid.walkable_neighbors(Coordinate::new(65_535, 2)) == [None; 4]);
+    assert!(grid.walkable_neighbors(Coordinate::new(2, 65_535)) == [None; 4]);
+    assert!(grid.walkable_neighbors(Coordinate::new(65_535, 65_535)) == [None; 4]);
+}
+
+#[test]
+fn maximum_grid_boundary_keeps_representable_outside_candidates_out() {
+    let grid = match Grid::new(GridDimensions::new(256, 256)) {
+        Some(grid) => grid,
+        None => return,
+    };
+    assert!(grid.walkable_neighbors(Coordinate::new(255, 255)) == [
+        Some(Coordinate::new(254, 255)), None, None, Some(Coordinate::new(255, 254)),
+    ]);
+    assert!(grid.cell_count() == 65_536);
+}
+
+#[test]
+fn repeated_calls_are_deterministic_and_preserve_grid_contents() {
+    let mut grid = match Grid::new(GridDimensions::new(5, 5)) {
+        Some(grid) => grid,
+        None => return,
+    };
+    assert!(grid.set_obstacle(Coordinate::new(0, 3), true));
+    assert!(grid.set_obstacle(Coordinate::new(2, 3), true));
+    assert!(grid.set_obstacle(Coordinate::new(4, 1), true));
+
+    let mut before = [false; 25];
+    let mut row = 0;
+    while row < 5 {
+        let mut col = 0;
+        while col < 5 {
+            before[row * 5 + col] = match grid.is_obstacle(Coordinate::new(row as u16, col as u16)) {
+                Some(blocked) => blocked,
+                None => true,
+            };
+            col += 1;
+        }
+        row += 1;
+    }
+
+    let expected = [
+        Some(Coordinate::new(1, 2)), None,
+        Some(Coordinate::new(3, 2)), Some(Coordinate::new(2, 1)),
+    ];
+    assert!(grid.walkable_neighbors(Coordinate::new(2, 2)) == expected);
+    assert!(grid.walkable_neighbors(Coordinate::new(2, 2)) == expected);
+    assert!(grid.cell_count() == 25);
+
+    row = 0;
+    while row < 5 {
+        let mut col = 0;
+        while col < 5 {
+            let actual = match grid.is_obstacle(Coordinate::new(row as u16, col as u16)) {
+                Some(blocked) => blocked,
+                None => true,
+            };
+            assert!(actual == before[row * 5 + col]);
+            col += 1;
+        }
+        row += 1;
+    }
+}

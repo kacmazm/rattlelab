@@ -1,0 +1,184 @@
+use crate::{Coordinate, Grid};
+
+impl Grid {
+    /// Return walkable orthogonal neighbors in Up, Right, Down, Left slots.
+    /// Invalid and blocked origins produce four `None` slots. The fixed array
+    /// is stack-resident and has no dynamic capacity or length invariant.
+    #[total]
+    pub fn walkable_neighbors(&self, origin: Coordinate) -> [Option<Coordinate>; 4]
+        ensures { length result ≡ 4 }
+        ensures {
+            ¬ specs.WalkableAt self.now.dimensions.width self.now.dimensions.height
+                self.now.occupied origin.row origin.col
+            → result ≡ [None, None, None, None]
+        }
+        ensures {
+            (neighbor : Coordinate) → specs.SlotMatches result 0 (Some neighbor)
+            → specs.WalkableAt self.now.dimensions.width self.now.dimensions.height
+                self.now.occupied origin.row origin.col
+            × specs.WalkableAt self.now.dimensions.width self.now.dimensions.height
+                self.now.occupied neighbor.row neighbor.col
+            × neighbor.row + 1 ≡ origin.row
+            × neighbor.col ≡ origin.col
+        }
+        ensures {
+            (neighbor : Coordinate) → specs.SlotMatches result 1 (Some neighbor)
+            → specs.WalkableAt self.now.dimensions.width self.now.dimensions.height
+                self.now.occupied origin.row origin.col
+            × specs.WalkableAt self.now.dimensions.width self.now.dimensions.height
+                self.now.occupied neighbor.row neighbor.col
+            × neighbor.row ≡ origin.row
+            × neighbor.col ≡ origin.col + 1
+        }
+        ensures {
+            (neighbor : Coordinate) → specs.SlotMatches result 2 (Some neighbor)
+            → specs.WalkableAt self.now.dimensions.width self.now.dimensions.height
+                self.now.occupied origin.row origin.col
+            × specs.WalkableAt self.now.dimensions.width self.now.dimensions.height
+                self.now.occupied neighbor.row neighbor.col
+            × neighbor.row ≡ origin.row + 1
+            × neighbor.col ≡ origin.col
+        }
+        ensures {
+            (neighbor : Coordinate) → specs.SlotMatches result 3 (Some neighbor)
+            → specs.WalkableAt self.now.dimensions.width self.now.dimensions.height
+                self.now.occupied origin.row origin.col
+            × specs.WalkableAt self.now.dimensions.width self.now.dimensions.height
+                self.now.occupied neighbor.row neighbor.col
+            × neighbor.row ≡ origin.row
+            × neighbor.col + 1 ≡ origin.col
+        }
+        ensures {
+            (candidate : Coordinate) →
+            specs.WalkableAt self.now.dimensions.width self.now.dimensions.height
+                self.now.occupied origin.row origin.col
+            → specs.WalkableAt self.now.dimensions.width self.now.dimensions.height
+                self.now.occupied candidate.row candidate.col
+            → candidate.row + 1 ≡ origin.row
+            → candidate.col ≡ origin.col
+            → specs.SlotMatches result 0 (Some candidate)
+        }
+        ensures {
+            (candidate : Coordinate) →
+            specs.WalkableAt self.now.dimensions.width self.now.dimensions.height
+                self.now.occupied origin.row origin.col
+            → specs.WalkableAt self.now.dimensions.width self.now.dimensions.height
+                self.now.occupied candidate.row candidate.col
+            → candidate.row ≡ origin.row
+            → candidate.col ≡ origin.col + 1
+            → specs.SlotMatches result 1 (Some candidate)
+        }
+        ensures {
+            (candidate : Coordinate) →
+            specs.WalkableAt self.now.dimensions.width self.now.dimensions.height
+                self.now.occupied origin.row origin.col
+            → specs.WalkableAt self.now.dimensions.width self.now.dimensions.height
+                self.now.occupied candidate.row candidate.col
+            → candidate.row ≡ origin.row + 1
+            → candidate.col ≡ origin.col
+            → specs.SlotMatches result 2 (Some candidate)
+        }
+        ensures {
+            (candidate : Coordinate) →
+            specs.WalkableAt self.now.dimensions.width self.now.dimensions.height
+                self.now.occupied origin.row origin.col
+            → specs.WalkableAt self.now.dimensions.width self.now.dimensions.height
+                self.now.occupied candidate.row candidate.col
+            → candidate.row ≡ origin.row
+            → candidate.col + 1 ≡ origin.col
+            → specs.SlotMatches result 3 (Some candidate)
+        }
+        ensures {
+            (up right : Coordinate) → specs.SlotMatches result 0 (Some up)
+            → specs.SlotMatches result 1 (Some right) → ¬ (up ≡ right)
+        }
+        ensures {
+            (up down : Coordinate) → specs.SlotMatches result 0 (Some up)
+            → specs.SlotMatches result 2 (Some down) → ¬ (up ≡ down)
+        }
+        ensures {
+            (up left : Coordinate) → specs.SlotMatches result 0 (Some up)
+            → specs.SlotMatches result 3 (Some left) → ¬ (up ≡ left)
+        }
+        ensures {
+            (right down : Coordinate) → specs.SlotMatches result 1 (Some right)
+            → specs.SlotMatches result 2 (Some down) → ¬ (right ≡ down)
+        }
+        ensures {
+            (right left : Coordinate) → specs.SlotMatches result 1 (Some right)
+            → specs.SlotMatches result 3 (Some left) → ¬ (right ≡ left)
+        }
+        ensures {
+            (down left : Coordinate) → specs.SlotMatches result 2 (Some down)
+            → specs.SlotMatches result 3 (Some left) → ¬ (down ≡ left)
+        }
+    {
+        // Reject invalid or blocked origins before attempting directional
+        // arithmetic. Shared `&self` access is read-only; Grid has no interior
+        // mutability and this method never obtains a mutable reference.
+        if !origin.is_in_bounds(self.dimensions) {
+            return [None; 4];
+        }
+        if self.is_obstacle(origin) != Some(false) {
+            return [None; 4];
+        }
+
+        let up = match origin.row.checked_sub(1) {
+            None => None,
+            Some(row) => {
+                let candidate = Coordinate::new(row, origin.col);
+                if candidate.is_in_bounds(self.dimensions)
+                    && self.is_obstacle(candidate) == Some(false)
+                {
+                    Some(candidate)
+                } else {
+                    None
+                }
+            },
+        };
+
+        let right = match origin.col.checked_add(1) {
+            None => None,
+            Some(col) => {
+                let candidate = Coordinate::new(origin.row, col);
+                if candidate.is_in_bounds(self.dimensions)
+                    && self.is_obstacle(candidate) == Some(false)
+                {
+                    Some(candidate)
+                } else {
+                    None
+                }
+            },
+        };
+
+        let down = match origin.row.checked_add(1) {
+            None => None,
+            Some(row) => {
+                let candidate = Coordinate::new(row, origin.col);
+                if candidate.is_in_bounds(self.dimensions)
+                    && self.is_obstacle(candidate) == Some(false)
+                {
+                    Some(candidate)
+                } else {
+                    None
+                }
+            },
+        };
+
+        let left = match origin.col.checked_sub(1) {
+            None => None,
+            Some(col) => {
+                let candidate = Coordinate::new(origin.row, col);
+                if candidate.is_in_bounds(self.dimensions)
+                    && self.is_obstacle(candidate) == Some(false)
+                {
+                    Some(candidate)
+                } else {
+                    None
+                }
+            },
+        };
+
+        [up, right, down, left]
+    }
+}

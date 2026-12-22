@@ -1,4 +1,4 @@
-name: RattleLab Grid Mutation Development Trial
+name: RattleLab Safe Neighbor Development Trial
 
 on:
   workflow_dispatch:
@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   grid-development-trial:
-    name: Run focused Grid obstacle mutation .dev trials
+    name: Run one focused safe-neighbor .dev trial
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
@@ -27,7 +27,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          work="$RUNNER_TEMP/rattlelab-grid-dev"
+          work="$RUNNER_TEMP/rattlelab-neighbor-dev"
           out="$work/artifacts"
           mkdir -p "$out"
           date +%s > "$work/job-start-epoch"
@@ -58,7 +58,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          work="$RUNNER_TEMP/rattlelab-grid-dev"
+          work="$RUNNER_TEMP/rattlelab-neighbor-dev"
           out="$work/artifacts"
           nohup env -u GH_TOKEN -u GITHUB_TOKEN \
             python3 "$GITHUB_WORKSPACE/scripts/sample-runner-resources.py" \
@@ -74,7 +74,7 @@ jobs:
           GH_TOKEN: ${{ secrets.RATTLE_VAULT_TOKEN }}
         run: |
           set -euo pipefail
-          work="$RUNNER_TEMP/rattlelab-grid-dev"
+          work="$RUNNER_TEMP/rattlelab-neighbor-dev"
           out="$work/artifacts"
           test -n "${GH_TOKEN-}" || {
             echo "Missing RATTLE_VAULT_TOKEN; grant Contents: read on kacmazm/rattle-compiler-vault." >&2
@@ -103,11 +103,11 @@ jobs:
             sha256sum "$work/extracted-artifact/LICENSE" "$work/extracted-artifact/NOTICE"
           } > "$out/vault-verification.log"
 
-      - name: Fetch pinned upstream and stage Grid crate
+      - name: Fetch pinned upstream and stage RattleLab crate
         shell: bash
         run: |
           set -euo pipefail
-          work="$RUNNER_TEMP/rattlelab-grid-dev"
+          work="$RUNNER_TEMP/rattlelab-neighbor-dev"
           out="$work/artifacts"
           src="$work/upstream"
           git init -q "$src"
@@ -134,7 +134,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          work="$RUNNER_TEMP/rattlelab-grid-dev"
+          work="$RUNNER_TEMP/rattlelab-neighbor-dev"
           out="$work/artifacts"
           src="$work/upstream/rattle"
           target="//tests/rattlelab/grid:grid.dev"
@@ -156,11 +156,11 @@ jobs:
             > "$out/bazel-fetch-result.txt"
           test "$status" -eq 0
 
-      - name: Run cold and repeated focused .dev trials
+      - name: Run one focused neighbor .dev trial
         shell: bash
         run: |
           set -euo pipefail
-          work="$RUNNER_TEMP/rattlelab-grid-dev"
+          work="$RUNNER_TEMP/rattlelab-neighbor-dev"
           out="$work/artifacts"
           src="$work/upstream/rattle"
           target="//tests/rattlelab/grid:grid.dev"
@@ -204,15 +204,14 @@ jobs:
             fi
           }
 
-          run_trial set-obstacle grid-impl-Grid-set_obstacle cold
-          run_trial set-obstacle grid-impl-Grid-set_obstacle repeated
+          run_trial walkable-neighbors grid-impl-Grid-walkable_neighbors focused
           exit "$trial_failures"
 
       - name: Collect diagnostics and resources
         if: always()
         shell: bash
         run: |
-          work="$RUNNER_TEMP/rattlelab-grid-dev"
+          work="$RUNNER_TEMP/rattlelab-neighbor-dev"
           out="$work/artifacts"
           mkdir -p "$out"
           if [ -f "$work/resource-sampler.pid" ]; then
@@ -241,8 +240,7 @@ jobs:
           if [ -x "$work/upstream/rattle/build/rattle" ]; then
             sha256sum "$work/upstream/rattle/build/rattle" > "$out/final-compiler.sha256"
           fi
-          # The dev target's AnTT cache is useful only for the repeated trial in this job.
-          # Never include it in the uploaded evidence or reuse it across workflow runs.
+          # Do not upload or reuse the dev target's AnTT cache across workflow runs.
           rm -rf "$work/dev-state"
 
       - name: Sanitize diagnostics
@@ -251,16 +249,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          out="$RUNNER_TEMP/rattlelab-grid-dev/artifacts"
+          out="$RUNNER_TEMP/rattlelab-neighbor-dev/artifacts"
           if [ -d "$out" ]; then
             python3 "$GITHUB_WORKSPACE/scripts/sanitize-diagnostics.py" "$out"
           fi
 
-      - name: Upload sanitized Grid development evidence
+      - name: Upload sanitized neighbor development evidence
         if: always() && steps.sanitize.outcome == 'success'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: rattlelab-grid-dev-${{ github.run_id }}
-          path: ${{ runner.temp }}/rattlelab-grid-dev/artifacts/
+          name: rattlelab-neighbor-dev-${{ github.run_id }}
+          path: ${{ runner.temp }}/rattlelab-neighbor-dev/artifacts/
           if-no-files-found: warn
           retention-days: 14

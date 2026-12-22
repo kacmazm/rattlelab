@@ -5,9 +5,12 @@
 mod tests;
 #[cfg(test)]
 mod grid_tests;
+#[cfg(test)]
+mod neighbor_tests;
 
 mod coordinate;
 mod grid;
+mod neighbor;
 
 pub use coordinate::{Coordinate, GridDimensions, MAX_GRID_DIMENSION, flat_index};
 pub use grid::Grid;
