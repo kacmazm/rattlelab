@@ -34,7 +34,7 @@ impl GridDimensions {
 
     #[total]
     pub fn is_valid(self) -> bool
-        ensures { result ≡ true → specs.DimensionsValid self.width self.height }
+        ensures { (result ≡ true) ↔ specs.DimensionsValid self.width self.height }
     {
         self.width > 0
             && self.height > 0

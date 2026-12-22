@@ -204,6 +204,8 @@ jobs:
             fi
           }
 
+          run_trial dimensions-valid coordinate-impl-GridDimensions-is_valid cold
+          run_trial dimensions-valid coordinate-impl-GridDimensions-is_valid repeated
           run_trial flat-index coordinate-flat_index cold
           run_trial flat-index coordinate-flat_index repeated
           exit "$trial_failures"
