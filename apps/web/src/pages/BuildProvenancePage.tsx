@@ -136,6 +136,21 @@ export function BuildProvenancePage() {
         <p className="provenance-disclaimer">This is a selected incremental <code>.dev</code> trial. Its output says only a full build checks the rest and gives a verdict. Do not mark the constructor theorem or Grid invariant fully verified yet. Runtime tests and the full Grid validation did not run. Runner peak used memory was 4.64 GiB and minimum free disk was 83.68 GiB. See the <a href="/docs/phase-03/phase-03.2.1.12-report.md">Phase 03.2.1.12 report</a>.</p>
       </Panel>
 
+      <Panel className="stage-panel" labelledBy="grid-obstacle-read-dev-title">
+        <div className="panel-heading">
+          <div><p className="eyebrow">RattleLab source · commit a7a6133</p><h2 id="grid-obstacle-read-dev-title">Grid obstacle lookup proof trial</h2></div>
+          <StatusBadge tone="not-evaluated">Needs record incomplete</StatusBadge>
+        </div>
+        <p><a href="https://github.com/kacmazm/rattlelab/actions/runs/51036852955" target="_blank" rel="noreferrer">Run 51036852955 <ArrowUpRight size={12} /></a> targeted <code>grid-impl-Grid-is_obstacle</code>. The selected `.dev` calls reached the generated needs record, but both exited 1 before evaluating the five supplied lookup fields.</p>
+        <ol className="stage-list">
+          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Compiler and source integrity</span><span className="stage-detail mono">Vault archive matched · compiler {compilerHash} unchanged before and after</span></li>
+          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Dependency preparation</span><span className="stage-detail">Pinned upstream · Bazel 9.3.1 · 35.281s</span></li>
+          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Lookup `.dev` trial</span><span className="stage-detail">95.215s cold / 0.775s repeated · exit code 1 / 1</span></li>
+          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Additional generated fields</span><span className="stage-detail mono">returns-in-None · returns-in-None-clause-unnamed-2 · cast-index · returns-then-index-len · returns-then-index-len-clause-unnamed-2 · in_bounds-value</span></li>
+        </ol>
+        <p className="provenance-disclaimer">The five provisionally supplied lookup fields were not evaluated, and the six missing field goals were not emitted. Runtime tests and the full Grid build did not run. No lookup theorem is marked verified. See the <a href="/docs/phase-03/phase-03.2.1.12-report.md">Grid phase report</a>.</p>
+      </Panel>
+
       <div className="provenance-grid">
         <Panel className="provenance-card" labelledBy="source-provenance-title">
           <div className="panel-heading">

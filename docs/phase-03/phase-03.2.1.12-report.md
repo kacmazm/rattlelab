@@ -221,3 +221,31 @@ Vault asset retrieval and integrity checks passed. Archive SHA-256 matched `40da
 The `.dev` success means the selected `grid-impl-Grid-new` trial returned success with the submitted proof terms and no hole diagnostics. It does **not** provide the full Bazel build verdict that upstream's own message says is needed to check the rest. No runtime tests ran. Therefore mark the three former goals (`invariant_of-result`, `returns`, and `vec!cast-result`) as **selected `.dev` trial passed**, not as fully theorem-verified. The four previously supplied fields also remained in the selected record without diagnostics. Full Grid build, complete theorem acceptance, invariant verification in the final build, and runtime tests remain unverified. No retry was started.
 
 Sanitized evidence is retained outside Git at `research/artifacts/grid-dev-51034609839/`. The only reported annotation was GitHub's Node.js 20 deprecation notice for pinned checkout/upload actions; it did not fail the job.
+
+## Phase 03.2.1.13 — `Grid::is_obstacle` selected trial — run 51036852955
+
+The constructor proof terms and Grid contracts were preserved. Commit `a7a61330ad5e74262307bb62fdfa42244280cc51` added a proof record for `grid-impl-Grid-is_obstacle` with the five lookup fields known from the earlier `51005340168` diagnostics and changed only the `.dev` workflow selector to `grid-impl-Grid-is_obstacle`. The target was `//tests/rattlelab/grid:grid.dev`; exactly one workflow run was started: [run 51036852955](https://github.com/kacmazm/rattlelab/actions/runs/51036852955).
+
+### Exact outcome
+
+The pinned compiler and Bazel `.dev` executable built successfully (25 actions cold). Both cold and repeated selected calls reached the generated `grid-impl-Grid-is_obstacle-needs` record, but both exited 1 before evaluating any supplied lookup proof term. Exact sanitized diagnostic:
+
+```text
+error: missing field(s) of `needs.grid-impl-Grid-is_obstacle-needs`:
+returns-in-None, returns-in-None-clause-unnamed-2, cast-index,
+returns-then-index-len, returns-then-index-len-clause-unnamed-2, in_bounds-value
+```
+
+The earlier five fields supplied in the record were `returns-in-None-clause-unnamed-3`, `returns-then-index-len-clause-unnamed-3`, `returns`, `returns-clause-unnamed-2`, and `returns-clause-unnamed-3`. This run establishes that the generated `needs` record has **six additional required fields**; the available diagnostics do not expose their expected types, full known-record projections, or proof goals. Do not infer their semantics from the names alone. The five supplied fields are **not evaluated**, not accepted or rejected. The six newly reported fields are **missing**, so their proof goals are also not evaluated. The function's exact postconditions have not been proven by this run.
+
+### Integrity, time and resources
+
+Archive SHA-256 matched `40da9c548be6b7dec888875ae3464b4a00590616942bba2642551685bffb39cc`; compiler SHA-256 before and after both trial calls and at final collection remained `f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0`. Upstream was pinned to `3237c1496bb7566637d2bacf51c67d8c984d4e56`; Bazel 9.3.1 was used. Dependency preparation took 35.281s. Cold trial took 95.215s (exit 1); repeated trial took 0.775s (exit 1). The job concluded failure after the evidence artifact was sanitized and uploaded.
+
+Runner: Ubuntu 24.04.5, x86-64, 4 vCPUs, Intel Xeon 6975P-C, AVX2. The sampler recorded 29 samples, 4.782 GiB peak memory used, 11.683 GiB minimum available RAM, 3 GiB swap with zero use, and 83.25 GiB minimum free disk. Resource limits are not established as the cause. Runtime tests, full Grid theorem build, and `set_obstacle` were not run. Sanitized evidence is retained outside Git at `research/artifacts/grid-dev-51036852955/`. No retry or follow-up source edit was made.
+
+### Pinned indexing evidence reviewed
+
+`library/alloc/src/vec/bounds.rt:11-26` routes `Vec[index]` through slice checked indexing and requires the index to be below the vector length. `library/third_party/rust/alloc/src/vec.rt:61-69` models owned Vec contents as `List T`; `library/alloc/src/vec/bounds.rt:27-38` relates borrowed Vec and slice state; `library/core/specs/Lemmas/Unsafe/Elements.antt:27-31` provides `at_bound`; and `library/alloc/specs/Vec.antt:41` exposes `get_elem?`. These support the intended proof chain (bounds → in-range index → exact list element), but the current `.dev` run did not evaluate it because the needs record was incomplete.
+
+The next diagnostic step must first discover the exact expected types and contexts for the six newly required fields. Do not add proof terms based solely on their names, modify contracts, or start `set_obstacle`/BFS without review.
