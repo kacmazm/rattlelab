@@ -560,3 +560,55 @@ Archive SHA-256 matched `40da9c548be6b7dec888875ae3464b4a00590616942bba264255168
 Before dispatch, `git diff --check`, workflow YAML parsing, and all positive/negative `scripts/test-grid-evidence.sh` regressions passed. The separate frontend Provenance update is recorded in the source commit that follows. No runtime test, full Grid validation, automatic retry, or BFS implementation was started.
 
 After updating Build Provenance, frontend `npm run typecheck`, `npm run lint`, `npm test` (2 files, 16 tests), and `npm run build` all passed. These checks cover the evidence display and do not expand the Rattle theorem scope.
+
+## Phase 03.2.1.15 — full Grid verification and runtime test — run 51067207567
+
+The existing full workflow was dispatched once, without changing it: [run 51067207567](https://github.com/kacmazm/rattlelab/actions/runs/51067207567), source commit `bff8599e3e091c6d1bdeb84ad28328d70d0963db`. It used the pinned upstream commit `3237c1496bb7566637d2bacf51c67d8c984d4e56`, Bazel 9.3.1, and the verified compiler retrieved from the private vault. The archive SHA-256 matched `40da9c548be6b7dec888875ae3464b4a00590616942bba2642551685bffb39cc`; compiler SHA-256 before/after the theorem build, before/after runtime execution, and at final collection matched `f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0`.
+
+### Full theorem result
+
+The complete Grid Bazel target `//tests/rattlelab/grid:grid` built successfully (Bazel exit 0; theorem build 746.697s). The workflow's structured BEP validator passed for the exact target. The build BEP contains 16 successful `RattleTheorem` actions, including `//tests/rattlelab/grid:grid` and `//tests/rattlelab/grid:grid.tests`; all 16 theorem actions succeeded. There are no `RattleVerdict` actions in this library build BEP. The subsequent test-target BEP records five successful `RattleTheorem` actions and two successful `RattleVerdict` actions for the Grid test harness targets. The test target itself compiled and its theorem/verdict actions passed, but its runtime `testResult` was `FAILED`.
+
+No proof holes or unchecked assumptions were present in the staged Grid proof sources; a source scan found no `= ?;`, `axiom`, `admit`, `assume`, or `allow-holes` entries. No verification bypass was enabled. The full theorem build therefore passes for the Grid library target, including its contracts and proof record. This does not make the failed runtime suite pass.
+
+### Runtime result
+
+The actual test target was `//tests/rattlelab/grid:grid_test`. It executed eight named test cases: seven passed and one failed. The runner output was:
+
+```text
+ok      grid::tests::minimum_grid_and_coordinate
+ok      grid::tests::maximum_grid_and_last_coordinate
+ok      grid::tests::row_and_column_boundaries
+ok      grid::tests::invalid_dimension_sizes_are_rejected
+ok      grid::grid_tests::creates_minimum_empty_grid
+timeout: the monitored command dumped core
+FAILED  grid::grid_tests::creates_rectangular_grid_and_uses_row_major_obstacles: panicked
+ok      grid::grid_tests::rejects_invalid_dimensions_and_coordinates
+ok      grid::grid_tests::creates_maximum_supported_grid
+7 passed, 1 failed
+```
+
+The failed test's available output is only `timeout: the monitored command dumped core`; the run does not identify which assertion or operation in that test caused it. Do not infer a root cause from the name. The runtime test command exited 3 after 14.374s. The Bazel test BEP records one `FAILED` test result with exit code 1 and a 0.605s attempt; it records five successful theorem actions and two successful verdict actions. The runtime evidence validator correctly rejected the failed test evidence. Runtime case details by intended coverage:
+
+| Coverage / case | Observed outcome |
+|---|---|
+| Minimum 1×1 coordinate and cell read | `minimum_grid_and_coordinate`, `creates_minimum_empty_grid`: passed |
+| Maximum 256×256, 65,536 cells and final cell access/toggle | `maximum_grid_and_last_coordinate`, `creates_maximum_supported_grid`: passed |
+| Row/column boundaries and invalid dimensions | `row_and_column_boundaries`, `invalid_dimension_sizes_are_rejected`: passed |
+| Invalid coordinates and rejected mutations preserve previously set cell/storage count | `rejects_invalid_dimensions_and_coordinates`: passed |
+| Rectangular obstacle insertion/removal, row-major lookup and neighbor preservation | `creates_rectangular_grid_and_uses_row_major_obstacles`: failed; the exact failing assertion is unavailable |
+
+Do not claim all runtime semantics passed. The total suite is 7/8, and the rectangular mutation/neighbor-preservation case remains unresolved.
+
+### Timing, resources and evidence
+
+| Measure | Result |
+|---|---|
+| Dependency fetch | Exit 0, 32.256s |
+| Full theorem build | Exit 0, 746.697s; 70 Bazel actions |
+| Grid runtime test target | Exit 3, 14.374s; 7 passed / 1 failed |
+| Workflow | Completed with failure because the runtime target failed; no retry |
+| Runner | Ubuntu 24.04.5, x86-64, 4 vCPU, AVX2 |
+| Resource samples | 162; peak CPU 100% (4 vCPU equivalents); peak used memory 10,511,040,512 bytes; minimum available RAM 6,248,239,104 bytes; 3 GiB swap, peak sampled use 81,920 bytes; minimum free disk 80,112,594,944 bytes |
+
+Sanitized BEP, command output and resource evidence are retained outside Git at ignored `research/artifacts/grid-validation-51067207567/`. Build BEP and theorem validator passed; runtime BEP is correctly rejected by `scripts/validate-grid-runtime-evidence.sh` because the test result is failed. The full theorem target is verified; complete runtime acceptance is not. No code was changed after the run, no automatic retry occurred, and BFS was not started.

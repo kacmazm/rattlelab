@@ -167,6 +167,22 @@ export function BuildProvenancePage() {
         <p className="provenance-disclaimer">This is selected incremental `.dev` acceptance only. Upstream's output says only a full build checks the rest and gives a verdict. Runtime tests and full Grid validation were not run. Runner peak used memory was 4.36 GiB and minimum free disk was 80.08 GiB. The diagnostic-hole run is <a href="https://github.com/kacmazm/rattlelab/actions/runs/51057882959" target="_blank" rel="noreferrer">run 51057882959</a>; exact goals and evidence are in the <a href="/docs/phase-03/phase-03.2.1.12-report.md">Grid phase report</a>.</p>
       </Panel>
 
+      <Panel className="stage-panel" labelledBy="full-grid-validation-title">
+        <div className="panel-heading">
+          <div><p className="eyebrow">RattleLab source · full Grid target</p><h2 id="full-grid-validation-title">Grid theorem and runtime validation</h2></div>
+          <StatusBadge tone="not-evaluated">Runtime suite · 7/8</StatusBadge>
+        </div>
+        <p><a href="https://github.com/kacmazm/rattlelab/actions/runs/51067207567" target="_blank" rel="noreferrer">Run 51067207567 <ArrowUpRight size={12} /></a> completed the full <code>//tests/rattlelab/grid:grid</code> theorem build successfully. The separate <code>//tests/rattlelab/grid:grid_test</code> target ran eight cases: seven passed and one rectangular mutation case failed.</p>
+        <ol className="stage-list">
+          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Compiler and source integrity</span><span className="stage-detail mono">Vault archive and compiler matched; compiler unchanged before/after</span></li>
+          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Full Grid theorem build</span><span className="stage-detail">746.697s · exit 0 · 16/16 RattleTheorem actions passed</span></li>
+          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Test-target proof and verdict actions</span><span className="stage-detail">5/5 RattleTheorem and 2/2 RattleVerdict actions passed</span></li>
+          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Grid runtime tests</span><span className="stage-detail">14.374s · exit 3 · 7 passed / 1 failed</span></li>
+          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Unresolved case</span><span className="stage-detail mono">creates_rectangular_grid_and_uses_row_major_obstacles · “timeout: the monitored command dumped core”</span></li>
+        </ol>
+        <p className="provenance-disclaimer">The full Grid theorem target passed. Runtime acceptance is incomplete; the available failure output does not identify the assertion or operation that failed. The 1×1 case, boundary/invalid-input cases, invalid-mutation preservation case, and maximum-grid/final-cell insertion-removal case passed. See the <a href="/docs/phase-03/phase-03.2.1.12-report.md">Grid phase report</a> for exact results and resource data.</p>
+      </Panel>
+
       <div className="provenance-grid">
         <Panel className="provenance-card" labelledBy="source-provenance-title">
           <div className="panel-heading">
