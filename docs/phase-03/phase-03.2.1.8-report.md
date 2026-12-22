@@ -1,12 +1,12 @@
 # Phase 03.2.1.8 — Coordinate Contracts and Grid Invariant
 
-## Scope and status
+## Scope and result
 
-Read `AGENTS.md`, `docs/rattle-development-guide.md`, the Phase 03.2.1.7 report, and the complete sanitized `.dev` diagnostics from run `51005340168`. This is a local preparation only. No compiler bootstrap, workflow edit, commit, push, dispatch, BFS implementation, or runtime change was made.
+The prepared changes were committed as `438b25f0734a7ac9e53fc86e9acb95e662c325da` and pushed to `main`. Exactly one manual Grid `.dev` run was started: [51011141190](https://github.com/kacmazm/rattlelab/actions/runs/51011141190). It finished failed in 2m47s. No compiler bootstrap, full Grid validation, runtime test, retry, or BFS implementation occurred.
 
 The supported type-invariant mechanism was found in the pinned Rattle guide and working upstream source: a struct `ghost` field is an invariant; construction and mutation owe generated proof goals, while code holding a value of the type may assume the invariant. Based on that evidence, the Grid now declares a ghost invariant for dimension validity and storage length. `flat_index` now states its exact success value, invalid-dimension and invalid-coordinate `None` behavior, and valid-input success behavior, in addition to its existing upper-bound guarantee.
 
-These are strengthened contracts, not verified guarantees yet. Their new generated needs fields have not been obtained from the compiler. Historical Coordinate verification applies only to the original source revision and does not cover these changes.
+The workflow did not reach the new `flat_index` or Grid invariant goals. All eight `.dev` calls stopped while elaborating the existing `coordinate-flat_index` proof record because it omitted eight newly generated fields. The seven previous Grid goals were consequently not emitted again; they were **not shown solved**. Historical Coordinate verification applies only to its original source revision and does not cover these changed contracts.
 
 ## Pinned upstream invariant mechanism
 
@@ -36,7 +36,20 @@ Four guarantees were added:
 
 The fourth condition deliberately includes `DimensionsValid`: `flat_index` rejects dimensions over 256 even when an individual coordinate is within those dimensions. Omitting that premise would make the contract false for the existing implementation. The body and coordinate integer types were not changed.
 
-Expected generated proof work: the `flat_index` proof record must show that the u16-to-u32 casts preserve the corresponding natural values, arithmetic does not overflow, the success path's result equals the mathematical row-major expression, and each early-return branch satisfies the new invalid-input postconditions. Existing accepted `returns`, `returns-then-not-is_in_bounds`, casts, and overflow fields still need to be checked against the new generated needs type. The proof record currently does not include compiler-generated names for the added clauses; no guessed names were added.
+Run 51011141190 reported the following exact missing fields for `needs.coordinate-flat_index-needs`:
+
+```text
+returns-then-not-is_in_bounds-clause-unnamed-2
+returns-then-not-is_in_bounds-clause-unnamed-3
+returns-then-not-is_in_bounds-clause-unnamed-4
+returns-then-not-is_in_bounds-clause-unnamed-5
+returns-clause-unnamed-2
+returns-clause-unnamed-3
+returns-clause-unnamed-4
+returns-clause-unnamed-5
+```
+
+The diagnostic supplied names only, with no expected types or `known` contexts. Therefore it does not identify which added clause/branch corresponds to each suffix. The compiler did not print goals for them because the record was rejected as incomplete. Do not assign goal meanings based on the suffix alone. The existing six accepted Coordinate fields did not appear as missing; however this run provides no successful verdict for any current `flat_index` field. The complete sanitized diagnostics are preserved locally at `research/artifacts/grid-dev-51011141190/rattlelab-grid-dev-51011141190/`.
 
 ### Grid invariant
 
@@ -53,7 +66,7 @@ This means every extant `Grid` carries both facts. `Grid::new` must establish th
 
 No new method precondition was added. The invariant follows the value through its type lifecycle, rather than asking each caller to provide `DimensionsValid` or `StorageLengthMatches` independently. The five existing predicates remain intact: `StorageLengthMatches`, `AllWalkable`, `CellReadMatches`, `CellUpdated`, and `StorageUnchanged`.
 
-Expected generated work: a constructor invariant goal; an invariant-preservation goal for `set_obstacle`; and any method-specific proof goals produced by using the invariant. The exact generated names and contexts are unknown until a compiler run. Upstream uses names such as `invariant_of-result` and `invariant_of-self` (`tests/programs/set/tree/proofs/Lib.antt:29-50`), but exact Grid field names were not fabricated.
+Expected generated work: a constructor invariant goal; an invariant-preservation goal for `set_obstacle`; and any method-specific proof goals produced by using the invariant. None were emitted in run 51011141190 because the Coordinate needs record failed first. Exact Grid field names and contexts remain unknown; upstream examples do not justify guessing them.
 
 ## How the strengthened facts address the seven old goals
 
@@ -69,11 +82,34 @@ The table summarizes the intended logical route, not checker acceptance.
 | `set_obstacle / returns`: `¬InBounds → result=false` | New `flat_index` invalid-coordinate postcondition. | Invalid coordinates force the first `None` return, contradicting a `true` result. No new method precondition is required. |
 | `set_obstacle / returns-clause-unnamed-4`: `result=true → CellUpdated ...` | Successful `flat_index` gives exact row-major index; the Grid invariant gives valid dimensions and storage length; the generated mutable-slice context provides `newSlice = set oldSlice index blocked`, with Vec `has_elements` connecting list models. | Rewrite the generated index to the contract index, transport the slice set equality to the owned Vec model, and use `CellUpdated`'s definition. `length-set` confirms storage length is preserved. |
 
-The compiler must confirm that the new invariant facts are actually present at the corresponding `needs` fields and that the current `flat_index` `Some`/`None` postconditions are available at call sites. The seven prior `.dev` diagnostics are not treated as solved just because a source-level route is now available.
+The compiler must confirm that the new invariant facts are present at corresponding `needs` fields and that the current `flat_index` postconditions are available at call sites. The seven prior `.dev` diagnostics were not re-emitted, but none is considered solved because the build stopped earlier.
 
 ## Arithmetic correction retained
 
 The Phase 03.2.1.7 `expanded_row` correction is retained. It composes pinned `add-mul` with `one-mul` lifted under addition. It remains unverified.
+
+## Actual run 51011141190
+
+- Source commit: `438b25f0734a7ac9e53fc86e9acb95e662c325da`; upstream: `3237c1496bb7566637d2bacf51c67d8c984d4e56`; Bazel: 9.3.1.
+- Public repository and private compiler-vault retrieval succeeded. Archive SHA-256 matched `40da9c548be6b7dec888875ae3464b4a00590616942bba2642551685bffb39cc`. Compiler hash matched before and after every call: `f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0`.
+- Dependency preparation passed in 39.693s. All eight invocations exited 1:
+
+| Selector | Cold seconds / exit | Repeated seconds / exit | Selector outcome |
+|---|---:|---:|---|
+| `grid-impl-Grid-is_obstacle` | 91.201 / 1 | 0.787 / 1 | Function goal was not reached; Coordinate record failed first |
+| `grid-impl-Grid-set_obstacle` | 1.637 / 1 | 0.721 / 1 | Function goal was not reached; Coordinate record failed first |
+| `coordinate-flat_index` | 1.494 / 1 | 0.712 / 1 | Intended function's proof record was read, but its eight missing fields stopped trial evaluation |
+| `grid-impl-Grid-new` | 1.522 / 1 | 0.634 / 1 | Constructor goal was not reached; Coordinate record failed first |
+
+- Thus the selector spellings were accepted by the command line, but run evidence does not confirm function selection for `is_obstacle`, `set_obstacle`, or `Grid::new`. The flat-index record was reached and rejected as incomplete; its proof obligations were not evaluated.
+- `expanded_row`'s previous type-mismatch text did not recur. Since all calls failed before completing the proof record, this is not a verified theorem result.
+- The old seven Grid goals (`is_obstacle` five, `set_obstacle` two) were not printed in this run; they were blocked by the missing Coordinate fields, not shown discharged. Grid constructor/invariant goals were also not printed.
+- Runner: 4 vCPU; 31 resource samples at 5-second intervals; peak CPU 99.5% (3.98 vCPU equivalents); peak memory 5,010,567,168 bytes; minimum available memory 11,453,702,144 bytes; swap 3 GiB total and zero peak use; minimum available disk 89,401,217,024 bytes. Setup plus execution measured 155 seconds; job duration was 2m47s.
+- No Rattle theorem verdict or runtime tests were produced. The workflow uploaded sanitized diagnostics and all trial/BEP records.
+
+### Mathematical context not emitted
+
+The compiler reported no exact expected goal types or hypotheses for the eight new fields. It only reported the `needs` record name and missing field identifiers above. Likewise, the `Grid::new` invariant field and `set_obstacle` preservation field contexts were not reached. The previous seven Grid goals had exact contexts in run 51005340168 (documented in Phase 03.2.1.7), but those contexts predate the new contracts and invariant and must not be reused as if current.
 
 ## Remaining technical uncertainty
 
@@ -81,8 +117,8 @@ The Phase 03.2.1.7 `expanded_row` correction is retained. It composes pinned `ad
 2. Constructor proof of `DimensionsValid` and `StorageLengthMatches` relies on the `is_valid` result guarantee, the `vec![false; cell_count]` model/length contract, and the u32-to-`usize` constraints. All must be visible in the generated context and discharged without new assumptions.
 3. `set_obstacle` invariant preservation needs the exact generated field structure and transport between mutable-slice `set` and Vec's owned list. Upstream Vec `DerefSlice.has_elements` is identity (`library/third_party/rust/alloc/src/vec.rt:439-446`); the exact proof composition remains to be checked.
 4. The new exact-index result is a natural-number contract over runtime u16 values and u32 calculation. Existing cast/overflow proof evidence for the old Coordinate revision is not evidence for this stronger result.
-5. No runtime tests were run and no remote validation was authorized in this task.
+5. No runtime tests were run.
 
 ## Checks
 
-`git diff --check` passed. `bash scripts/test-grid-evidence.sh` passed all positive and negative evidence cases (BEP success forms, failed build/action, missing theorem/test evidence, changed hashes, contradictory/malformed/missing BEP). No Rattle compiler, Bazel theorem target, runtime test target, or workflow ran. These checks do not establish contract validity or theorem acceptance.
+Before dispatch, `git diff --check`, YAML parsing, Bash `-n` on all eight workflow blocks, and `bash scripts/test-grid-evidence.sh` passed. The actual run confirmed vault retrieval and compiler hashes, then failed as described. The evidence-validator regression script validates evidence-format behavior only; it does not establish contract validity or theorem acceptance.

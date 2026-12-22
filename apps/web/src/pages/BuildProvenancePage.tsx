@@ -89,6 +89,21 @@ export function BuildProvenancePage() {
         <p className="provenance-disclaimer">No Grid safety or semantic property is marked verified. The runner sampled 9.56 GiB peak memory use, 4-vCPU-equivalent peak CPU busy and 75.1 GiB minimum available disk; resource pressure is not established as the failure cause. See the <a href="/docs/phase-03/phase-03.2.1.4-report.md">Phase 03.2.1.4 report</a>.</p>
       </Panel>
 
+      <Panel className="stage-panel" labelledBy="grid-contract-dev-title">
+        <div className="panel-heading">
+          <div><p className="eyebrow">RattleLab source · commit 438b25f</p><h2 id="grid-contract-dev-title">Grid contracts and invariant · .dev pilot</h2></div>
+          <StatusBadge tone="not-evaluated">Proofs not evaluated</StatusBadge>
+        </div>
+        <p><a href="https://github.com/kacmazm/rattlelab/actions/runs/51011141190" target="_blank" rel="noreferrer">Run 51011141190 <ArrowUpRight size={12} /></a> retrieved the private vault artifact and matched both pinned hashes. All eight cold/repeated `.dev` trials exited 1 while reading the strengthened <code>coordinate-flat_index</code> needs record, which is missing eight generated fields. The checker printed field names without expected types or hypotheses, so their exact mathematical contexts remain unknown.</p>
+        <ol className="stage-list">
+          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Compiler integrity</span><span className="stage-detail mono">Archive and compiler matched; compiler remained {compilerHash}</span></li>
+          <li><span className="stage-icon stage-icon--historical"><CheckCircle2 size={16} /></span><span className="stage-name">Dependency preparation</span><span className="stage-detail">39.693s · pinned upstream · Bazel 9.3.1</span></li>
+          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Function selectors</span><span className="stage-detail">is_obstacle 91.201/0.787s; set_obstacle 1.637/0.721s; flat_index 1.494/0.712s; Grid::new 1.522/0.634s · cold/repeated · every exit code 1</span></li>
+          <li><span className="stage-icon stage-icon--pending"><HardDrive size={16} /></span><span className="stage-name">Grid and arithmetic goals</span><span className="stage-detail">Not evaluated: flat_index needs record failed first. No runtime tests ran.</span></li>
+        </ol>
+        <p className="provenance-disclaimer">The expanded_row diagnostic did not recur, but the lemma was not verified. The prior seven Grid obligations and new Grid invariant goals were not re-reported because elaboration stopped earlier; none is marked solved. The full Grid validation workflow was not modified or triggered. See the <a href="/docs/phase-03/phase-03.2.1.8-report.md">Phase 03.2.1.8 report</a>.</p>
+      </Panel>
+
       <div className="provenance-grid">
         <Panel className="provenance-card" labelledBy="source-provenance-title">
           <div className="panel-heading">
