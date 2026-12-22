@@ -169,9 +169,21 @@ jobs:
           cd "$src"
 
           run_trial() {
-            local key="$1" prefix="$2" pass="$3"
-            local before after start end elapsed status state
-            state="$work/dev-state/$key"
+            local key="$1" pass="$2"
+            shift 2
+            if [ "$#" -eq 0 ]; then
+              echo "run_trial requires at least one --only prefix" >&2
+              return 64
+            fi
+            local before after start end elapsed status state prefix only_prefixes
+            local -a only_args=()
+            only_prefixes=""
+            for prefix in "$@"; do
+              only_args+=(--only "$prefix")
+              if [ -n "$only_prefixes" ]; then only_prefixes+=","; fi
+              only_prefixes+="$prefix"
+            done
+            state="$work/dev-state"
             mkdir -p "$state"
             before=$(sha256sum "$compiler" | awk '{print $1}')
             test "$before" = "$EXPECTED_RATTLE_SHA256"
@@ -180,7 +192,7 @@ jobs:
             RATTLE_DEV_STATE="$state" bazel --output_user_root="$work/bazel-output" run \
               --build_event_json_file="$out/$key-$pass-bep.json" \
               --build_event_publish_all_actions \
-              "$target" -- --only "$prefix" \
+              "$target" -- "${only_args[@]}" \
               > "$out/$key-$pass.stdout" 2> "$out/$key-$pass.stderr"
             status=$?
             set -e
@@ -191,7 +203,7 @@ jobs:
               echo "trial=$key"
               echo "pass=$pass"
               echo "bazel_target=$target"
-              echo "only_prefix=$prefix"
+              echo "only_prefixes=$only_prefixes"
               echo "bazel_exit_status=$status"
               echo "elapsed_seconds=$elapsed"
               echo "compiler_sha256_before=$before"
@@ -204,7 +216,7 @@ jobs:
             fi
           }
 
-          run_trial walkable-neighbors neighbor-impl-Grid-walkable_neighbors focused
+          run_trial walkable-neighbors focused neighbor-impl-Grid-walkable_neighbors
           exit "$trial_failures"
 
       - name: Collect diagnostics and resources

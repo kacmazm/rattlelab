@@ -10,7 +10,7 @@ impl Grid {
         ensures {
             ¬ specs.WalkableAt self.now.dimensions.width self.now.dimensions.height
                 self.now.occupied origin.row origin.col
-            → result ≡ [None, None, None, None]
+            → result ≡ [ None, None, None, None ]
         }
         ensures {
             (neighbor : Coordinate) → specs.SlotMatches result 0 (Some neighbor)
