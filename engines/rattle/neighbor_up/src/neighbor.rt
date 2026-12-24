@@ -1,4 +1,5 @@
 use coordinate::Coordinate;
+ghost { from Rattle.coordinate.types use coordinate-Coordinate as CoordinateModel; }
 
 /// Return the immediately preceding row at the same column, if subtraction
 /// is defined. Grid bounds and obstacle checks are deliberately separate.
@@ -6,7 +7,7 @@ use coordinate::Coordinate;
 pub fn up_candidate(origin: Coordinate) -> Option<Coordinate>
     ensures {
         (result ≡ None ↔ origin.row ≡ 0)
-        × ((candidate : types.coordinate-Coordinate) →
+        × ((candidate : CoordinateModel) →
             (result ≡ Some candidate) ↔
                 candidate.row + 1 ≡ origin.row × candidate.col ≡ origin.col)
     }
