@@ -1,5 +1,5 @@
 use coordinate::Coordinate;
-ghost { from Rattle.coordinate.types use coordinate-Coordinate as CoordinateModel; }
+ghost { from Rattle.coordinate.types use coordinate-Coordinate as CoordinateModel };
 
 /// Return the immediately preceding row at the same column, if subtraction
 /// is defined. Grid bounds and obstacle checks are deliberately separate.
