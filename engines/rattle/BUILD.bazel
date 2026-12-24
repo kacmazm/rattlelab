@@ -7,8 +7,8 @@ rattle_library(
     name = "coordinate",
     root = "src/coordinate_crate.rt",
     srcs = ["src/coordinate_crate.rt", "src/coordinate.rt", "src/tests.rt"],
-    specs = ["specs/Coordinate.antt"],
-    proofs = ["proofs/Coordinate.antt"],
+    specs = ["specs/Lib.antt", "specs/Coordinate.antt"],
+    proofs = ["proofs/Lib.antt", "proofs/Coordinate.antt"],
     deps = ["//library/std"],
 )
 

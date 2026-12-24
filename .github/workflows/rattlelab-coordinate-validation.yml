@@ -2,6 +2,15 @@ name: RattleLab Coordinate Validation
 
 on:
   workflow_dispatch:
+    inputs:
+      validation_mode:
+        description: Use a focused Coordinate .dev trial or the full theorem and runtime gate
+        type: choice
+        options:
+          - dev
+          - full
+        default: dev
+        required: true
 
 permissions:
   contents: read
@@ -17,6 +26,7 @@ jobs:
       EXPECTED_ARTIFACT_SHA256: "40da9c548be6b7dec888875ae3464b4a00590616942bba2642551685bffb39cc"
       EXPECTED_RATTLE_SHA256: "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0"
       RATTLE_COMMIT: "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+      VALIDATION_MODE: ${{ inputs.validation_mode }}
 
     steps:
       - name: Check out RattleLab source
@@ -138,6 +148,9 @@ jobs:
           out="$work/artifacts"
           src="$work/upstream/rattle"
           target="//tests/rattlelab/coordinate:coordinate"
+          if [ "$VALIDATION_MODE" = dev ]; then
+            target+=".dev"
+          fi
           cd "$src"
           expected_bazel_version=$(cat .bazelversion)
           actual_bazel_version=$(bazel --version)
@@ -160,6 +173,7 @@ jobs:
           test "$fetch_status" -eq 0
 
       - name: Build coordinate crate and check proofs
+        if: inputs.validation_mode == 'full'
         id: proof
         shell: bash
         run: |
@@ -198,8 +212,60 @@ jobs:
           python3 "$GITHUB_WORKSPACE/scripts/summarize-coordinate-events.py" \
             "$out/bazel-build-events.json" > "$out/proof-action-summary.json"
 
+      - name: Run focused Coordinate .dev trial
+        if: inputs.validation_mode == 'dev'
+        id: dev
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/rattlelab-coordinate"
+          out="$work/artifacts"
+          src="$work/upstream/rattle"
+          target="//tests/rattlelab/coordinate:coordinate.dev"
+          compiler="$src/build/rattle"
+          selectors=(
+            "coordinate-impl-Coordinate-is_in_bounds"
+            "coordinate-impl-GridDimensions-is_valid"
+            "coordinate-flat_index"
+          )
+          for selector in "${selectors[@]}"; do
+            grep -Fq "pub $selector {𝓁} : needs.$selector-needs" \
+              "$GITHUB_WORKSPACE/engines/rattle/proofs/Coordinate.antt"
+          done
+          before=$(sha256sum "$compiler" | awk '{print $1}')
+          test "$before" = "$EXPECTED_RATTLE_SHA256"
+          cd "$src"
+          start=$(date +%s%N)
+          set +e
+          RATTLE_DEV_STATE="$work/dev-state" \
+            bazel --output_user_root="$work/bazel-output" run \
+              --build_event_json_file="$out/coordinate-dev-events.json" \
+              --build_event_publish_all_actions \
+              "$target" -- \
+              --only "${selectors[0]}" \
+              --only "${selectors[1]}" \
+              --only "${selectors[2]}" \
+              > "$out/coordinate-dev.stdout" 2> "$out/coordinate-dev.stderr"
+          status=$?
+          set -e
+          end=$(date +%s%N)
+          after=$(sha256sum "$compiler" | awk '{print $1}')
+          elapsed=$(python3 -c 'import sys; print(f"{(int(sys.argv[2])-int(sys.argv[1]))/1e9:.3f}")' "$start" "$end")
+          {
+            echo "bazel_exit_status=$status"
+            echo "coordinate_dev_target=$target"
+            printf 'selected_prefix=%s\n' "${selectors[@]}"
+            echo "dev_elapsed_seconds=$elapsed"
+            echo "compiler_sha256_before=$before"
+            echo "compiler_sha256_after=$after"
+          } | tee "$out/coordinate-dev-result.txt"
+          cat "$out/coordinate-dev.stderr" "$out/coordinate-dev.stdout" \
+            > "$out/coordinate-dev-combined.log"
+          test "$after" = "$EXPECTED_RATTLE_SHA256"
+          test "$status" -eq 0
+
       - name: Run coordinate runtime tests
-        if: steps.proof.outcome == 'success'
+        if: inputs.validation_mode == 'full' && steps.proof.outcome == 'success'
         shell: bash
         run: |
           set -euo pipefail
