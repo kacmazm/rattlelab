@@ -14,31 +14,6 @@ from std.Path use ap, refl, ◌∙◌, ◌≡◌
 use Rattle.grid.crate.needs as needs
 pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
 
-pub coordinate-impl-Coordinate-is_in_bounds {𝓁} : needs.coordinate-impl-Coordinate-is_in_bounds-needs {𝓁}
-coordinate-impl-Coordinate-is_in_bounds = record { returns = λ known. grind }
-
-pub coordinate-impl-GridDimensions-is_valid {𝓁} : needs.coordinate-impl-GridDimensions-is_valid-needs {𝓁}
-coordinate-impl-GridDimensions-is_valid = record { returns = λ known. grind }
-
-pub coordinate-flat_index {𝓁} : needs.coordinate-flat_index-needs {𝓁}
-coordinate-flat_index = record {
-  returns = λ known. grind;
-  returns-then-not-is_in_bounds = λ known. grind;
-  cast-row = λ known. grind;
-  cast-col = λ known. grind;
-  cast-width = λ known. grind;
-  overflow_mul-result = λ known. grind;
-  overflow_add-result = λ known. grind;
-  returns-then-not-is_in_bounds-clause-unnamed-2 = λ known. grind;
-  returns-then-not-is_in_bounds-clause-unnamed-3 = λ known. grind;
-  returns-then-not-is_in_bounds-clause-unnamed-4 = λ known. grind;
-  returns-then-not-is_in_bounds-clause-unnamed-5 = λ known. grind;
-  returns-clause-unnamed-2 = λ known. grind;
-  returns-clause-unnamed-3 = λ known. grind;
-  returns-clause-unnamed-4 = λ known. grind;
-  returns-clause-unnamed-5 = λ known. grind;
-}
-
 -- The address-space lower bound is generic over Rattle's abstract Target.
 -- This follows the pinned upstream zlib `word_range` theorem, rather than
 -- assuming the runner's concrete pointer width.
@@ -94,11 +69,6 @@ grid-impl-Grid-is_obstacle = record {
 
 pub neighbor-impl-Grid-walkable_neighbors {𝓁} : needs.neighbor-impl-Grid-walkable_neighbors-needs {𝓁}
 neighbor-impl-Grid-walkable_neighbors = record {
-  returns = λ known. grind;
-}
-
-pub neighbor-up_candidate {𝓁} : needs.neighbor-up_candidate-needs {𝓁}
-neighbor-up_candidate = record {
   returns = λ known. grind;
 }
 

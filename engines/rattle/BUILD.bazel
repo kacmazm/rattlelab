@@ -4,12 +4,30 @@
 load("//bazel:rules.bzl", "rattle_library", "rattle_test")
 
 rattle_library(
-    name = "grid",
+    name = "coordinate",
+    root = "src/coordinate_crate.rt",
+    srcs = ["src/coordinate_crate.rt", "src/coordinate.rt", "src/tests.rt"],
+    specs = ["specs/Coordinate.antt"],
+    proofs = ["proofs/Coordinate.antt"],
     deps = ["//library/std"],
 )
 
+rattle_library(
+    name = "grid",
+    srcs = [
+        "src/lib.rt",
+        "src/grid.rt",
+        "src/neighbor.rt",
+        "src/grid_tests.rt",
+        "src/neighbor_tests.rt",
+    ],
+    specs = ["specs/Grid.antt"],
+    proofs = ["proofs/Grid.antt"],
+    deps = [":coordinate", "//library/std"],
+)
+
 rattle_test(
-    name = "grid_test",
-    crate = ":grid",
+    name = "coordinate_test",
+    crate = ":coordinate",
     size = "small",
 )

@@ -1,0 +1,37 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌, ◌<◌, ◌≤◌, ◌^◌
+from std.Path use ◌≡◌
+
+use Rattle.coordinate.crate.needs as needs
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+
+pub coordinate-impl-Coordinate-is_in_bounds {𝓁} : needs.coordinate-impl-Coordinate-is_in_bounds-needs {𝓁}
+coordinate-impl-Coordinate-is_in_bounds = record { returns = λ known. grind }
+
+pub coordinate-impl-GridDimensions-is_valid {𝓁} : needs.coordinate-impl-GridDimensions-is_valid-needs {𝓁}
+coordinate-impl-GridDimensions-is_valid = record { returns = λ known. grind }
+
+pub coordinate-flat_index {𝓁} : needs.coordinate-flat_index-needs {𝓁}
+coordinate-flat_index = record {
+  returns = λ known. grind;
+  returns-then-not-is_in_bounds = λ known. grind;
+  cast-row = λ known. grind;
+  cast-col = λ known. grind;
+  cast-width = λ known. grind;
+  overflow_mul-result = λ known. grind;
+  overflow_add-result = λ known. grind;
+  returns-then-not-is_in_bounds-clause-unnamed-2 = λ known. grind;
+  returns-then-not-is_in_bounds-clause-unnamed-3 = λ known. grind;
+  returns-then-not-is_in_bounds-clause-unnamed-4 = λ known. grind;
+  returns-then-not-is_in_bounds-clause-unnamed-5 = λ known. grind;
+  returns-clause-unnamed-2 = λ known. grind;
+  returns-clause-unnamed-3 = λ known. grind;
+  returns-clause-unnamed-4 = λ known. grind;
+  returns-clause-unnamed-5 = λ known. grind;
+}
+

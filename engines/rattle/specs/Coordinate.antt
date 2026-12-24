@@ -1,0 +1,37 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌, ◌<◌, ◌≤◌
+from native.List use get_elem?, length, replicate, set
+from std.Path use ◌≡◌
+from std.Bool use Bool, false
+from std.List use List
+from std.Option use Option, some as Some
+
+abbrev pub ValidDimension : ℕ → Type 0
+ValidDimension size = 0 < size × size ≤ 256
+
+abbrev pub DimensionsValid : ℕ → ℕ → Type 0
+DimensionsValid width height = ValidDimension width × ValidDimension height
+
+abbrev pub InBounds : ℕ → ℕ → ℕ → ℕ → Type 0
+InBounds row col width height = row < height × col < width
+
+abbrev pub CellCount : ℕ → ℕ → ℕ
+CellCount width height = width * height
+
+abbrev pub StorageLengthMatches : ℕ → ℕ → List Bool → Type 0
+StorageLengthMatches width height cells = length cells ≡ CellCount width height
+
+abbrev pub AllWalkable : List Bool → Type 0
+AllWalkable cells = cells ≡ replicate (length cells) false
+
+abbrev pub CellReadMatches : List Bool → ℕ → Option Bool → Type 0
+CellReadMatches cells index result = get_elem? cells index ≡ result
+
+abbrev pub CellUpdated : List Bool → List Bool → ℕ → Bool → Type 0
+CellUpdated before after index value = after ≡ set before index value
+
+abbrev pub StorageUnchanged : List Bool → List Bool → Type 0
+StorageUnchanged before after = after ≡ before
+

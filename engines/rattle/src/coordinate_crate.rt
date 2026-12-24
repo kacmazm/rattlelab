@@ -1,0 +1,5 @@
+// Independent Coordinate crate root.
+#[cfg(test)]
+mod tests;
+mod coordinate;
+pub use coordinate::{Coordinate, GridDimensions, MAX_GRID_DIMENSION, flat_index};

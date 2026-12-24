@@ -1,16 +1,9 @@
-// RattleLab coordinate foundation. Built against upstream Rattle commit
-// 3237c1496bb7566637d2bacf51c67d8c984d4e56.
-
-#[cfg(test)]
-mod tests;
+// RattleLab Grid crate root. Coordinate is provided by the `coordinate` crate.
 #[cfg(test)]
 mod grid_tests;
 #[cfg(test)]
 mod neighbor_tests;
-
-mod coordinate;
 mod grid;
 mod neighbor;
-
 pub use coordinate::{Coordinate, GridDimensions, MAX_GRID_DIMENSION, flat_index};
 pub use grid::Grid;
