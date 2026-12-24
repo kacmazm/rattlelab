@@ -1,0 +1,15 @@
+# Copyright 2026 Anthropic PBC
+# SPDX-License-Identifier: Apache-2.0
+
+load("//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "neighbor_up",
+    root = "src/neighbor_up_crate.rt",
+    srcs = ["src/neighbor_up_crate.rt", "src/neighbor.rt"],
+    proofs = ["proofs/Lib.antt", "proofs/Neighbor.antt"],
+    deps = [
+        "//library/std",
+        "//tests/rattlelab/coordinate:coordinate",
+    ],
+)

@@ -1,0 +1,21 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from RattleGenerated.Prelude use ThisTarget
+mod Neighbor ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌≤◌
+from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+from Rattle.core.specs.Numbers.Int use SomeIf
+use Rattle.neighbor_up.crate.needs {𝓁} as needs
+from std.Option use none-ne-some, some-injective
+from std.Path use ◌≡◌
+
+up-candidate-subtraction-step : (n p : ℕ) → 1 ≤ n → p ≡ n - 1 → p + 1 ≡ n
+up-candidate-subtraction-step n p positive predecessor =
+    omega only (positive, predecessor)
+
+pub neighbor-up_candidate {𝓁} : needs.neighbor-up_candidate-needs {𝓁}
+neighbor-up_candidate = record {
+    returns = λ known. grind (up-candidate-subtraction-step, none-ne-some, some-injective);
+}

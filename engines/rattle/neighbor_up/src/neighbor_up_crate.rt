@@ -1,0 +1,3 @@
+// Independent upward-candidate crate root.
+mod neighbor;
+pub use neighbor::up_candidate;

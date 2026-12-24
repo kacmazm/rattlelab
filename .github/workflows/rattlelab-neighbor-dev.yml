@@ -7,8 +7,8 @@ permissions:
   contents: read
 
 jobs:
-  grid-development-trial:
-    name: Run one focused safe-neighbor .dev trial
+  neighbor-up-development-trial:
+    name: Run one isolated upward-candidate .dev trial
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
@@ -52,7 +52,7 @@ jobs:
           test "$RUNNER_ARCH" = X64
           test "$(nproc)" -ge 2
           grep -qw avx2 /proc/cpuinfo
-          test -s "$GITHUB_WORKSPACE/engines/rattle/BUILD.bazel"
+          test -s "$GITHUB_WORKSPACE/engines/rattle/neighbor_up/BUILD.bazel"
 
       - name: Start runner resource sampler
         shell: bash
@@ -103,7 +103,7 @@ jobs:
             sha256sum "$work/extracted-artifact/LICENSE" "$work/extracted-artifact/NOTICE"
           } > "$out/vault-verification.log"
 
-      - name: Fetch pinned upstream and stage RattleLab crate
+      - name: Fetch pinned upstream and stage Coordinate plus isolated neighbor_up
         shell: bash
         run: |
           set -euo pipefail
@@ -119,14 +119,16 @@ jobs:
           install -D -m 755 "$work/extracted-artifact/rattle" "$src/rattle/build/rattle"
           compiler="$src/rattle/build/rattle"
           printf '%s  %s\n' "$EXPECTED_RATTLE_SHA256" "$compiler" | sha256sum --check
-          staged="$src/rattle/tests/rattlelab/grid"
-          mkdir -p "$staged"
-          cp -R "$GITHUB_WORKSPACE/engines/rattle/." "$staged/"
+          coordinate_staged="$src/rattle/tests/rattlelab/coordinate"
+          neighbor_up_staged="$src/rattle/tests/rattlelab/neighbor_up"
+          mkdir -p "$coordinate_staged" "$neighbor_up_staged"
+          cp -R "$GITHUB_WORKSPACE/engines/rattle/." "$coordinate_staged/"
+          cp -R "$GITHUB_WORKSPACE/engines/rattle/neighbor_up/." "$neighbor_up_staged/"
           {
             echo "upstream_commit=$(git -C "$src" rev-parse HEAD)"
             echo "bazel_version=$(cat "$src/rattle/.bazelversion")"
             echo "rattlelab_source_commit=${GITHUB_SHA:-unknown}"
-            find "$staged" -type f -print | sort
+            find "$coordinate_staged" "$neighbor_up_staged" -type f -print | sort
           } > "$out/source-provenance.log"
           rm -rf "$work/vault-download" "$work/extracted-artifact"
 
@@ -137,7 +139,7 @@ jobs:
           work="$RUNNER_TEMP/rattlelab-neighbor-dev"
           out="$work/artifacts"
           src="$work/upstream/rattle"
-          target="//tests/rattlelab/grid:grid.dev"
+          target="//tests/rattlelab/neighbor_up:neighbor_up.dev"
           cd "$src"
           expected="bazel $(cat .bazelversion)"
           actual=$(bazel --version)
@@ -155,6 +157,20 @@ jobs:
           printf 'bazel_fetch_exit_status=%s\ndependency_fetch_elapsed_seconds=%s\n' "$status" "$elapsed" \
             > "$out/bazel-fetch-result.txt"
           test "$status" -eq 0
+          bazel --output_user_root="$work/bazel-output" query "deps(${target%.dev})" \
+            --output=label > "$out/neighbor-up-dependency-graph.txt"
+          grep -Fxq '//tests/rattlelab/coordinate:coordinate' "$out/neighbor-up-dependency-graph.txt"
+          grep -Fxq '//library/std:std' "$out/neighbor-up-dependency-graph.txt"
+          if grep -Eq '^//tests/rattlelab/grid:' "$out/neighbor-up-dependency-graph.txt"; then
+            echo "isolated neighbor_up target unexpectedly depends on the Grid package" >&2
+            exit 1
+          fi
+          grep -Fq 'src/neighbor_up_crate.rt' "$GITHUB_WORKSPACE/engines/rattle/neighbor_up/BUILD.bazel"
+          grep -Fq 'proofs/Neighbor.antt' "$GITHUB_WORKSPACE/engines/rattle/neighbor_up/BUILD.bazel"
+          if grep -Fq 'proofs/Grid.antt' "$GITHUB_WORKSPACE/engines/rattle/neighbor_up/BUILD.bazel"; then
+            echo "isolated neighbor_up target registers the incomplete Grid proof file" >&2
+            exit 1
+          fi
 
       - name: Run one focused neighbor .dev trial
         shell: bash
@@ -163,7 +179,7 @@ jobs:
           work="$RUNNER_TEMP/rattlelab-neighbor-dev"
           out="$work/artifacts"
           src="$work/upstream/rattle"
-          target="//tests/rattlelab/grid:grid.dev"
+          target="//tests/rattlelab/neighbor_up:neighbor_up.dev"
           compiler="$src/build/rattle"
           trial_failures=0
           cd "$src"
@@ -217,8 +233,8 @@ jobs:
           }
 
           selector="neighbor-up_candidate"
-          grep -Fq 'pub fn up_candidate(' "$GITHUB_WORKSPACE/engines/rattle/src/neighbor.rt"
-          grep -Fq 'pub neighbor-up_candidate {𝓁}' "$GITHUB_WORKSPACE/engines/rattle/proofs/Lib.antt"
+          grep -Fq 'pub fn up_candidate(' "$GITHUB_WORKSPACE/engines/rattle/neighbor_up/src/neighbor.rt"
+          grep -Fq 'pub neighbor-up_candidate {𝓁}' "$GITHUB_WORKSPACE/engines/rattle/neighbor_up/proofs/Neighbor.antt"
           run_trial up-candidate focused "$selector"
           exit "$trial_failures"
 
