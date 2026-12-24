@@ -97,6 +97,11 @@ neighbor-impl-Grid-walkable_neighbors = record {
   returns = λ known. grind;
 }
 
+pub neighbor-up_candidate {𝓁} : needs.neighbor-up_candidate-needs {𝓁}
+neighbor-up_candidate = record {
+  returns = λ known. grind;
+}
+
 pub grid-impl-Grid-set_obstacle {𝓁} : needs.grid-impl-Grid-set_obstacle-needs {𝓁}
 grid-impl-Grid-set_obstacle = record {
   returns-in-None = λ known. grind;
