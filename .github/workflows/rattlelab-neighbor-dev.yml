@@ -143,9 +143,18 @@ jobs:
           python3 - "$proof" <<'PY'
           from pathlib import Path
           import sys
-          count = sum(" = λ known. ?diag_" in line for line in Path(sys.argv[1]).read_text().splitlines())
-          if count != 47:
-              raise SystemExit(f"expected 47 diagnostic holes, found {count}")
+          lines = Path(sys.argv[1]).read_text().splitlines()
+          holes = sum(" = λ known. ?diag_" in line for line in lines)
+          probes = sum(" = λ known. known.zzz;" in line for line in lines)
+          if holes != 44 or probes != 3:
+              raise SystemExit(f"expected 44 diagnostic holes and 3 known probes, found {holes} and {probes}")
+          for field in (
+              "returns-then-not-is_in_bounds",
+              "returns-then-not-eq",
+              "returns-clause-unnamed-2",
+          ):
+              if not any(line.strip() == f"{field} = λ known. known.zzz;" for line in lines):
+                  raise SystemExit(f"missing known.zzz probe for {field}")
           PY
           python3 - "$GITHUB_WORKSPACE/engines/rattle/proofs/Lib.antt" <<'PY'
           from pathlib import Path

@@ -25,6 +25,15 @@ def diagnostic_fields() -> list[tuple[str, str]]:
     return fields
 
 
+def context_probes() -> dict[str, str]:
+    """Probe one representative generated known record for each branch."""
+    return {
+        "returns-then-not-is_in_bounds": "known.zzz",
+        "returns-then-not-eq": "known.zzz",
+        "returns-clause-unnamed-2": "known.zzz",
+    }
+
+
 def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
@@ -46,7 +55,13 @@ def main() -> int:
     if record_body.count(existing) != 1:
         raise SystemExit("expected the existing returns proof exactly once")
 
-    lines = [f"  {field} = λ known. ?{hole};" for field, hole in diagnostic_fields()]
+    probes = context_probes()
+    lines = [
+        f"  {field} = λ known. {probes[field]};"
+        if field in probes
+        else f"  {field} = λ known. ?{hole};"
+        for field, hole in diagnostic_fields()
+    ]
     replacement = "\n".join(lines) + "\n" + existing
     overlaid = original[:start] + record_body.replace(existing, replacement, 1) + original[end:]
     proof_path.write_text(overlaid, encoding="utf-8")
@@ -57,7 +72,12 @@ def main() -> int:
         tofile="b/proofs/Lib.antt (runner-only diagnostic overlay)",
     ))
     Path(diff_path).write_text(diff, encoding="utf-8")
-    print(f"diagnostic_field_count={len(diagnostic_fields())}")
+    print("diagnostic_mode=proof_context_extraction")
+    print("formal_verification=not_performed")
+    print(f"diagnostic_goal_count={len(diagnostic_fields())}")
+    print(f"diagnostic_hole_count={len(diagnostic_fields()) - len(probes)}")
+    print(f"known_probe_count={len(probes)}")
+    print("known_probe_fields=" + ",".join(probes))
     print(f"production_copy_sha256={sha256(original_bytes)}")
     print(f"runner_overlay_sha256={sha256(overlaid.encode('utf-8'))}")
     print(f"diagnostic_diff={diff_path}")
