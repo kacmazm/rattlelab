@@ -7,7 +7,7 @@ mod Neighbor ⦃this_target : ThisTarget⦄ where
 from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌≤◌
 from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
 from Rattle.core.specs.Numbers.Int use SomeIf
-use Rattle.neighbor_up.crate.needs {𝓁} as needs
+use Rattle.neighbor_up.crate.needs as needs
 from std.Option use none-ne-some, some-injective
 from std.Path use ◌≡◌
 
