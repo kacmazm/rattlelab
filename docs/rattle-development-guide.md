@@ -511,6 +511,21 @@ Commit `859edd11d0c15ba773371f9317bea6c7c1adf5a5` ran on `phase-03.2.2-a2-crate-
 
 The original `specs/Coordinate.antt` “no `mod` line names this file” diagnostic disappeared, confirming that the root declaration fixed file registration. Six diagnostics remain at `src/coordinate.rt` lines 17, 37, 53, 60, 64, and 68: the root module `Rattle.coordinate.specs` has no accessible `InBounds`, `DimensionsValid`, or `CellCount`. The predicates are declared in child module `Rattle.coordinate.specs.Coordinate`, while those runtime contract expressions refer to the parent alias `specs`. This is a distinct visibility issue, not a remaining file-registration failure.
 
-After the run, the local source now adds an explicit parent re-export in `specs/Lib.antt`: `pub from Coordinate use ValidDimension, DimensionsValid, InBounds, CellCount`. This is based on pinned upstream re-export syntax, including `examples/zlib/lemmas/specs/Base.antt:8-10` (`pub from Bitwise use *`, `pub from Lists use *`, and `pub from Numbers use *`). The re-export is a **locally prepared, unverified correction**: it was added after run `51584923468`, so none of the six diagnostics has yet been shown to disappear. No predicate declaration or contract condition was changed. The `.dev` invocation reached contract errors before proof records were evaluated; selector matching and proof acceptance were not confirmed. Full theorem verification and runtime tests were skipped.
+The parent re-export in `specs/Lib.antt` is `pub from Coordinate use ValidDimension, DimensionsValid, InBounds, CellCount`, following pinned upstream re-export syntax such as `examples/zlib/lemmas/specs/Base.antt:8-10`. At this point it was an unverified correction; its result is recorded in the next run. No predicate declaration or contract condition was changed.
 
 Run sampling recorded 28 samples, 4 vCPUs, peak CPU 99.6% (3.98 vCPU equivalents), peak memory used 4,998,033,408 bytes, minimum available RAM 11,762,286,592 bytes, and zero sampled swap use. Sanitized evidence is retained in ignored `research/artifacts/coordinate-dev-51584923468/`. No retry was run.
+
+#### Re-export and proof-child validation — run 51585943507
+
+The one approved focused `.dev` run checked commit `39e210c8618bafef1eadc2a47c2ee4ac5bedc0ba` on `phase-03.2.2-a2-crate-isolation`: [run 51585943507](https://github.com/kacmazm/rattlelab/actions/runs/51585943507). The `coordinate.dev` target was built and launched. Vault retrieval, archive/compiler hashes, upstream staging and dependency preparation passed; Bazel fetch took 38.787s. Compiler SHA-256 was `f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0` before and after. The `.dev` invocation exited 1 after 108.481s.
+
+The six `specs.InBounds`, `specs.DimensionsValid`, and `specs.CellCount` lookup errors are gone. Thus the `Coordinate` spec child module registration and the parent-level public re-export are compiler-confirmed for name visibility. The checker then stopped at the first proof declaration in `proofs/Coordinate.antt:10:51` with: “this needs the target, so start the file with these lines, keeping its own levels. NAME is the last name of its module, such as `specs` for specs/Lib.antt or `invariants` for proofs/Invariants.antt”, followed by the required form:
+
+```text
+from RattleGenerated.Prelude use ThisTarget
+mod NAME ⦃this_target : ThisTarget⦄ where
+```
+
+No Coordinate proof term was evaluated or accepted. The selected `.dev` prefixes were passed, but selector matching and proof acceptance were not confirmed because proof-file elaboration stopped first. The full theorem step and runtime tests were skipped. Upstream multi-file proof children include their own target/module header, e.g. `tools/format/proofs/Invariants/Rules/Blocks.antt:4-5` declares `mod Blocks {𝓁} ⦃this_target : ThisTarget⦄ where`; do not edit the proof child until separately approved. No retry or source correction followed this run.
+
+Runner sampling: 33 samples, 4 vCPUs, peak CPU 99.8% (3.99 vCPU equivalents), peak memory used 4,987,170,816 bytes, minimum available RAM 11,773,153,280 bytes, zero sampled swap. Sanitized evidence is retained in ignored `research/artifacts/coordinate-dev-51585943507/`.
