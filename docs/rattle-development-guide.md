@@ -562,3 +562,21 @@ error: `types.coordinate-Coordinate`: module `Rattle.neighbor_up.types` has no `
 ```
 
 Thus the compiler rejected the cross-crate logical model reference in the explicit `candidate` binder. The output did not establish whether a different qualified logical model name or a public model export is supported. The runtime `Coordinate` import and the Bazel dependency resolved far enough to build the `.dev` executable, but that does not prove contract-level visibility. Selector text was supplied, but selector matching was **not confirmed**, because contract elaboration stopped before proof selection. The arithmetic lemma and `returns` proof are **not evaluated**; there is no accepted or rejected arithmetic proof result. The complete `walkable_neighbors` record was not part of this isolated target. No runtime tests or full theorem verification ran. The sanitized run artifact is retained outside Git at `research/artifacts/neighbor-up-51593403382/`. Do not infer a fix from the diagnostic or retry without inspecting pinned cross-crate logical model visibility.
+
+#### Phase 03.2.2.B.2 cross-crate logical model import trial — run 51595872574
+
+Commit `9c120ff05b157f7bc612ff079d4fe703d7655e43` made only the approved change in `engines/rattle/neighbor_up/src/neighbor.rt`: it added the `ghost { from Rattle.coordinate.types use coordinate-Coordinate as CoordinateModel; }` import and changed the affected contract binder type to `CoordinateModel`. The runtime import, runtime body, contract meaning, and proof file were unchanged. The change was pushed to `phase-03.2.2-a2-crate-isolation` and this run used that exact source commit. The isolated target remained `//tests/rattlelab/neighbor_up:neighbor_up.dev`, with selector argument `neighbor-up_candidate`.
+
+The compiler did **not** reach logical model resolution or contract elaboration. The `.dev` executable emitted this parser diagnostic at the next declaration:
+
+```text
+error: expected `;`
+ --> tests/rattlelab/neighbor_up/src/neighbor.rt:6:1
+  |
+6 | #[total]
+  | ^
+```
+
+Consequently, cross-crate logical type resolution is **not evaluated**; contract elaboration is **not evaluated**; selector matching is **not confirmed**; and the checked-subtraction arithmetic proof is **not evaluated**. No proof was accepted or rejected. The diagnostic indicates a source-layout/parser issue at or immediately before the `#[total]` declaration, but this run does not establish the exact required correction. Do not treat the import as compiler-confirmed or infer proof behavior from this run.
+
+Dependency preparation and the Bazel `.dev` launcher build succeeded (27 actions, Bazel elapsed 91.525s). The single focused `.dev` invocation exited 1 after 91.723s. The workflow run is [51595872574](https://github.com/kacmazm/rattlelab/actions/runs/51595872574); the job ran from 2026-12-24 13:35:06 UTC to 13:37:11 UTC. Vault retrieval succeeded. The original archive SHA-256 matched `40da9c548be6b7dec888875ae3464b4a00590616942bba2642551685bffb39cc`; compiler SHA-256 before and after matched `f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0`. The dependency graph included `neighbor_up`, Coordinate and standard library targets; it contained no Grid target or incomplete `walkable_neighbors` proof record. No runtime tests or full theorem verification ran. Sanitized evidence is retained outside Git at `research/artifacts/neighbor-up-51595872574/`.
